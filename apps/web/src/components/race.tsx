@@ -3,6 +3,7 @@
 import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, type Stage, TICK, tune } from "@402/core";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type Drive, DRIVERS, planDrive, stepDriver } from "@/lib/rivals";
 import { loadBest, medalFor, saveBest } from "@/lib/best";
 import { title } from "@/lib/car";
 import { beep, CrowdSound, EngineSound, Mixer } from "@/lib/engine-sound";
@@ -71,6 +72,8 @@ interface Session {
   /** Коли гравець затиснув газ перед стартом, мс */
   held: number | null;
   raf: number;
+  /** Водій суперника у вільному заїзді */
+  drive: Drive | null;
   /** Особистий рекорд їде поруч рискою на смузі */
   ghost: Run | null;
   /** Обидва перетнули фініш і гальмують */
@@ -148,6 +151,9 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   useEffect(() => setBest(loadBest(a, stages[0])), [a, stages]);
   const ideal = useMemo(() => simulate(pair[0]).quarterMile, [pair]);
   const [bracketOn, setBracketOn] = useState(startBracket);
+  /** null: щоразу інший водій */
+  const [driver, setDriver] = useState<string | null>(null);
+  const [drive, setDrive] = useState<Drive | null>(null);
   const [named, setNamed] = useState<number | null>(null);
   useEffect(() => setNamed(null), [pair]);
   const bracket = bracketOn && manual && !locked;
@@ -257,8 +263,13 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     if (bracket) setNamed(dial);
     const begin = performance.now();
     const tree = begin + Math.max(0, -head) * 1000;
+    // У виклику, дні й «Вгадай свій час» суперник без характеру: там усе має бути передбачувано
+    const plan = chosen === "manual" && !locked && !bracket ? planDrive(driver, pair[1].gearbox.ratios.length) : null;
+    const ready = { gear: -1, tick: 0 };
+    setDrive(plan);
     const s: Session = {
-      runs: pair.map((c, i) => new Run(c, i && chosen === "manual" ? duel?.launch : 0)),
+      drive: plan,
+      runs: pair.map((c, i) => new Run(c, i && chosen === "manual" ? (plan?.launch ?? duel?.launch) : 0)),
       // Суперник далі від мікрофона, щоб власний мотор було добре чути
       sounds: mixer ? pair.map((c, i) => new EngineSound(mixer, c.engine, i ? 0.6 : -0.1, i ? 0.2 : 1, stages[i])) : [],
       crowd: mixer && new CrowdSound(mixer),
@@ -268,7 +279,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       tree,
       green: tree + LIGHTS * LIGHT_MS + Math.random() * MAX_PAUSE_MS,
       // На автоматі ніхто не реагує: порівнюємо самі авто
-      rival: chosen === "auto" ? 0 : (duel?.reaction ?? rivalReaction ?? humanReaction()) + (chosen === "manual" ? head : 0),
+      rival: chosen === "auto" ? 0 : (duel?.reaction ?? rivalReaction ?? plan?.reaction ?? humanReaction()) + (chosen === "manual" ? head : 0),
       lightsOn: 0,
       reaction: chosen === "manual" ? null : 0,
       held: null,
@@ -303,7 +314,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         if (moving) while (!run.finished && run.state.tick * TICK < t - offset) {
           const ghost = i > 0 && duel;
           if (ghost && run.state.tick === ghost.shiftTicks[run.shiftTicks.length]) run.shiftUp();
-          run.step(ghost ? false : i > 0 || chosen === "auto");
+          if (i > 0 && s.drive) stepDriver(run, s.drive, ready);
+          else run.step(ghost ? false : i > 0 || chosen === "auto");
         }
         const revs = i === 0 && s.reaction === null && s.held !== null ? Math.min(1, (now - s.held) / 1000 / FULL_REV) * run.car.engine.redline : 0;
         if (!run.finished) s.sounds[i]?.update(revs ? { rpm: revs, shiftLeft: 0 } : run.state, moving || revs > 0);
@@ -519,6 +531,17 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
               {!locked && <Link href={`/race?d=${encodeDuel(best, best.result.quarterMile)}`} className="chip">Проти свого привида</Link>}
             </p>
           )}
+          {!locked && manual && !bracket && (
+            <div className="space-y-2 text-center">
+              <div role="group" aria-label="Хто за кермом суперника" className="flex flex-wrap items-center justify-center gap-2">
+                <span className="text-sm text-muted phone:w-full">За кермом суперника:</span>
+                {[null, ...DRIVERS].map((d) => (
+                  <button key={d?.id ?? "any"} aria-pressed={driver === (d?.id ?? null)} onClick={() => setDriver(d?.id ?? null)} className="chip">{d?.name ?? "Хтось"}</button>
+                ))}
+              </div>
+              <p className="text-sm text-muted">{DRIVERS.find((d) => d.id === driver)?.about ?? "щоразу інший водій"}</p>
+            </div>
+          )}
           <div className="flex flex-col items-center gap-3 pt-2 phone:hidden">
             {!duel && <button onClick={() => start()} className="cta px-16 py-4 text-2xl">Старт</button>}
             {manual && <p className="text-center text-sm text-muted pointer-coarse:hidden">Пробіл, ↑ або велика кнопка: газ на зелений, далі передачі</p>}
@@ -564,6 +587,12 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                 <div key={i} className={`min-w-0 text-center ${i ? "md:order-3 flat:order-3" : ""}`}>
                   <Gauge {...shown.cars[i]} redline={car.engine.redline} gears={car.gearbox.ratios.length} color={COLORS[i]} />
                   <p className="truncate text-sm font-semibold flat:hidden">{title(car)}</p>
+                  {/* Порожнє місце зліва тримає прилади на одній висоті */}
+                  {drive && (
+                    <p data-driver={i || undefined} className="min-h-10 text-balance text-sm leading-5 text-muted flat:hidden">
+                      {i === 1 && (phase === "done" && gap >= 0.005 ? <>{drive.driver.name}: <i>«{won ? drive.driver.lost : drive.driver.won}»</i></> : `За кермом ${drive.driver.name}`)}
+                    </p>
+                  )}
                 </div>
               ))}
               <div className="relative order-first col-span-2 flex flex-col items-center gap-2 sm:min-h-48 text-center md:order-2 md:col-span-1 phone:min-h-0 phone:gap-1.5 flat:order-2 flat:col-span-1">
