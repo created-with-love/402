@@ -1,0 +1,80 @@
+import type { CatalogCar } from "@402/core";
+import Link from "next/link";
+import { Hero } from "@/components/hero";
+import { getCars } from "@/lib/api";
+import { hp, title } from "@/lib/car";
+import { dayPair, kyivDate } from "@/lib/day";
+import { carPhoto } from "@/lib/photos";
+
+export const dynamic = "force-dynamic";
+
+const BATTLES = [
+  ["Легенди дев'яностих", "toyota-supra-a80-supra-twin-turbo", "bmw-m3-e36-m3-3-2"],
+  ["Сімейний універсал проти M5", "audi-a6-c8-rs6-avant-performance", "bmw-m5-f90-m5-cs"],
+  ["Розетка проти бензину", "tesla-model-3-2019-model-3-performance", "bmw-m3-g80-m3-competition-xdrive"],
+  ["Тихі V6", "volkswagen-passat-cc-b6-passat-cc-3-6-v6-4motion", "chrysler-200-uf-200-3-6-v6-awd"],
+] as const;
+
+export default async function Home() {
+  const cars = await getCars();
+  if (!cars?.length) return <p>Каталог недоступний. Перевір, чи запущений API і чи заповнена база.</p>;
+  const find = (slug: string) => cars.find((c) => c.slug === slug);
+  const battles = BATTLES.flatMap(([name, a, b]) => {
+    const pair = [find(a), find(b)];
+    return pair[0] && pair[1] ? [{ name, pair: pair as CatalogCar[] }] : [];
+  });
+
+  const today = dayPair(cars, kyivDate());
+
+  return (
+    <div className="space-y-14">
+      <Hero pairs={battles.map((b) => b.pair)} count={cars.length} />
+
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-accent/60 bg-panel p-5 sm:p-7">
+        <div>
+          <h2 className="display text-3xl sm:text-4xl">Заїзд дня</h2>
+          <p className="mt-2 text-lg">{today.map((c) => `${title(c)} ${c.generation}`).join(" проти ")}</p>
+          <p className="text-muted">Вгадай швидшого й доведи за три спроби.</p>
+        </div>
+        <Link href="/day" className="cta px-10 py-3 text-xl">Спробувати</Link>
+      </section>
+
+      <section>
+        <h2 className="display mb-5 text-3xl sm:text-4xl">Хто кого?</h2>
+        <ul className="grid gap-4 sm:grid-cols-2">
+          {battles.map(({ name, pair }) => (
+            <li key={name}>
+              <Link href={`/race?a=${pair[0].slug}&b=${pair[1].slug}`} className="group block h-full overflow-hidden rounded-2xl bg-panel">
+                <div className="relative grid h-40 grid-cols-2 gap-1 sm:h-48">
+                  {pair.map((car, i) => {
+                    const { src } = carPhoto(car);
+                    return (
+                    <div key={car.slug} className="relative overflow-hidden bg-raised">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {src && <img src={src} alt="" className="size-full object-cover transition duration-300 group-hover:scale-105" />}
+                      <span className="absolute inset-x-0 bottom-0 h-1" style={{ background: i ? "var(--car-b)" : "var(--car-a)" }} />
+                    </div>
+                    );
+                  })}
+                  <span aria-hidden className="display absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl drop-shadow-[0_2px_10px_#000]">VS</span>
+                </div>
+                <div className="p-4">
+                  <h3 className="display text-2xl group-hover:text-accent">{name}</h3>
+                  <p className="mt-1 text-sm text-muted">{pair.map((c) => `${title(c)}, ${hp(c)}\u00a0к.с.`).join(" / ")}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-5 border-t border-line pt-10">
+        <div>
+          <h2 className="display text-3xl sm:text-4xl">А як їдуть найшвидші?</h2>
+          <p className="mt-2 text-muted">Реальні заміри серійних і тюнінгованих авто з усього світу.</p>
+        </div>
+        <Link href="/records" className="chip px-6 py-3 text-base">Рекорди світу</Link>
+      </section>
+    </div>
+  );
+}

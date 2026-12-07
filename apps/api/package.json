@@ -1,0 +1,33 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "prisma generate",
+    "build": "pnpm --filter @402/core build && prisma generate && nest build",
+    "dev": "nest start --watch -p tsconfig.dev.json",
+    "start:prod": "node dist/main",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "nest build && node dist/seed"
+  },
+  "dependencies": {
+    "@402/core": "workspace:*",
+    "@nestjs/common": "^11.0.1",
+    "@nestjs/core": "^11.0.1",
+    "@nestjs/platform-express": "^11.0.1",
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "prisma": "^7.10.1",
+    "typescript": "^5.7.3"
+  }
+}

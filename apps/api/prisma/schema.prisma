@@ -1,0 +1,165 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Fuel {
+  petrol
+  diesel
+  electric
+}
+
+enum GearboxKind {
+  manual
+  automatic
+  dct
+  single
+}
+
+enum Drivetrain {
+  RWD
+  FWD
+  AWD
+}
+
+enum Tyre {
+  touring
+  sport
+  performance
+}
+
+enum DataStatus {
+  verified
+  estimated
+}
+
+model Make {
+  id     Int     @id @default(autoincrement())
+  name   String  @unique
+  models Model[]
+}
+
+model Model {
+  id          Int          @id @default(autoincrement())
+  name        String
+  makeId      Int
+  make        Make         @relation(fields: [makeId], references: [id])
+  generations Generation[]
+
+  @@unique([makeId, name])
+}
+
+model Generation {
+  id       Int       @id @default(autoincrement())
+  code     String
+  modelId  Int
+  model    Model     @relation(fields: [modelId], references: [id])
+  variants Variant[]
+
+  @@unique([modelId, code])
+}
+
+/// Мотор у конкретному налаштуванні; спільний для багатьох авто
+model Engine {
+  code      String    @id
+  name      String
+  fuel      Fuel
+  turbo     Boolean
+  cylinders Int
+  powerKw   Int
+  torqueNm  Int
+  redline   Int
+  /// [[rpm, Nm], ...]
+  curve     Json
+  variants  Variant[]
+}
+
+model Gearbox {
+  code     String      @id
+  name     String
+  kind     GearboxKind
+  ratios   Float[]
+  variants Variant[]
+}
+
+model Variant {
+  slug             String     @id
+  name             String
+  year             Int
+  generationId     Int
+  generation       Generation @relation(fields: [generationId], references: [id])
+  engineCode       String
+  engine           Engine     @relation(fields: [engineCode], references: [code])
+  gearboxCode      String
+  gearbox          Gearbox    @relation(fields: [gearboxCode], references: [code])
+  drivetrain       Drivetrain
+  tyre             Tyre
+  finalDrive       Float
+  massKg           Int
+  cd               Float
+  frontalAreaM2    Float
+  wheelRadiusM     Float
+  frontWeight      Float
+  cgHeightRatio    Float
+  topSpeedKmh      Int
+  factoryZeroTo100 Float
+  factoryZeroTo200 Float?
+  dataStatus       DataStatus
+  notes            String
+  sources          String[]
+
+  @@index([generationId])
+  @@index([engineCode])
+  @@index([gearboxCode])
+}
+
+enum Powertrain {
+  petrol
+  hybrid
+  electric
+}
+
+enum Segment {
+  street
+  sport
+  hyper
+}
+
+enum RecordClass {
+  stock
+  tuned
+}
+
+enum RecordBasis {
+  measured
+  derived
+  claimed
+  unverified
+}
+
+/// Реальні результати авто світу; джерело правди в packages/core/src/records.ts
+model WorldRecord {
+  id         Int         @id @default(autoincrement())
+  /// 0-100, 100-200, 0-200, 402
+  metric     String
+  class      RecordClass
+  car        String
+  timeS      Float
+  trapKmh    Float?
+  basis      RecordBasis
+  sourceName String
+  sourceUrl  String
+  powertrain Powertrain
+  segment    Segment
+  photo      String?
+  spec       String?
+  note       String?
+
+  @@unique([metric, class, car])
+  @@index([metric, class, timeS])
+}

@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-dev
+.next
+.next-dev
+.env
+coverage
+*.tsbuildinfo
+next-env.d.ts
+apps/api/src/generated

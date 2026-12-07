@@ -1,0 +1,17 @@
+{
+  "name": "drag-402",
+  "private": true,
+  "description": "402: drag racing with real cars and real physics. Next.js + NestJS + PostgreSQL",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "pnpm --filter @402/core build",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "calibrate": "pnpm --filter @402/core calibrate",
+    "db:deploy": "pnpm --filter api db:deploy",
+    "db:seed": "pnpm --filter api db:seed"
+  },
+  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@12.21.0"
+}

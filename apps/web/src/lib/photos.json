@@ -1,0 +1,940 @@
+{
+  "audi-a3-8v": {
+    "title": "2017 Audi RS 3 Quattro Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Audi_RS_3_Quattro_Front.jpg"
+  },
+  "audi-a3-8y": {
+    "title": "Audi RS3 8Y IMG 8404",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_RS3_8Y_IMG_8404.jpg"
+  },
+  "audi-a4-b8": {
+    "title": "Audi S4 (B8) Washington DC Metro Area, USA",
+    "author": "OWS Photography",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_S4_(B8)_Washington_DC_Metro_Area,_USA.jpg"
+  },
+  "audi-a4-b9": {
+    "title": "Audi S4 (B9) front",
+    "author": "Rutger van der Maar",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_S4_(B9)_front.jpg"
+  },
+  "audi-a5-8t": {
+    "title": "2007-2010 Audi S5 (8T) coupe 01",
+    "author": "OSX",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "page": "https://commons.wikimedia.org/wiki/File:2007-2010_Audi_S5_(8T)_coupe_01.jpg"
+  },
+  "audi-a5-f5": {
+    "title": "2017 Audi RS 5 Coupe Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Audi_RS_5_Coupe_Front.jpg"
+  },
+  "audi-a6-c7": {
+    "title": "Audi RS6 Avant (MSP15)",
+    "author": "Jakub \"Flyz1\" Maciejewski",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_RS6_Avant_(MSP15).JPG"
+  },
+  "audi-a6-c8": {
+    "title": "Audi RS6 Avant C8 1X7A0305",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_RS6_Avant_C8_1X7A0305.jpg"
+  },
+  "bmw-2-series-f22": {
+    "title": "BMW M235i (F22) front view",
+    "author": "Alessandro",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M235i_(F22)_front_view.jpg"
+  },
+  "bmw-2-series-g42": {
+    "title": "BMW 2-Series Coupé (G42) M240i xDrive (2022) (52568297197)",
+    "author": "Charles from Port Chester, New York",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_2-Series_Coup%C3%A9_(G42)_M240i_xDrive_(2022)_(52568297197).jpg"
+  },
+  "bmw-3-series-e36": {
+    "title": "BMW 328i E36 (14084169614)",
+    "author": "nakhon100",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_328i_E36_(14084169614).jpg"
+  },
+  "bmw-3-series-e46": {
+    "title": "BMW 330i E46 (8707256557)",
+    "author": "nakhon100",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_330i_E46_(8707256557).jpg"
+  },
+  "bmw-3-series-e90": {
+    "title": "BMW 335i M Sport E90 (7161727340)",
+    "author": "nakhon100",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_335i_M_Sport_E90_(7161727340).jpg"
+  },
+  "bmw-3-series-f30": {
+    "title": "18 BMW 340i Base",
+    "author": "HJUdall",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:18_BMW_340i_Base.jpg"
+  },
+  "bmw-3-series-g20": {
+    "title": "2020 BMW M340i xDrive in Black Sapphire Metallic, front left",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_BMW_M340i_xDrive_in_Black_Sapphire_Metallic,_front_left.jpg"
+  },
+  "bmw-4-series-f32": {
+    "title": "BMW 435i Coupé Sport (F32) front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_435i_Coup%C3%A9_Sport_(F32)_front.JPG"
+  },
+  "bmw-4-series-g22": {
+    "title": "2020 BMW M440i xDrive Coupe 3.0 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_BMW_M440i_xDrive_Coupe_3.0_Front.jpg"
+  },
+  "bmw-5-series-e39": {
+    "title": "BMW E39 540i Toledo Blue Metallic (5)",
+    "author": "Damian B Oh",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_E39_540i_Toledo_Blue_Metallic_(5).jpg"
+  },
+  "bmw-5-series-e60": {
+    "title": "BMW 5er (E60) Facelift front",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_5er_(E60)_Facelift_front.jpg"
+  },
+  "bmw-5-series-f10": {
+    "title": "BMW 535i (F10) Washington DC Metro Area, USA",
+    "author": "OWS Photography",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_535i_(F10)_Washington_DC_Metro_Area,_USA.jpg"
+  },
+  "bmw-5-series-g30": {
+    "title": "2018 BMW 540i in white, front right",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_BMW_540i_in_white,_front_right.jpg"
+  },
+  "bmw-m2-f87": {
+    "title": "BMW M2 F87 2021 (1)",
+    "author": "Ethan Llamas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M2_F87_2021_(1).jpg"
+  },
+  "bmw-m2-g87": {
+    "title": "2024 BMW M2 G87, front left, 05-31-2024",
+    "author": "Ethan Llamas",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2024_BMW_M2_G87,_front_left,_05-31-2024.jpg"
+  },
+  "bmw-m3-e30": {
+    "title": "BMW M3 E30 (14280869903)",
+    "author": "nakhon100",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M3_E30_(14280869903).jpg"
+  },
+  "bmw-m3-e46": {
+    "title": "BMW M3 coupé (E46) front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M3_coup%C3%A9_(E46)_front.JPG"
+  },
+  "bmw-m3-f80": {
+    "title": "BMW M3 (F80) front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M3_(F80)_front.jpg"
+  },
+  "bmw-m3-g80": {
+    "title": "BMW M3 Competition (G80) IMG 1176",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M3_Competition_(G80)_IMG_1176.jpg"
+  },
+  "bmw-m4-f82": {
+    "title": "BMW M4 Coupe (F82) front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M4_Coupe_(F82)_front.JPG"
+  },
+  "bmw-m4-g82": {
+    "title": "BMW M4 Competition Coupē (G82) front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M4_Competition_Coup%C4%93_(G82)_front.jpg"
+  },
+  "bmw-m5-e39": {
+    "title": "BMW M5 E39 twins (cropped)",
+    "author": "Neef - 2",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M5_E39_twins_(cropped).jpg"
+  },
+  "bmw-m5-e60": {
+    "title": "BMW M5 front left",
+    "author": "JanST",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M5_front_left.jpg"
+  },
+  "bmw-m5-f10": {
+    "title": "BMW M5 (F10) front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M5_(F10)_front.JPG"
+  },
+  "bmw-m5-f90": {
+    "title": "2018 BMW M5 Competition in Alpinweiß, front left",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_BMW_M5_Competition_in_Alpinwei%C3%9F,_front_left.jpg"
+  },
+  "bmw-x3-f25": {
+    "title": "BMW X3 M-Sport (F25); facelift (front)",
+    "author": "DariuszSankowski",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_X3_M-Sport_(F25);_facelift_(front).jpg"
+  },
+  "bmw-x3-g01": {
+    "title": "2018 BMW X3 (G01) M40i front 4.19.18",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_BMW_X3_(G01)_M40i_front_4.19.18.jpg"
+  },
+  "bmw-x5-f15": {
+    "title": "2018 BMW X5 M50d Automatic 3.0 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_BMW_X5_M50d_Automatic_3.0_Front.jpg"
+  },
+  "bmw-x5-g05": {
+    "title": "2019 BMW X5 M50d 3.0 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_BMW_X5_M50d_3.0_Front.jpg"
+  },
+  "tesla-model-3-2019": {
+    "title": "2019 Tesla Model 3 Performance AWD",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Tesla_Model_3_Performance_AWD.jpg"
+  },
+  "volkswagen-arteon-3h": {
+    "title": "VW Volkswagen Arteon",
+    "author": "JoachimKohler-HB",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:VW_Volkswagen_Arteon.jpg"
+  },
+  "volkswagen-golf-mk7": {
+    "title": "VOLKSWAGEN GOLF GTI (Mk7, Typ 5G) MACAU",
+    "author": "Dinkun Chen",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:VOLKSWAGEN_GOLF_GTI_(Mk7,_Typ_5G)_MACAU.jpg"
+  },
+  "bmw-m3-e36": {
+    "title": "1997 BMW M3",
+    "author": "Calreyn88",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1997_BMW_M3.jpg"
+  },
+  "bmw-m3-e90": {
+    "title": "2008-2010 BMW M3 (E90) sedan 01",
+    "author": "OSX",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "page": "https://commons.wikimedia.org/wiki/File:2008-2010_BMW_M3_(E90)_sedan_01.jpg"
+  },
+  "bmw-m5-g90": {
+    "title": "BMW M5 (G90) MYLE Festival 2025 DSC 9648",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_M5_(G90)_MYLE_Festival_2025_DSC_9648.jpg"
+  },
+  "bmw-5-series-g60": {
+    "title": "BMW G60 520i 1X7A2443",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_G60_520i_1X7A2443.jpg"
+  },
+  "ariel-atom": {
+    "title": "ArielAtomGoodwood",
+    "author": "Brian Snelson",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:ArielAtomGoodwood.jpg"
+  },
+  "aspark-owl": {
+    "title": "Aspark Owl, IAA 2017, Frankfurt (1Y7A3341)",
+    "author": "Matti Blume",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Aspark_Owl,_IAA_2017,_Frankfurt_(1Y7A3341).jpg"
+  },
+  "audi-r8-42": {
+    "title": "2010 Audi R8 Spyder Quattro V10 5.2",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2010_Audi_R8_Spyder_Quattro_V10_5.2.jpg"
+  },
+  "audi-r8-4s": {
+    "title": "2020 Audi R8 V10 5.2 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Audi_R8_V10_5.2_Front.jpg"
+  },
+  "audi-e-tron-gt": {
+    "title": "Audi e-tron GT IMG 5689",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_e-tron_GT_IMG_5689.jpg"
+  },
+  "bmw-m8": {
+    "title": "2019 BMW 840d xDrive Automatic 3.0 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_BMW_840d_xDrive_Automatic_3.0_Front.jpg"
+  },
+  "bugatti-chiron": {
+    "title": "Bugatti Chiron 1",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_1.jpg"
+  },
+  "bugatti-veyron": {
+    "title": "Bugatti Veyron 16.4 – Frontansicht (1), 5. April 2012, Düsseldorf",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Bugatti_Veyron_16.4_%E2%80%93_Frontansicht_(1),_5._April_2012,_D%C3%BCsseldorf.jpg"
+  },
+  "corvette-c8": {
+    "title": "Chevrolet Corvette C8 IAA 2021 1X7A0156",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_C8_IAA_2021_1X7A0156.jpg"
+  },
+  "corvette-c6": {
+    "title": "Chevrolet Corvette Z06 - Flickr - Alexandre Prévot (7) (cropped)",
+    "author": "Alexandre Prévot from Nancy, France",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_Z06_-_Flickr_-_Alexandre_Pr%C3%A9vot_(7)_(cropped).jpg"
+  },
+  "dodge-demon": {
+    "title": "2017 Dodge Challenger R T Scat Pack, front right, 07-21-2024",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Dodge_Challenger_R_T_Scat_Pack,_front_right,_07-21-2024.jpg"
+  },
+  "ferrari-296": {
+    "title": "2022 Ferrari 296 (cropped)",
+    "author": "Max Baillie",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Ferrari_296_(cropped).jpg"
+  },
+  "ferrari-458": {
+    "title": "Ferrari 458 Fort Worth June 2016 56 (Ferrari) (cropped-2)",
+    "author": "Michael Barera",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ferrari_458_Fort_Worth_June_2016_56_(Ferrari)_(cropped-2).jpg"
+  },
+  "ferrari-488": {
+    "title": "2018 Ferrari 488 GTB Spider S-A 3.9 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_Ferrari_488_GTB_Spider_S-A_3.9_Front.jpg"
+  },
+  "ferrari-812": {
+    "title": "2019 Ferrari 812 Superfast S-A 6.5",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_Ferrari_812_Superfast_S-A_6.5.jpg"
+  },
+  "ferrari-f12": {
+    "title": "Ferrari F12berlinetta IMG 2941",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ferrari_F12berlinetta_IMG_2941.jpg"
+  },
+  "ferrari-f8": {
+    "title": "2020 Ferrari F8 Tributo 3.9",
+    "author": "Sam N",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Ferrari_F8_Tributo_3.9.jpg"
+  },
+  "ferrari-f80": {
+    "title": "FerrariF80 (resized) (cropped)",
+    "author": "Pauls.127",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:FerrariF80_(resized)_(cropped).jpg"
+  },
+  "ferrari-sf90": {
+    "title": "Red 2019 Ferrari SF90 Stradale (48264238897) (cropped)",
+    "author": "Alexandre Prevot from Nancy, France",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Red_2019_Ferrari_SF90_Stradale_(48264238897)_(cropped).jpg"
+  },
+  "ferrari-laferrari": {
+    "title": "LaFerrari in Beverly Hills (14563979888)",
+    "author": "Axion23",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:LaFerrari_in_Beverly_Hills_(14563979888).jpg"
+  },
+  "ferrari-f430": {
+    "title": "Ferrari F430 - Flickr - Alexandre Prévot (4) (cropped)",
+    "author": "Alexandre Prévot from Nancy, France",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ferrari_F430_-_Flickr_-_Alexandre_Pr%C3%A9vot_(4)_(cropped).jpg"
+  },
+  "shelby-gt500": {
+    "title": "Ford Mustang Shelby GT500 (1)",
+    "author": "Vincent van Zeijst",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ford_Mustang_Shelby_GT500_(1).jpg"
+  },
+  "gumpert-apollo": {
+    "title": "Gumpert Apollo 3",
+    "author": "Maximilian Dörrbecker",
+    "license": "CC BY-SA 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Gumpert_Apollo_3.jpg"
+  },
+  "hennessey-venom": {
+    "title": "Hennessey Venom GT (16040233465) (cropped)",
+    "author": "Axion23",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hennessey_Venom_GT_(16040233465)_(cropped).jpg"
+  },
+  "koenigsegg-agera": {
+    "title": "Agera RST Koenigsegg",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Agera_RST_Koenigsegg.jpg"
+  },
+  "koenigsegg-ccr": {
+    "title": "2009 Koenigsegg CCR SCD24",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2009_Koenigsegg_CCR_SCD24.jpg"
+  },
+  "koenigsegg-jesko": {
+    "title": "GIMS 2019, Le Grand-Saconnex (GIMS0833)",
+    "author": "Matti Blume",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:GIMS_2019,_Le_Grand-Saconnex_(GIMS0833).jpg"
+  },
+  "koenigsegg-regera": {
+    "title": "Regera (light gradient)",
+    "author": "Aab254",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Regera_(light_gradient).png"
+  },
+  "lamborghini-aventador": {
+    "title": "Lamborghini Aventador S (44554)",
+    "author": "Calreyn88",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_S_(44554).jpg"
+  },
+  "lamborghini-gallardo": {
+    "title": "Lamborghini Superleggera-20180708",
+    "author": "JoachimKohler-HB",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Superleggera-20180708.jpg"
+  },
+  "lamborghini-huracan": {
+    "title": "2017 Lamborghini Huracan LP610",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Lamborghini_Huracan_LP610.jpg"
+  },
+  "lamborghini-revuelto": {
+    "title": "Lamborghini Revuelto DSC 6985 (cropped)",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Revuelto_DSC_6985_(cropped).jpg"
+  },
+  "lotus-evija": {
+    "title": "2020 Lotus Evija",
+    "author": "Liam Walker",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Lotus_Evija.jpg"
+  },
+  "lucid-air": {
+    "title": "2022 Lucid Air Grand Touring in Zenith Red, front left",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Lucid_Air_Grand_Touring_in_Zenith_Red,_front_left.jpg"
+  },
+  "mclaren-12c": {
+    "title": "McLaren MP4-12C – Frontansicht (1), 30. August 2012, Düsseldorf",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:McLaren_MP4-12C_%E2%80%93_Frontansicht_(1),_30._August_2012,_D%C3%BCsseldorf.jpg"
+  },
+  "mclaren-570s": {
+    "title": "2017 McLaren 570S, blue, front left",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_McLaren_570S,_blue,_front_left.jpg"
+  },
+  "mclaren-600lt": {
+    "title": "2017 McLaren 570S, blue, front left",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_McLaren_570S,_blue,_front_left.jpg"
+  },
+  "mclaren-650s": {
+    "title": "The frontview of McLaren 650S Coupé (cropped-2)",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_frontview_of_McLaren_650S_Coup%C3%A9_(cropped-2).JPG"
+  },
+  "mclaren-675lt": {
+    "title": "The frontview of McLaren 650S Coupé (cropped-2)",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_frontview_of_McLaren_650S_Coup%C3%A9_(cropped-2).JPG"
+  },
+  "mclaren-720s": {
+    "title": "2018 McLaren 720S V8 S-A 4.0",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2018_McLaren_720S_V8_S-A_4.0.jpg"
+  },
+  "mclaren-artura": {
+    "title": "2021 McLaren Artura (1)",
+    "author": "Liam Walker",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2021_McLaren_Artura_(1).jpg"
+  },
+  "mclaren-f1": {
+    "title": "1996 McLaren F1 Chassis No 63 6.1 Front",
+    "author": "Chelsea Jay",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1996_McLaren_F1_Chassis_No_63_6.1_Front.jpg"
+  },
+  "mclaren-p1": {
+    "title": "McLaren P1",
+    "author": "Axion23 (original) Tony Patt (cropped)",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:McLaren_P1.jpg"
+  },
+  "mclaren-senna": {
+    "title": "McLaren Senna IMG 3279",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:McLaren_Senna_IMG_3279.jpg"
+  },
+  "mclaren-speedtail": {
+    "title": "McLaren Speedtail Genf 2019 1Y7A5636",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:McLaren_Speedtail_Genf_2019_1Y7A5636.jpg"
+  },
+  "mclaren-w1": {
+    "title": "2024 McLaren W1 SP25",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2024_McLaren_W1_SP25.jpg"
+  },
+  "amg-gt4": {
+    "title": "Mercedes-Benz AMG GT 63S (51750035016) (cropped)",
+    "author": "Jason Lawrence from New York",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_AMG_GT_63S_(51750035016)_(cropped).jpg"
+  },
+  "amg-gt": {
+    "title": "Festival automobile international 2015 - Mercedes AMG GT - 003",
+    "author": "Thesupermat",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Festival_automobile_international_2015_-_Mercedes_AMG_GT_-_003.jpg"
+  },
+  "nissan-gtr": {
+    "title": "2009-2010 Nissan GT-R (R35) coupe 01",
+    "author": "OSX",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "page": "https://commons.wikimedia.org/wiki/File:2009-2010_Nissan_GT-R_(R35)_coupe_01.jpg"
+  },
+  "pagani-huayra": {
+    "title": "Pagani, GIMS 2019, Le Grand-Saconnex (GIMS0023)",
+    "author": "Matti Blume",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pagani,_GIMS_2019,_Le_Grand-Saconnex_(GIMS0023).jpg"
+  },
+  "pininfarina-battista": {
+    "title": "2022 Pininfarina Battista in Oro Liquido and Nero Torino, front right",
+    "author": "Mr.choppers",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2022_Pininfarina_Battista_in_Oro_Liquido_and_Nero_Torino,_front_right.jpg"
+  },
+  "porsche-991": {
+    "title": "2013 Porsche 911 Carrera 4S (991) (9626546987)",
+    "author": "David Villarreal Fernández",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2013_Porsche_911_Carrera_4S_(991)_(9626546987).jpg"
+  },
+  "porsche-992": {
+    "title": "2025 Porsche 992 Carrera convertible DSC 7026",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2025_Porsche_992_Carrera_convertible_DSC_7026.jpg"
+  },
+  "porsche-997": {
+    "title": "Porsche 997 Turbo - Flickr - Alexandre Prévot (8)",
+    "author": "Alexandre Prévot from Nancy, France",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Porsche_997_Turbo_-_Flickr_-_Alexandre_Pr%C3%A9vot_(8).jpg"
+  },
+  "porsche-996": {
+    "title": "2003 Porsche 911 Carrera 4S coupe, front left, 06-08-2024",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2003_Porsche_911_Carrera_4S_coupe,_front_left,_06-08-2024.jpg"
+  },
+  "porsche-918": {
+    "title": "2015 Porsche 918 Spyder Platinum Silver Metallic SCD 24",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2015_Porsche_918_Spyder_Platinum_Silver_Metallic_SCD_24.jpg"
+  },
+  "porsche-panamera": {
+    "title": "Porsche 972 Turbo E-Hybrid IMG 0445",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Porsche_972_Turbo_E-Hybrid_IMG_0445.jpg"
+  },
+  "porsche-taycan": {
+    "title": "2020 Porsche Taycan 4S 79kWh Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Porsche_Taycan_4S_79kWh_Front.jpg"
+  },
+  "rimac-concept-one": {
+    "title": "2016-03-01 Geneva Motor Show 0977 (cropped)",
+    "author": "Norbert Aepli, Switzerland (User:Noebu)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2016-03-01_Geneva_Motor_Show_0977_(cropped).JPG"
+  },
+  "rimac-nevera": {
+    "title": "Rimac Nevera",
+    "author": "MrWalkr",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rimac_Nevera.jpg"
+  },
+  "rivian-r1s": {
+    "title": "2023 Rivian R1S Adventure, front 1.29.23",
+    "author": "Kevauto",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2023_Rivian_R1S_Adventure,_front_1.29.23.jpg"
+  },
+  "ruf-ctr3": {
+    "title": "RUF CTR3",
+    "author": "Brian Snelson from Hockley, Essex, England",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:RUF_CTR3.jpg"
+  },
+  "ssc-tuatara": {
+    "title": "2019 SSC Tuatara at Pebble Beach Press Conference (cropped)",
+    "author": "SSCNA",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2019_SSC_Tuatara_at_Pebble_Beach_Press_Conference_(cropped).jpg"
+  },
+  "ssc-aero": {
+    "title": "SSC Ultimate Aero TT - 1",
+    "author": "Nate Hawbaker",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:SSC_Ultimate_Aero_TT_-_1.jpg"
+  },
+  "saleen-s7": {
+    "title": "Saleen S7 (8228619567)",
+    "author": "steve lyon from los angeles, ca, usa",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Saleen_S7_(8228619567).jpg"
+  },
+  "tesla-model-s": {
+    "title": "Tesla Model S (Facelift ab 04-2016) (cropped)",
+    "author": "Peteratkins",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tesla_Model_S_(Facelift_ab_04-2016)_(cropped).jpg"
+  },
+  "zenvo-st1": {
+    "title": "2009 Zenvo ST1",
+    "author": "Gaurang Patkar",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2009_Zenvo_ST1.jpg"
+  },
+  "ford-gt": {
+    "title": "Ford GT (52460988854)",
+    "author": "Thomas Vogt from Paderborn, Deutschland",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ford_GT_(52460988854).jpg"
+  },
+  "dodge-viper": {
+    "title": "\" 14 Fiat-Chrysler SRT Viper GTS (cropped)",
+    "author": "Patrick Corcoran",
+    "license": "CC BY 2.0 it",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/it/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:%22_14_Fiat-Chrysler_SRT_Viper_GTS_(cropped).jpg"
+  },
+  "toyota-supra": {
+    "title": "2020 Toyota GR Supra (United States)",
+    "author": "Gold Pony",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2020_Toyota_GR_Supra_(United_States).png"
+  },
+  "mercedes-w204": {
+    "title": "2008 Mercedes-Benz C300 4MATIC Sport Sedan, 07-29-2022",
+    "author": "MercurySable99",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2008_Mercedes-Benz_C300_4MATIC_Sport_Sedan,_07-29-2022.jpg"
+  },
+  "mercedes-cls": {
+    "title": "Mercedes-Benz C218 CLS 63 AMG front",
+    "author": "Tokumeigakarinoaoshima",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_C218_CLS_63_AMG_front.jpg"
+  },
+  "mercedes-w212": {
+    "title": "Mercedes-Benz E 220 CDI BlueEFFICIENCY Elegance (W 212) – Frontansicht, 23. September 2012, Düsseldorf",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_E_220_CDI_BlueEFFICIENCY_Elegance_(W_212)_%E2%80%93_Frontansicht,_23._September_2012,_D%C3%BCsseldorf.jpg"
+  },
+  "mercedes-r231": {
+    "title": "Mercedes-Benz SL 350 (R 231) – Frontansicht geöffnet (1), 22. Mai 2013, Düsseldorf",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_SL_350_(R_231)_%E2%80%93_Frontansicht_ge%C3%B6ffnet_(1),_22._Mai_2013,_D%C3%BCsseldorf.jpg"
+  },
+  "golf-mk5": {
+    "title": "2007 Volkswagen Golf (1K MY07) Sportline 2.0 TDI 5-door hatchback (2010-07-05)",
+    "author": "OSX",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "page": "https://commons.wikimedia.org/wiki/File:2007_Volkswagen_Golf_(1K_MY07)_Sportline_2.0_TDI_5-door_hatchback_(2010-07-05).jpg"
+  },
+  "audi-q5": {
+    "title": "2017 Audi SQ5 Front",
+    "author": "Vauxford",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Audi_SQ5_Front.jpg"
+  },
+  "brabus-rocket": {
+    "title": "Brabus 900 Rocket IMG 0536",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Brabus_900_Rocket_IMG_0536.jpg"
+  },
+  "bmw-3-series-e30": {
+    "title": "BMW 320i E30 (7167542522)",
+    "author": "nakhon100",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:BMW_320i_E30_(7167542522).jpg"
+  },
+  "mercedes-w219": {
+    "title": "CLS Mercedes",
+    "author": "LuqmanJM99",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:CLS_Mercedes.jpg"
+  },
+  "toyota-gt86-zn6": {
+    "title": "Toyota GT86 – Frontansicht, 17. September 2012, Düsseldorf",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_GT86_%E2%80%93_Frontansicht,_17._September_2012,_D%C3%BCsseldorf.jpg"
+  },
+  "toyota-gr86-zn8": {
+    "title": "Toyota GR86 IMG 7863",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_GR86_IMG_7863.jpg"
+  },
+  "toyota-supra-a70": {
+    "title": "Toyota Supra (A70, pre-facelift) 1X7A2552",
+    "author": "Alexander-93",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A70,_pre-facelift)_1X7A2552.jpg"
+  },
+  "toyota-supra-a80": {
+    "title": "1993 JZA80 Toyota Supra SZ",
+    "author": "BenRichardsFife",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:1993_JZA80_Toyota_Supra_SZ.jpg"
+  },
+  "toyota-supra-a90": {
+    "title": "Toyota Supra Monrepos 2019 IMG 1898",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_Supra_Monrepos_2019_IMG_1898.jpg"
+  },
+  "toyota-avensis-t25": {
+    "title": "Toyota Avensis (II) – Frontansicht, 1. September 2013, Münster",
+    "author": "M 93",
+    "license": "CC BY-SA 3.0 de",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_Avensis_(II)_%E2%80%93_Frontansicht,_1._September_2013,_M%C3%BCnster.jpg"
+  },
+  "toyota-avensis-t27": {
+    "title": "Toyota Avensis front 20090814",
+    "author": "Rudolf Stricker",
+    "license": "Attribution",
+    "licenseUrl": "",
+    "page": "https://commons.wikimedia.org/wiki/File:Toyota_Avensis_front_20090814.jpg"
+  },
+  "chrysler-200-uf": {
+    "title": "Chrysler 200 (UF) IMG 5396",
+    "author": "Alexander Migl",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Chrysler_200_(UF)_IMG_5396.jpg"
+  },
+  "volkswagen-passat-cc-b6": {
+    "title": "VW Passat CC 2.0 TDI DSG Reflexsilber",
+    "author": "Thomas doerfer",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:VW_Passat_CC_2.0_TDI_DSG_Reflexsilber.JPG"
+  },
+  "audi-q5-8r": {
+    "title": "Audi Q5 2.0 TDI quattro S tronic 30 Jahre quattro Phantomschwarz",
+    "author": "Thomas doerfer",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Audi_Q5_2.0_TDI_quattro_S_tronic_30_Jahre_quattro_Phantomschwarz.JPG"
+  },
+  "audi-q5-fy": {
+    "title": "2017 Audi Q5 (FY) front (silver) 1 (cropped)",
+    "author": "Steinfeld-feld",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2017_Audi_Q5_(FY)_front_(silver)_1_(cropped).jpg"
+  }
+}
