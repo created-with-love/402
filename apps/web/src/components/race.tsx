@@ -3,6 +3,7 @@
 import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, type Stage, TICK, tune } from "@402/core";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { challengeCode, isMine, rememberSent } from "@/lib/challenge";
 import { type Drive, DRIVERS, planDrive, stepDriver } from "@/lib/rivals";
 import { loadBest, medalFor, saveBest } from "@/lib/best";
 import { title } from "@/lib/car";
@@ -112,14 +113,17 @@ interface Props {
   onGreen?: () => void;
   /** Одразу з режимом «Вгадай свій час» */
   bracket?: boolean;
+  /** Виклик другу: обираєш лише своє авто, поруч їде таке саме, надсилається твій рекорд */
+  challenge?: boolean;
   /** Ще одна дія поруч із результатом */
   extra?: ReactNode;
 }
 
-export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, extra }: Props) {
+export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, challenge = false, extra }: Props) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
   const [a, setA] = useState(() => pick(mine, "bmw-3-series-f30-340i"));
-  const [b, setB] = useState(() => pick(rival, "bmw-m3-e46-m3"));
+  const [other, setB] = useState(() => pick(rival, "bmw-m3-e46-m3"));
+  const b = challenge ? a : other;
   const [mode, setMode] = useState<Mode>("manual");
   const [sound, setSound] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -127,6 +131,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const [frame, setFrame] = useState<Frame | null>(null);
   const [note, setNote] = useState("");
   const [finish, setFinish] = useState<{ reaction: number; rival: number; runs: Run[]; head: number; dial: number | null; before: number | null } | null>(null);
+  const [own, setOwn] = useState(false);
+  useEffect(() => setOwn(Boolean(duel && isMine(encodeDuel(duel, duel.result.quarterMile)))), [duel]);
   const [best, setBest] = useState<Duel | null>(null);
   const session = useRef<Session | null>(null);
   const audio = useRef<Mixer | null>(null);
@@ -138,7 +144,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const [intro, setIntro] = useState(false);
   const [noAudio, setNoAudio] = useState(false);
 
-  const [stages, setStages] = useState<readonly [Stage, Stage]>(duel ? [duel.stage, duel.stage] : [0, 0]);
+  const [tuning, setStages] = useState<readonly [Stage, Stage]>(duel ? [duel.stage, duel.stage] : [0, 0]);
+  const stages = useMemo(() => (challenge ? ([tuning[0], tuning[0]] as const) : tuning), [challenge, tuning]);
   const stock = useMemo(() => [a, b], [a, b]);
   const pair = useMemo(() => stock.map((c, i) => tune(c, stages[i])), [stock, stages]);
   const shown = useMemo(() => frame ?? snapshot(pair.map((c) => new Run(c)), 0), [frame, pair]);
@@ -156,7 +163,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const [drive, setDrive] = useState<Drive | null>(null);
   const [named, setNamed] = useState<number | null>(null);
   useEffect(() => setNamed(null), [pair]);
-  const bracket = bracketOn && manual && !locked;
+  const bracket = bracketOn && manual && !locked && !challenge;
   // Суперник перемикає ідеально, тож називає трохи зухвалий час: ця десята лишається гравцеві на помилки
   const rivalDial = useMemo(() => Math.round((simulate(pair[1]).quarterMile - 0.1) * 100) / 100, [pair]);
   // Підказка: власний рекорд на 402 м, а без нього ідеал моделі
@@ -206,8 +213,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   }, [sound]);
 
   useEffect(() => {
-    if (!locked && localStorage.getItem("mode") === "auto") setMode("auto");
-  }, [locked]);
+    if (!locked && !challenge && localStorage.getItem("mode") === "auto") setMode("auto");
+  }, [locked, challenge]);
 
   // Мініатюри гаража заздалегідь, інакше вони вискакують просто під час гортання
   useEffect(() => {
@@ -457,9 +464,30 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
   // Старт на обертах рахується до старту, а не до передач
   const launched = useMemo(() => (finish ? simulate(pair[0], { launch: finish.runs[0].launch }).quarterMile : ideal), [finish, pair, ideal]);
+  const dare = (time: number) => `Побий мої ${time.toFixed(2)} с на ${title(a)} ${a.generation}${stages[0] ? ` Stage ${stages[0]}` : ""}:`;
+  // Перевірка проганяє фізику, тож не на кожен кадр
+  const code = useMemo(() => (challenge && best?.slug === a.slug ? challengeCode(best, best.result.quarterMile, a) : null), [challenge, best, a]);
+  const send = challenge && best && (
+    code ? (
+      <Share
+        key={code}
+        big
+        path={`/race?d=${code}`}
+        text={dare(best.total)}
+        label={`Надіслати виклик: ${best.total.toFixed(2)} с`}
+        copied="Скопійовано. Встав у чат другові"
+        onShared={() => rememberSent(code)}
+      />
+    ) : (
+      <p role="status" className="text-sm text-red-400">Цей рекорд не записався для виклику. Проїдь ще раз.</p>
+    )
+  );
   const award = finish && totals ? medalFor(totals[0] - ideal) : null;
+  const runCode = finish && results ? encodeDuel({ slug: a.slug, stage: stages[0], reaction: finish.reaction, shiftTicks: results[0].shiftTicks, launch: finish.runs[0].launch }, results[0].quarterMile) : "";
   const held = best && medalFor(best.total - ideal);
   const racing = phase !== "idle";
+  // Відповідь має сенс, лише коли виклик побито
+  const answer = !duel || (totals && totals[0] < totals[1]);
   // В електромобіля одна передача: після старту лишається тільки тримати газ
   const idlePedal = shown.cars[0].kmh > 0 && pair[0].gearbox.ratios.length === 1;
   const pedal = idlePedal ? "Газ до підлоги" : shown.cars[0].kmh > 0 ? "Передача ↑" : shown.held !== undefined ? (lights > LIGHTS ? "Відпускай!" : "Тримай…") : lights > LIGHTS ? "Газ!" : "Тримай газ";
@@ -471,7 +499,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     <>
     <div className="space-y-5">
       <div className={`flex flex-wrap items-center gap-2 phone:gap-1.5 ${racing ? "phone:hidden" : ""}`}>
-        {!locked && <div role="group" aria-label="Коробка" className="flex gap-2 phone:gap-1.5">
+        {!locked && !challenge && <div role="group" aria-label="Коробка" className="flex gap-2 phone:gap-1.5">
           {(["manual", "auto"] as const).map((m) => (
             <button
               key={m}
@@ -490,7 +518,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         <button aria-pressed={sound && !noAudio} disabled={noAudio} onClick={() => setSound(!sound)} className="chip">
           {noAudio ? "Звук недоступний" : sound ? <>Звук<span className="phone:hidden"> заїзду</span></> : <><span className="phone:hidden">Заїзд без звуку</span><span className="hidden phone:inline">Без звуку</span></>}
         </button>
-        {!locked && manual && !racing && <button aria-pressed={bracketOn} onClick={() => setBracketOn(!bracketOn)} className="chip">Вгадай свій час</button>}
+        {!locked && !challenge && manual && !racing && <button aria-pressed={bracketOn} onClick={() => setBracketOn(!bracketOn)} className="chip">Вгадай свій час</button>}
         <button disabled={busy} onClick={() => setIntro(true)} aria-label="Як грати" className="chip disabled:opacity-60"><span className="phone:hidden">Як грати</span><span aria-hidden className="hidden font-bold phone:inline">?</span></button>
       </div>
 
@@ -507,9 +535,21 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         </div>
       )}
 
+      {!racing && challenge && (
+        <div className="rounded-2xl border border-accent/60 bg-panel p-4 text-center sm:p-6">
+          <h1 className="display text-3xl sm:text-5xl">Виклик другу</h1>
+          <p className="mx-auto mt-2 max-w-xl text-balance text-muted">
+            Обери авто й проїдь 402&nbsp;м якнайкраще. Друг отримає посилання й поїде на такому самому авто проти запису твого найкращого заїзду.
+          </p>
+          <button onClick={() => start()} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
+          {best && <div className="mt-4">{send}</div>}
+        </div>
+      )}
+
       {!racing && duel && (
         <div className="rounded-2xl border border-accent/60 bg-panel p-4 text-center sm:p-6">
-          <h1 className="display text-3xl sm:text-5xl">Виклик: побий {duel.total.toFixed(2)}&nbsp;с</h1>
+          <h1 className="display text-3xl sm:text-5xl">{own ? "Твій виклик" : "Виклик: побий"} {duel.total.toFixed(2)}&nbsp;с</h1>
+          {own && <p className="mt-2 font-semibold">Це посилання для друга. Але можна й спробувати побити власний час.</p>}
           <p className="mt-2 text-balance text-muted">
             Авто однакові, тож вирішують старт і передачі. У записі: реакція {duel.reaction.toFixed(2)}&nbsp;с, 402 м за {duel.result.quarterMile.toFixed(2)}&nbsp;с.
           </p>
@@ -519,19 +559,19 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
       {!racing && (
         <>
-          <div className="relative grid gap-4 md:grid-cols-2 flat:grid-cols-2">
-            {stock.map((car, i) => (
+          <div className={`relative grid gap-4 ${challenge ? "mx-auto max-w-xl" : "md:grid-cols-2 flat:grid-cols-2"}`}>
+            {(challenge ? [a] : stock).map((car, i) => (
               <CarCard key={i} locked={locked} car={car} stage={stages[i]} onStage={(s) => setStages(i ? [stages[0], s] : [s, stages[1]])} label={i ? (duel ? "Запис суперника" : "Суперник") : "Твоє авто"} color={COLORS[i]} onChange={() => setGarage(i as 0 | 1)} />
             ))}
-            <span aria-hidden className="display pointer-events-none absolute left-1/2 top-[38%] hidden -translate-x-1/2 text-6xl drop-shadow-[0_4px_16px_#000] md:block">VS</span>
+            {!challenge && <span aria-hidden className="display pointer-events-none absolute left-1/2 top-[38%] hidden -translate-x-1/2 text-6xl drop-shadow-[0_4px_16px_#000] md:block">VS</span>}
           </div>
-          {best && held && manual && (
+          {best && held && manual && !challenge && (
             <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm tabular-nums">
               <span>Твій рекорд: <b>{best.total.toFixed(2)}&nbsp;с</b> {held.medal?.icon}{held.next && <span className="text-muted"> до {held.next.goal} {held.next.gap.toFixed(2)}&nbsp;с</span>}</span>
               {!locked && <Link href={`/race?d=${encodeDuel(best, best.result.quarterMile)}`} className="chip">Проти свого привида</Link>}
             </p>
           )}
-          {!locked && manual && !bracket && (
+          {!locked && !challenge && manual && !bracket && (
             <div className="space-y-2 text-center">
               <div role="group" aria-label="Хто за кермом суперника" className="flex flex-wrap items-center justify-center gap-2">
                 <span className="text-sm text-muted phone:w-full">За кермом суперника:</span>
@@ -543,7 +583,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
             </div>
           )}
           <div className="flex flex-col items-center gap-3 pt-2 phone:hidden">
-            {!duel && <button onClick={() => start()} className="cta px-16 py-4 text-2xl">Старт</button>}
+            {!duel && !challenge && <button onClick={() => start()} className="cta px-16 py-4 text-2xl">Старт</button>}
             {manual && <p className="text-center text-sm text-muted pointer-coarse:hidden">Пробіл, ↑ або велика кнопка: газ на зелений, далі передачі</p>}
           </div>
         </>
@@ -635,12 +675,17 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                       {finish.before === null ? "Перший рекорд на цьому авто" : totals[0] < finish.before ? `Новий рекорд! Було ${finish.before.toFixed(2)} с` : `Твій рекорд: ${finish.before.toFixed(2)} с`}
                       {`. ${award?.medal ? `${award.medal.icon} ${award.medal.name}` : "Без медалі"}${award?.next ? `, до ${award.next.goal} ${award.next.gap.toFixed(2)} с` : ""}`}
                     </p>
-                    <Share
-                      key={totals[0]}
-                      path={`/race?d=${encodeDuel({ slug: a.slug, stage: stages[0], reaction: finish.reaction, shiftTicks: results[0].shiftTicks, launch: finish.runs[0].launch }, results[0].quarterMile)}`}
-                      text={`Побий мої ${totals[0].toFixed(2)} с на ${title(a)} ${a.generation}${stages[0] ? ` Stage ${stages[0]}` : ""}:`}
-                      label={duel ? "Відповісти на виклик" : "Кинути виклик"}
-                    />
+                    {challenge ? send : answer ? (
+                      <Share
+                        key={totals[0]}
+                        path={`/race?d=${runCode}`}
+                        text={dare(totals[0])}
+                        label={duel ? "Відповісти на виклик" : "Кинути виклик"}
+                        onShared={() => rememberSent(runCode)}
+                      />
+                    ) : (
+                      <p className="text-sm text-muted">Побий {duel!.total.toFixed(2)}&nbsp;с, щоб відповісти на виклик</p>
+                    )}
                   </>
                 )}
                 {!busy && extra}
@@ -694,7 +739,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
       {intro && (
         <Intro
-          manualOnly={locked}
+          manualOnly={locked || challenge}
           onClose={() => setIntro(false)}
           onChoose={(m) => {
             choose(m);

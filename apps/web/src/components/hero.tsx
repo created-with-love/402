@@ -57,6 +57,7 @@ export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number })
         </h1>
         <div className="mt-6 flat:mt-4 flex flex-wrap items-center gap-x-8 gap-y-5">
           <Link href="/race" className="cta px-12 py-4 text-2xl">На старт</Link>
+          <Link href="/race?c=1" className="chip border-accent px-6 py-3 text-lg text-ink">Кинути виклик другу</Link>
           <p className="max-w-md text-balance text-lg text-muted">
             {count} справжніх авто, реальна фізика і твоя реакція на зелений.
           </p>

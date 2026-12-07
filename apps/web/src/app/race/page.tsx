@@ -5,7 +5,7 @@ import { Race } from "@/components/race";
 import { getCars } from "@/lib/api";
 import { title } from "@/lib/car";
 
-type Search = Promise<{ d?: string | string[]; a?: string | string[]; b?: string | string[]; t?: string | string[] }>;
+type Search = Promise<{ d?: string | string[]; a?: string | string[]; b?: string | string[]; t?: string | string[]; c?: string | string[] }>;
 
 /** У месенджері виклик видно одразу: час і авто. */
 export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 }
 
 export default async function RacePage({ searchParams }: { searchParams: Search }) {
-  const { a, b, d, t } = await searchParams;
+  const { a, b, c, d, t } = await searchParams;
   const cars = await getCars();
   if (!cars?.length) return <p>Каталог недоступний. Перевір, чи запущений API і чи заповнена база.</p>;
   if (d !== undefined) {
@@ -26,10 +26,10 @@ export default async function RacePage({ searchParams }: { searchParams: Search 
     return (
       <div className="space-y-5 py-10 text-center">
         <h1 className="display text-4xl">Виклик не відкрився</h1>
-        <p className="text-muted">Посилання пошкоджене або застаріло: відтоді змінилися дані авто.</p>
-        <Link href="/race" className="cta inline-block px-10 py-3 text-xl">Вільний заїзд</Link>
+        <p className="text-muted">Посилання пошкоджене або застаріло: відтоді змінилися дані авто. Попроси друга надіслати нове або кинь виклик самостійно.</p>
+        <Link href="/race?c=1" className="cta inline-block px-10 py-3 text-xl">Кинути свій виклик</Link>
       </div>
     );
   }
-  return <Race key={`${a}-${b}-${t}`} cars={cars} mine={String(a)} rival={String(b)} bracket={t !== undefined} />;
+  return <Race key={`${a}-${b}-${t}-${c}`} cars={cars} mine={String(a)} rival={String(b)} bracket={t !== undefined} challenge={c !== undefined} />;
 }
