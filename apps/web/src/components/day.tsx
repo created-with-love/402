@@ -16,6 +16,8 @@ interface Try {
   /** Реакція разом із 402 м; null це фальстарт */
   total: number | null;
   won: boolean;
+  /** Поїхали, але не доїхали: здача або закрита сторінка */
+  dnf?: boolean;
 }
 interface Saved {
   date: string;
@@ -38,6 +40,9 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
   const [saved, setSaved] = useState<Saved | null | undefined>(undefined);
   useEffect(() => setSaved(load(date, pair)), [date, pair]);
 
+  // Спроба цього заїзду вже записана на зеленому, результат її замінить
+  const [open, setOpen] = useState(false);
+
   function save(next: Saved) {
     localStorage.setItem(KEY, JSON.stringify(next));
     setSaved(next);
@@ -54,7 +59,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
     return (
       <div className="space-y-5">
         {heading}
-        <p className="text-muted">Одна пара для всіх, нова щодня. Хто швидший на 402 м? На обраному авто поїдеш, у тебе три спроби.</p>
+        <p className="text-muted">Одна пара для всіх, нова щодня. Хто швидший на 402 м? На обраному авто поїдеш, у тебе три спроби. Фальстарт теж спроба.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {pair.map((car, i) => {
             const { src, credit } = carPhoto(car);
@@ -85,7 +90,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
   const { tries } = saved;
   const times = tries.flatMap((t) => t.total ?? []);
   const best = times.length ? Math.min(...times) : null;
-  const over = tries.length >= TRIES;
+  const over = tries.length >= TRIES && !open;
   const diff = Math.abs(ideal[0] - ideal[1]);
 
   return (
@@ -94,12 +99,12 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
         {heading}
         <ol aria-label="Спроби" className="flex gap-2">
           {Array.from({ length: TRIES }, (_, i) => {
-            const t = tries[i];
+            const t = open && i === tries.length - 1 ? undefined : tries[i];
             const tone = !t ? "text-muted" : t.won ? "text-green-400" : "text-red-400";
             return (
               <li key={i} className={`min-w-20 rounded-xl bg-panel px-3 py-2 text-center text-sm tabular-nums ${best !== null && t?.total === best ? "ring-1 ring-accent" : ""}`}>
                 <span className="block text-xs text-muted">Спроба {i + 1}</span>
-                <b className={tone}>{!t ? "..." : t.total === null ? "Фальстарт" : `${t.total.toFixed(2)} с`}</b>
+                <b className={tone}>{!t ? "..." : t.total === null ? t.dnf ? "Не доїхав" : "Фальстарт" : `${t.total.toFixed(2)} с`}</b>
               </li>
             );
           })}
@@ -111,12 +116,22 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
         rival={pair[rival].slug}
         locked
         rivalReaction={RIVAL_REACTION}
-        onResult={(total, won) => !over && save({ ...saved, tries: [...tries, { total, won }] })}
+        onGreen={() => {
+          if (over) return;
+          setOpen(true);
+          save({ ...saved, tries: [...tries, { total: null, won: false, dnf: true }] });
+        }}
+        onResult={(total, won) => {
+          if (over) return;
+          setOpen(false);
+          if (!open) save({ ...saved, tries: [...tries, { total, won }] });
+          else if (total !== null) save({ ...saved, tries: [...tries.slice(0, -1), { total, won }] });
+        }}
       />
       {/* Під заїздом, щоб на фініші сторінка не зсувалася */}
       {over && (
         <p role="status" className="rounded-2xl bg-panel p-4">
-          <b>{best === null ? "Сьогодні лише фальстарти." : `Найкращий час дня: ${best.toFixed(2)} с.`}</b>{" "}
+          <b>{best === null ? "Сьогодні жодного фінішу." : `Найкращий час дня: ${best.toFixed(2)} с.`}</b>{" "}
           {ideal[mine] <= ideal[rival] ? "Вибір влучний" : "Вибір хибний"}: за ідеальних перемикань {title(pair[ideal[0] <= ideal[1] ? 0 : 1])} швидший на {diff.toFixed(2)}&nbsp;с за розрахунком моделі. Далі можна їздити без заліку, нова пара завтра.
         </p>
       )}

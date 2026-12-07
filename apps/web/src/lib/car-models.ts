@@ -3,7 +3,7 @@ import { carKey } from "./photos";
 import silhouettes from "./silhouettes.json";
 
 export type Shape = "sedan" | "coupe" | "fastback" | "wagon" | "hatch" | "suv";
-export type Lamp = "round" | "angel" | "hook" | "led" | "matrix" | "lines" | "twin" | "supra" | "triple" | "popup" | "wedge" | "plain" | "hidden";
+export type Lamp = "round" | "angel" | "hook" | "led" | "matrix" | "lines" | "twin" | "supra" | "triple" | "popup" | "wedge" | "plain" | "hidden" | "eye";
 export type Tail = "block" | "l" | "bar" | "rounds" | "hook";
 export type Rim = "mesh" | "star" | "double" | "blade" | "multi" | "y" | "aero";
 
@@ -25,6 +25,8 @@ export interface CarModel {
   grille?: "kidney" | "tall" | "frame";
   /** Розширені арки M і RS */
   wide?: boolean;
+  /** Дах іншого кольору: тканина родстера, білий у MINI */
+  roof?: string;
   /** Компресор, що стирчить із капота */
   blower?: boolean;
   /** Верхній контур, знятий з бокового фото: 41 точка від заднього бампера, тисячні частки висоти */
@@ -88,6 +90,58 @@ toyota-supra-a80 | coupe | 4.515 1.275 2.55 .92 | triple | rounds | star | .05 |
 toyota-supra-a90 | coupe | 4.38 1.29 2.47 .93 | supra | hook | double | .1 | 2
 toyota-avensis-t25 | sedan | 4.65 1.48 2.70 .95 | plain | block | star | .3 | 4
 toyota-avensis-t27 | sedan | 4.70 1.48 2.70 .98 | plain | l | multi | .4 | 4
+mazda-mx-5-na | coupe | 3.97 1.23 2.265 .78 | popup | l | star | .2 | 2
+mazda-mx-5-nb | coupe | 3.975 1.225 2.265 .79 | eye | l | star | .1 | 2
+mazda-mx-5-nc | coupe | 4.02 1.245 2.33 .80 | plain | l | double | .1 | 2
+mazda-mx-5-nd | coupe | 3.915 1.23 2.31 .75 | wedge | rounds | y | .2 | 2
+mazda-rx-7-fd | coupe | 4.285 1.23 2.425 .95 | popup | rounds | star | 0 | 2 | wing
+mini-cooper-r53 | hatch | 3.655 1.415 2.465 .62 | eye | block | star | .6 | 2
+mini-cooper-r56 | hatch | 3.71 1.41 2.465 .66 | eye | block | double | .6 | 2
+mini-cooper-f56 | hatch | 3.85 1.415 2.495 .75 | eye | block | y | .55 | 2
+volkswagen-golf-mk1 | hatch | 3.815 1.395 2.40 .80 | eye | block | multi | 1 | 2
+volkswagen-golf-mk2 | hatch | 3.985 1.405 2.475 .80 | eye | block | mesh | .8 | 2
+volkswagen-golf-mk4 | hatch | 4.15 1.44 2.51 .86 | plain | block | star | .5 | 2
+volkswagen-golf-mk5 | hatch | 4.205 1.465 2.58 .88 | twin | rounds | star | .4 | 4
+volkswagen-golf-mk8 | hatch | 4.285 1.455 2.63 .88 | wedge | l | blade | .55 | 4
+honda-civic-ek9 | hatch | 4.18 1.36 2.62 .80 | plain | block | multi | .5 | 2 | wing
+honda-civic-fk8 | hatch | 4.555 1.435 2.70 .90 | wedge | hook | y | .6 | 4 | wing
+honda-civic-fl5 | fastback | 4.595 1.40 2.735 .92 | wedge | bar | multi | .4 | 4 | wing
+honda-s2000-ap1 | coupe | 4.135 1.285 2.40 .80 | wedge | rounds | star | .3 | 2
+nissan-skyline-r34 | coupe | 4.60 1.36 2.665 .86 | plain | rounds | y | .9 | 2 | wing
+nissan-gt-r-r35 | coupe | 4.65 1.37 2.78 .88 | wedge | rounds | y | .6 | 2 | wing
+nissan-350z-z33 | coupe | 4.31 1.315 2.65 .80 | wedge | l | star | .2 | 2
+nissan-silvia-s15 | coupe | 4.445 1.285 2.525 .92 | wedge | l | multi | .4 | 2 | wing
+subaru-impreza-gd | sedan | 4.415 1.43 2.54 .93 | plain | block | multi | .4 | 4 | wing
+subaru-wrx-sti-va | sedan | 4.595 1.475 2.65 .93 | wedge | hook | y | .5 | 4 | wing
+mitsubishi-lancer-evo-ix | sedan | 4.49 1.45 2.625 .90 | plain | rounds | multi | .8 | 4 | wing
+mitsubishi-lancer-evo-x | sedan | 4.505 1.48 2.65 .92 | wedge | l | y | .6 | 4 | wing
+ford-mustang-s550 | coupe | 4.785 1.38 2.72 .85 | lines | bar | star | .5 | 2
+ford-focus-mk3 | hatch | 4.39 1.47 2.65 .90 | wedge | l | multi | .4 | 4 | wing
+ford-fiesta-mk7 | hatch | 3.975 1.455 2.49 .83 | wedge | l | star | .3 | 2
+chevrolet-camaro-gen6 | coupe | 4.785 1.35 2.81 .88 | hook | l | star | .9 | 2
+chevrolet-corvette-c8 | coupe | 4.63 1.235 2.725 1.05 | wedge | l | star | .6 | 2 | wing
+dodge-challenger-lc | coupe | 5.02 1.45 2.95 .95 | eye | bar | star | .9 | 2
+porsche-911-997 | coupe | 4.435 1.30 2.35 .95 | eye | l | double | 0 | 2
+porsche-911-991 | coupe | 4.49 1.295 2.45 .98 | eye | bar | double | 0 | 2
+porsche-911-992 | coupe | 4.52 1.30 2.45 1.0 | eye | bar | y | 0 | 2
+porsche-cayman-718 | coupe | 4.38 1.295 2.475 .90 | eye | bar | star | .1 | 2
+porsche-taycan-j1 | fastback | 4.965 1.38 2.90 .98 | eye | bar | aero | .1 | 4
+mercedes-benz-c-class-w204 | sedan | 4.73 1.435 2.765 .84 | led | block | double | .6 | 4
+mercedes-benz-c-class-w205 | sedan | 4.755 1.425 2.84 .85 | wedge | l | y | .2 | 4
+mercedes-benz-e-class-w124 | sedan | 4.755 1.41 2.80 .85 | plain | block | star | .9 | 4
+mercedes-benz-e-class-w213 | sedan | 4.99 1.46 2.94 .88 | wedge | l | y | .2 | 4
+mercedes-benz-a-class-w177 | hatch | 4.445 1.41 2.73 .90 | wedge | l | y | .3 | 4
+alfa-romeo-giulia-952 | sedan | 4.64 1.425 2.82 .78 | wedge | l | multi | .2 | 4
+renault-megane-mk3 | coupe | 4.30 1.435 2.64 .88 | wedge | hook | star | .2 | 2
+peugeot-205-gti | hatch | 3.705 1.355 2.42 .72 | plain | block | star | .8 | 2
+skoda-octavia-mk3 | sedan | 4.66 1.46 2.685 .88 | led | l | star | .7 | 4
+hyundai-i30-n-pd | hatch | 4.335 1.445 2.65 .90 | wedge | l | star | .4 | 4
+kia-stinger-ck | fastback | 4.83 1.40 2.905 .84 | led | bar | y | .3 | 4
+toyota-gr-yaris-xp21 | hatch | 3.995 1.455 2.56 .84 | wedge | l | multi | .4 | 2
+toyota-corolla-ae86 | coupe | 4.18 1.335 2.40 .83 | popup | block | star | 1 | 2
+toyota-camry-xv70 | sedan | 4.885 1.445 2.825 .97 | wedge | l | double | .4 | 4
+daewoo-lanos-t100 | sedan | 4.235 1.43 2.52 .83 | plain | block | star | .3 | 4
+tesla-model-y-2020 | suv | 4.75 1.625 2.89 .87 | wedge | hook | aero | .1 | 4
 chrysler-200-uf | fastback | 4.885 1.49 2.74 .98 | wedge | bar | star | .15 | 4
 `;
 
@@ -117,6 +171,29 @@ const OUTLINE: Record<string, keyof typeof silhouettes> = {
   "toyota-gr86-zn8": "toyota-gt86-zn6",
   "toyota-avensis-t25": "bmw-3-series-e90",
   "toyota-avensis-t27": "bmw-5-series-e60",
+  // нові
+  "mazda-mx-5-na": "mazda-mx-5-nb",
+  "porsche-911-997": "porsche-911-991",
+  "porsche-911-992": "porsche-911-991",
+  "porsche-cayman-718": "porsche-911-991",
+  "volkswagen-golf-mk4": "volkswagen-golf-mk7",
+  "volkswagen-golf-mk5": "volkswagen-golf-mk7",
+  "honda-civic-fk8": "volkswagen-golf-mk8",
+  "mercedes-benz-a-class-w177": "volkswagen-golf-mk8",
+  "hyundai-i30-n-pd": "volkswagen-golf-mk8",
+  "ford-focus-mk3": "volkswagen-golf-mk8",
+  "honda-civic-fl5": "volkswagen-arteon-3h",
+  "kia-stinger-ck": "volkswagen-arteon-3h",
+  "mitsubishi-lancer-evo-ix": "bmw-3-series-e90",
+  "mitsubishi-lancer-evo-x": "subaru-wrx-sti-va",
+  "mercedes-benz-e-class-w124": "bmw-3-series-e36",
+  "mercedes-benz-c-class-w204": "mercedes-benz-c-class-w205",
+  "alfa-romeo-giulia-952": "mercedes-benz-c-class-w205",
+  "toyota-camry-xv70": "mercedes-benz-e-class-w213",
+  "daewoo-lanos-t100": "bmw-3-series-e90",
+  "peugeot-205-gti": "volkswagen-golf-mk2",
+  "mini-cooper-r56": "mini-cooper-r53",
+  "mini-cooper-f56": "mini-cooper-r53",
 };
 
 /** Ламана за кількома точками [частка довжини, тисячні висоти] у 41 точку контуру. */
@@ -142,16 +219,29 @@ const SKETCHED: Record<string, number[]> = {
   "toyota-supra-a70": outline([[0, 600], [0.02, 745], [0.06, 768], [0.3, 965], [0.42, 1000], [0.5, 985], [0.63, 740], [0.85, 640], [0.97, 540], [1, 470]]),
   // Задній край кришки піднятий «качиним хвостом»
   "toyota-supra-a90": outline([[0, 560], [0.02, 770], [0.05, 805], [0.1, 790], [0.3, 955], [0.42, 1000], [0.5, 985], [0.64, 745], [0.8, 700], [0.92, 620], [0.98, 520], [1, 420]]),
+  // нові
+  "mazda-mx-5-nd": outline([[0, 520], [0.02, 680], [0.05, 715], [0.2, 735], [0.24, 770], [0.3, 905], [0.38, 985], [0.45, 1000], [0.52, 970], [0.64, 745], [0.85, 660], [0.96, 570], [1, 450]]),
+  "honda-s2000-ap1": outline([[0, 560], [0.02, 735], [0.05, 755], [0.17, 760], [0.21, 800], [0.27, 920], [0.35, 990], [0.42, 1000], [0.48, 970], [0.6, 750], [0.85, 660], [0.96, 560], [1, 440]]),
+  "honda-civic-ek9": outline([[0, 480], [0.02, 640], [0.05, 760], [0.13, 930], [0.2, 975], [0.35, 1000], [0.5, 975], [0.68, 740], [0.85, 680], [0.96, 580], [1, 430]]),
+  "toyota-gr-yaris-xp21": outline([[0, 480], [0.02, 660], [0.05, 800], [0.1, 920], [0.17, 950], [0.35, 1000], [0.48, 985], [0.6, 915], [0.74, 730], [0.9, 650], [0.97, 560], [1, 420]]),
+  "ford-fiesta-mk7": outline([[0, 480], [0.02, 660], [0.05, 800], [0.1, 920], [0.17, 950], [0.35, 1000], [0.48, 985], [0.6, 915], [0.74, 730], [0.9, 650], [0.97, 560], [1, 420]]),
+  "nissan-skyline-r34": outline([[0, 560], [0.02, 740], [0.05, 765], [0.2, 780], [0.33, 960], [0.42, 1000], [0.52, 980], [0.66, 765], [0.9, 690], [0.98, 610], [1, 470]]),
+  "nissan-gt-r-r35": outline([[0, 600], [0.02, 790], [0.05, 805], [0.12, 800], [0.3, 950], [0.42, 1000], [0.52, 970], [0.66, 760], [0.85, 690], [0.96, 590], [1, 430]]),
+  "nissan-silvia-s15": outline([[0, 560], [0.02, 735], [0.05, 755], [0.2, 770], [0.34, 960], [0.42, 1000], [0.5, 985], [0.63, 745], [0.85, 660], [0.96, 560], [1, 440]]),
+  "ford-mustang-s550": outline([[0, 590], [0.02, 765], [0.05, 785], [0.12, 790], [0.32, 950], [0.44, 1000], [0.53, 975], [0.67, 765], [0.9, 690], [0.98, 600], [1, 450]]),
+  "tesla-model-y-2020": outline([[0, 520], [0.02, 700], [0.06, 760], [0.15, 880], [0.3, 975], [0.45, 1000], [0.55, 975], [0.75, 720], [0.9, 630], [0.97, 540], [1, 400]]),
 };
 
 const grille = (key: string): CarModel["grille"] =>
   /^audi/.test(key) ? "frame" : /g22|g8[0-7]/.test(key) ? "tall" : /^bmw/.test(key) ? "kidney" : undefined;
 
+const roof = (key: string) => (/^(mazda-mx-5|honda-s2000)/.test(key) ? "#08090b" : /^mini/.test(key) ? "#b9bec6" : undefined);
+
 const MODELS = new Map<string, CarModel>(
   ROWS.trim().split("\n").map((row) => {
     const [key, shape, size, lamp, tail, rim, boxy, doors, wing] = row.split("|").map((c) => c.trim());
     const [length, height, base, nose] = size.split(" ").map(Number);
-    return [key, { shape, length, height, base, nose, lamp, tail, rim, boxy: Number(boxy), doors: Number(doors), wing: wing === "wing", grille: grille(key), wide: /^bmw-m\d/.test(key), outline: SKETCHED[key] ?? silhouettes[OUTLINE[key] ?? (key as keyof typeof silhouettes)] } as CarModel];
+    return [key, { shape, length, height, base, nose, lamp, tail, rim, boxy: Number(boxy), doors: Number(doors), wing: wing === "wing", grille: grille(key), roof: roof(key), wide: /^bmw-m\d|evo|impreza|wrx|gt-r|r34|focus|fk8|gr-yaris/.test(key), outline: SKETCHED[key] ?? silhouettes[OUTLINE[key] ?? (key as keyof typeof silhouettes)] } as CarModel];
   }),
 );
 

@@ -169,7 +169,11 @@ html:has(dialog[open]) {
   10%, 85% { opacity: 1; transform: none; }
   100% { opacity: 0; }
 }
+/* Один м'який спалах, не мерехтіння */
+.photo-flash { opacity: 0; }
+@keyframes photo-flash { 0% { opacity: 0.75; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) {
+  .photo-flash { animation: photo-flash 0.7s ease-out; }
   .page-in { animation: page-in 0.3s ease-out; }
   .verdict-in { animation: verdict-in 4.5s 1.6s ease-out both; }
 }

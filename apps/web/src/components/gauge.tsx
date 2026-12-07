@@ -1,3 +1,4 @@
+import { FULL_REV } from "@/lib/launch";
 const START = -120;
 const SWEEP = 240;
 
@@ -82,6 +83,17 @@ function light(i: number, lit: number) {
 }
 
 /** Стрічка перемикання: зелені, жовті, червоні; усе червоне означає «зараз». */
+/** Оберти перед стартом: бігунок має бути в зеленій зоні, коли відпускаєш газ. */
+export function RevBar({ held, zone }: { held: number; zone: [number, number] }) {
+  const at = (s: number) => `${Math.min(1, s / FULL_REV) * 100}%`;
+  return (
+    <div aria-hidden className="relative mx-auto h-3.5 max-w-[31.25rem] -skew-x-12 rounded-sm bg-raised">
+      <span className="absolute inset-y-0 rounded-sm bg-green-500/60" style={{ left: at(zone[0]), right: `calc(100% - ${at(zone[1])})` }} />
+      <span className="absolute -inset-y-1 w-1.5 rounded-sm bg-white" style={{ left: at(held) }} />
+    </div>
+  );
+}
+
 export function ShiftLights({ rpm, shiftAt, moving }: { rpm: number; shiftAt: number; moving: boolean }) {
   const lit = !moving || !Number.isFinite(shiftAt) ? 0 : Math.max(0, Math.min(LEDS, Math.floor(((rpm / shiftAt - 0.7) / 0.27) * LEDS)));
   return (

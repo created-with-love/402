@@ -13,6 +13,11 @@ const GEARBOX_NM: Record<string, number> = {
   mdct: 700, smg7: 550, stronic: 600, dsg7: 500, dsg6: 400,
   mt5: 450, mt5od: 350, mt5dog: 300, mt6: 550, mt6m: 600,
   at5t: 350, mt5t: 230, mt6t: 280, mt6d: 420, r154: 450, w58: 350, v160: 700, mt6b: 280,
+  mz5: 280, mz6: 300, mz6d: 300, rx5: 450, mini6: 340, mini6b: 420, vw5: 230, vw6: 400,
+  h5: 250, h6: 520, s2k6: 330, gr6: 850, z6: 500, sti6: 550, evo6: 480, sst6: 480,
+  mt82: 650, fa10: 800, ff6: 520, fi6: 320, gm8: 900, c8dct: 850, pdk7: 650, pdk8: 800,
+  p6: 520, mct7: 900, mct9: 1000, mb4: 600, amg8: 560, rs6mt: 450, psa5: 230, hy6: 450,
+  hy8: 650, gr6mt: 480, t50: 220, at8t: 450, dw5: 190,
 };
 const GEARBOX_MARGIN = [1, 1.1, 1.25] as const;
 const GRIPPIER: Record<Tyre, Tyre> = { touring: 'sport', sport: 'performance', performance: 'performance' };

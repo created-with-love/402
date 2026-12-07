@@ -3,10 +3,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Race } from "@/components/race";
 import { getCars } from "@/lib/api";
-
-export const metadata: Metadata = { title: "Заїзд" };
+import { title } from "@/lib/car";
 
 type Search = Promise<{ d?: string | string[]; a?: string | string[]; b?: string | string[] }>;
+
+/** У месенджері виклик видно одразу: час і авто. */
+export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+  const { d } = await searchParams;
+  const duel = d === undefined ? null : decodeDuel(String(d), (await getCars()) ?? []);
+  const car = duel && (await getCars())?.find((c) => c.slug === duel.slug);
+  if (!duel || !car) return { title: "Заїзд" };
+  return { title: `Побий ${duel.total.toFixed(2)} с на ${title(car)} ${car.generation}`, description: "Однакові авто. Вирішують старт і передачі." };
+}
 
 export default async function RacePage({ searchParams }: { searchParams: Search }) {
   const { a, b, d } = await searchParams;

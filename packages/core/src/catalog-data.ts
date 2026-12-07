@@ -1,5 +1,5 @@
 /**
- * Дані каталогу у вигляді таблиць: так 130+ авто можна перевірити очима.
+ * Дані каталогу у вигляді таблиць: так 300+ авто можна перевірити очима.
  * Потужність, момент, діапазони обертів, маса й 0-100 здебільшого з таблиць de.wikipedia.org.
  */
 
@@ -131,6 +131,82 @@ b58-388 | 3.0 R6 Turbo (B58) | 6 | petrol | T | 285 @ 5800-6500 | 500 @ 1800-450
 b58-441 | 3.0 R6 Turbo (B58) | 6 | petrol | T | 324 @ 6000 | 571 @ 4500 | 7000
 fa20-200 | 2.0 Boxer (FA20) | 4 | petrol | N | 147 @ 7000 | 205 @ 6400-6600 | 7400
 fa24-234 | 2.4 Boxer (FA24) | 4 | petrol | N | 172 @ 7000 | 250 @ 3700 | 7500
+bp-131 | 1.8 R4 (BP) | 4 | petrol | N | 96 @ 6500 | 152 @ 5000 | 7200
+bp-146 | 1.8 R4 (BP-VE) | 4 | petrol | N | 107 @ 7000 | 168 @ 5000 | 7300
+mzr-160 | 2.0 R4 (MZR) | 4 | petrol | N | 118 @ 6700 | 188 @ 5000 | 7200
+sky-131 | 1.5 R4 (Skyactiv-G) | 4 | petrol | N | 96 @ 7000 | 150 @ 4800 | 7500
+sky-184 | 2.0 R4 (Skyactiv-G) | 4 | petrol | N | 135 @ 7000 | 205 @ 4000 | 7500
+13b-239 | 1.3 Wankel Biturbo (13B-REW) | 2 | petrol | T | 176 @ 6500 | 294 @ 5000 | 8000
+w11-163 | 1.6 R4 Kompressor (W11) | 4 | petrol | N | 120 @ 6000 | 210 @ 4000 | 6950
+w11-170 | 1.6 R4 Kompressor (W11) | 4 | petrol | N | 125 @ 6000 | 220 @ 4000 | 6950
+n12-120 | 1.6 R4 (N12) | 4 | petrol | N | 88 @ 6000 | 160 @ 4250 | 6500
+n14-175 | 1.6 R4 Turbo (N14) | 4 | petrol | T | 128 @ 5500 | 240 @ 1600-5000 | 6500
+n14-211 | 1.6 R4 Turbo (N14) | 4 | petrol | T | 155 @ 6000 | 260 @ 1850-5600 | 6500
+b38-136 | 1.5 R3 Turbo (B38) | 3 | petrol | T | 100 @ 4500-6000 | 220 @ 1250-4300 | 6500
+b48-192 | 2.0 R4 Turbo (B48) | 4 | petrol | T | 141 @ 4700-6000 | 280 @ 1250-4750 | 6500
+b48-231 | 2.0 R4 Turbo (B48) | 4 | petrol | T | 170 @ 5200-6000 | 320 @ 1250-4800 | 6500
+ea827-110 | 1.6 R4 (EA827) | 4 | petrol | N | 81 @ 6100 | 140 @ 5000 | 6900
+ea827-112 | 1.8 R4 (EA827) | 4 | petrol | N | 82 @ 5800 | 153 @ 3500 | 6700
+ea827-139 | 1.8 R4 16V (EA827) | 4 | petrol | N | 102 @ 6100 | 168 @ 4600 | 7200
+ea113-180 | 1.8 R4 Turbo (EA113) | 4 | petrol | T | 132 @ 5500 | 235 @ 1950-5000 | 6800
+ea390-241 | 3.2 VR6 (EA390) | 6 | petrol | N | 177 @ 6250 | 320 @ 2800-3200 | 6600
+ea390-250 | 3.2 VR6 (EA390) | 6 | petrol | N | 184 @ 6300 | 320 @ 2500-3000 | 6600
+ea113-200 | 2.0 R4 TFSI (EA113) | 4 | petrol | T | 147 @ 5100-6000 | 280 @ 1800-5000 | 6800
+ea888-180 | 1.8 R4 TSI (EA888) | 4 | petrol | T | 132 @ 5100-6200 | 250 @ 1250-5000 | 6500
+ea888-230 | 2.0 R4 TSI (EA888) | 4 | petrol | T | 169 @ 4700-6200 | 350 @ 1500-4600 | 6700
+ea288-150 | 2.0 R4 TDI (EA288) | 4 | diesel | T | 110 @ 3500-4000 | 320 @ 1750-3000 | 5000
+b16b-185 | 1.6 R4 VTEC (B16B) | 4 | petrol | N | 136 @ 8200 | 160 @ 7500 | 8400
+k20c1-320 | 2.0 R4 VTEC Turbo (K20C1) | 4 | petrol | T | 235 @ 6500 | 400 @ 2500-4500 | 7000
+k20c1-329 | 2.0 R4 VTEC Turbo (K20C1) | 4 | petrol | T | 242 @ 6500 | 420 @ 2200-4000 | 7000
+f20c-241 | 2.0 R4 VTEC (F20C) | 4 | petrol | N | 177 @ 8300 | 208 @ 7500 | 9000
+rb26-280 | 2.6 R6 Biturbo (RB26DETT) | 6 | petrol | T | 206 @ 6800 | 392 @ 4400 | 8000
+vr38-485 | 3.8 V6 Biturbo (VR38DETT) | 6 | petrol | T | 357 @ 6400 | 588 @ 3200-5200 | 7000
+vq35-280 | 3.5 V6 (VQ35DE) | 6 | petrol | N | 206 @ 6200 | 363 @ 4800 | 6600
+vq35-313 | 3.5 V6 (VQ35HR) | 6 | petrol | N | 230 @ 6800 | 358 @ 4800 | 7500
+sr20-250 | 2.0 R4 Turbo (SR20DET) | 4 | petrol | T | 184 @ 6400 | 275 @ 4800 | 7200
+ej207-265 | 2.0 Boxer Turbo (EJ207) | 4 | petrol | T | 195 @ 6000 | 343 @ 4000 | 7500
+ej257-280 | 2.5 Boxer Turbo (EJ257) | 4 | petrol | T | 206 @ 5700 | 392 @ 4000 | 6700
+ej257-300 | 2.5 Boxer Turbo (EJ257) | 4 | petrol | T | 221 @ 6000 | 407 @ 4000 | 6700
+4g63-280 | 2.0 R4 Turbo (4G63) | 4 | petrol | T | 206 @ 6500 | 355 @ 3500 | 7300
+4b11-295 | 2.0 R4 Turbo (4B11) | 4 | petrol | T | 217 @ 6500 | 366 @ 3500 | 7200
+eb23-317 | 2.3 R4 EcoBoost | 4 | petrol | T | 233 @ 5600 | 432 @ 3000 | 6500
+coyote-421 | 5.0 V8 (Coyote) | 8 | petrol | N | 310 @ 6500 | 530 @ 4250 | 7000
+coyote-450 | 5.0 V8 (Coyote) | 8 | petrol | N | 331 @ 7000 | 529 @ 4600 | 7400
+eb23-350 | 2.3 R4 EcoBoost | 4 | petrol | T | 257 @ 6000 | 440 @ 2000-4500 | 6800
+eb20-250 | 2.0 R4 EcoBoost | 4 | petrol | T | 184 @ 5500 | 360 @ 2000-4500 | 6500
+eb16-182 | 1.6 R4 EcoBoost | 4 | petrol | T | 134 @ 5700 | 240 @ 1600-5000 | 6500
+lt1-453 | 6.2 V8 (LT1) | 8 | petrol | N | 333 @ 5700 | 617 @ 4600 | 6600
+lt2-482 | 6.2 V8 (LT2) | 8 | petrol | N | 354 @ 6450 | 613 @ 4500 | 6600
+hellcat-717 | 6.2 V8 Kompressor (Hellcat) | 8 | petrol | N | 527 @ 6000 | 880 @ 4000 | 6200
+m97-385 | 3.8 Boxer 6 (MA1) | 6 | petrol | N | 283 @ 6500 | 420 @ 4400 | 7500
+m97-435 | 3.8 Boxer 6 (Mezger) | 6 | petrol | N | 320 @ 7600 | 430 @ 6250 | 8500
+ma1-400 | 3.8 Boxer 6 (MA1) | 6 | petrol | N | 294 @ 7400 | 440 @ 5600 | 7800
+ma1-500 | 4.0 Boxer 6 (GT3) | 6 | petrol | N | 368 @ 8250 | 460 @ 6000 | 9000
+9a2-420 | 3.0 Boxer 6 Biturbo (9A2) | 6 | petrol | T | 309 @ 6500 | 500 @ 1700-5000 | 7500
+9a2-450 | 3.0 Boxer 6 Biturbo (9A2) | 6 | petrol | T | 331 @ 6500 | 530 @ 2300-5000 | 7500
+ma1-510 | 4.0 Boxer 6 (GT3) | 6 | petrol | N | 375 @ 8400 | 470 @ 6100 | 9000
+ma2-350 | 2.5 Boxer 4 Turbo | 4 | petrol | T | 257 @ 6500 | 420 @ 1900-4500 | 7500
+ma2-420 | 4.0 Boxer 6 (GT4) | 6 | petrol | N | 309 @ 7600 | 420 @ 5000-6800 | 8000
+taycan-4s | Dual Motor | 0 | electric | N | 390 | 640 | 16000
+taycan-ts | Dual Motor | 0 | electric | N | 560 | 1050 | 16000
+m156-457 | 6.2 V8 (M156) | 8 | petrol | N | 336 @ 6800 | 600 @ 5000 | 7200
+m177-510 | 4.0 V8 Biturbo (M177) | 8 | petrol | T | 375 @ 5500-6250 | 700 @ 1750-4500 | 7000
+m177-612 | 4.0 V8 Biturbo (M177) | 8 | petrol | T | 450 @ 5750-6500 | 850 @ 2500-4500 | 7000
+m119-326 | 5.0 V8 (M119) | 8 | petrol | N | 240 @ 5700 | 480 @ 3900 | 6000
+m260-306 | 2.0 R4 Turbo (M260) | 4 | petrol | T | 225 @ 5800-6100 | 400 @ 3000-4000 | 6800
+m139-421 | 2.0 R4 Turbo (M139) | 4 | petrol | T | 310 @ 6750 | 500 @ 5000-5250 | 7200
+giulia-280 | 2.0 R4 Turbo (GME) | 4 | petrol | T | 206 @ 5250 | 400 @ 2250-4500 | 6000
+giulia-510 | 2.9 V6 Biturbo (690T) | 6 | petrol | T | 375 @ 6500 | 600 @ 2500-5000 | 7300
+f4r-265 | 2.0 R4 Turbo (F4Rt) | 4 | petrol | T | 195 @ 5500 | 360 @ 3000-5000 | 6500
+xu9-130 | 1.9 R4 (XU9) | 4 | petrol | N | 94 @ 6000 | 161 @ 4750 | 6600
+theta-275 | 2.0 R4 T-GDI (Theta II) | 4 | petrol | T | 202 @ 6000 | 353 @ 1450-4700 | 6700
+lambda-370 | 3.3 V6 T-GDI (Lambda II) | 6 | petrol | T | 272 @ 6000 | 510 @ 1300-4500 | 6500
+g16e-261 | 1.6 R3 Turbo (G16E) | 3 | petrol | T | 192 @ 6500 | 360 @ 3000-4600 | 7000
+4age-124 | 1.6 R4 16V (4A-GE) | 4 | petrol | N | 91 @ 6600 | 142 @ 5000 | 7500
+a25a-203 | 2.5 R4 (A25A-FKS) | 4 | petrol | N | 151 @ 6600 | 249 @ 5000 | 6800
+2gr-301 | 3.5 V6 (2GR-FKS) | 6 | petrol | N | 224 @ 6600 | 362 @ 4700 | 6800
+lanos-86 | 1.5 R4 (A15SMS) | 4 | petrol | N | 63 @ 5800 | 130 @ 3400 | 6200
+tesla-myp | Dual Motor | 0 | electric | N | 393 | 660 | 18500
 `;
 
 /** ключ | назва | тип | передатні числа */
@@ -160,6 +236,43 @@ w58 | Toyota W58 5MT | manual | 3.285 1.894 1.275 1 0.783
 v160 | Getrag V160 6MT | manual | 3.827 2.36 1.685 1.312 1 0.793
 mt6b | Aisin 6MT | manual | 3.626 2.188 1.541 1.213 1 0.767
 ev | 1-speed | single | 1
+mz5 | Mazda 5MT | manual | 3.136 1.888 1.33 1 0.814
+mz6 | Mazda 6MT | manual | 3.815 2.26 1.64 1.177 1 0.832
+mz6d | Mazda 6MT (Skyactiv) | manual | 5.087 2.991 2.035 1.594 1.286 1
+rx5 | Mazda 5MT (RX-7) | manual | 3.483 2.015 1.391 1 0.719
+mini6 | Getrag 6MT (MINI) | manual | 3.308 2.13 1.483 1.139 0.949 0.816
+mini6b | Getrag 6MT (MINI) | manual | 3.923 2.136 1.393 1.088 0.892 0.756
+vw5 | VW 020 5MT | manual | 3.45 2.12 1.44 1.13 0.91
+vw6 | VW 6MT | manual | 3.36 2.09 1.47 1.1 0.87 0.73
+h5 | Honda 5MT | manual | 3.23 2.105 1.458 1.107 0.848
+h6 | Honda 6MT | manual | 3.625 2.115 1.529 1.125 0.911 0.734
+s2k6 | Honda 6MT (S2000) | manual | 3.133 2.045 1.481 1.161 0.97 0.81
+gr6 | Nissan GR6 | dct | 4.056 2.301 1.595 1.248 1.001 0.796
+z6 | Nissan 6MT | manual | 3.794 2.324 1.624 1.271 1 0.794
+sti6 | Subaru 6MT | manual | 3.636 2.235 1.521 1.137 0.971 0.756
+evo6 | Mitsubishi 6MT | manual | 2.909 1.944 1.434 1.1 0.868 0.693
+sst6 | TC-SST 6 | dct | 3.655 2.368 1.754 1.322 1.008 0.775
+mt82 | Getrag MT82 6MT | manual | 3.66 2.43 1.69 1.32 1 0.65
+fa10 | Ford 10R80 | automatic | 4.696 2.985 2.146 1.769 1.52 1.275 1 0.854 0.689 0.636
+ff6 | Ford 6MT | manual | 3.231 1.952 1.321 1.029 0.821 0.694
+fi6 | Ford 6MT (Fiesta) | manual | 3.727 2.048 1.357 1.032 0.821 0.69
+gm8 | GM 8L90 | automatic | 4.56 2.97 2.08 1.69 1.27 1 0.85 0.65
+c8dct | Tremec DCT 8 | dct | 2.905 1.759 1.22 0.878 0.653 0.508 0.397 0.329
+pdk7 | Porsche PDK 7 | dct | 3.91 2.29 1.65 1.3 1.08 0.88 0.62
+pdk8 | Porsche PDK 8 | dct | 4.89 3.17 2.15 1.56 1.18 0.94 0.76 0.61
+p6 | Porsche 6MT | manual | 3.31 1.95 1.41 1.13 0.95 0.81
+mct7 | AMG Speedshift MCT 7 | automatic | 4.377 2.859 1.921 1.368 1 0.82 0.728
+mct9 | AMG Speedshift MCT 9 | automatic | 5.354 3.243 2.252 1.636 1.211 1 0.865 0.717 0.601
+mb4 | Mercedes 4AT | automatic | 3.871 2.247 1.436 1
+amg8 | AMG DCT 8 | dct | 3.6 2.4 1.65 1.2 0.95 0.8 0.67 0.56
+rs6mt | Renault 6MT | manual | 3.36 2.06 1.47 1.14 0.95 0.8
+psa5 | PSA BE1 5MT | manual | 2.923 1.85 1.36 1.069 0.865
+hy6 | Hyundai 6MT | manual | 3.083 1.931 1.696 1.276 1.027 0.854
+hy8 | Hyundai 8AT | automatic | 3.964 2.468 1.61 1.176 1 0.832 0.652 0.565
+gr6mt | Toyota 6MT (GR) | manual | 3.538 2.238 1.535 1.162 1.081 0.902
+t50 | Toyota T50 5MT | manual | 3.587 2.022 1.384 1 0.861
+at8t | Aisin 8AT | automatic | 5.25 3.03 1.95 1.46 1.22 1 0.81 0.67
+dw5 | Daewoo 5MT | manual | 3.545 2.048 1.346 0.971 0.763
 `;
 
 /**
@@ -416,6 +529,7 @@ Passat CC 3.6 V6 4Motion | 2008 | ea390-299 | dsg6:4.06 | AWD | 1702 | 5.6
 Passat CC 2.0 TDI (170) | 2008 | ea189-170 | dsg6:3.45 | FWD | ~1590 | 8.6
 @ Volkswagen | Golf | Mk7 | - | 0.32 | 2.2 | 0.311 | 0.62 | sport
 Golf GTI Performance | 2017 | ea888-245 | dsg7:4.3 | FWD | ~1415 | 6.2
+Golf R | 2017 | ea888-310 | dsg7:4.5 | AWD | ~1505 | 4.6
 @ Toyota | GT86 | ZN6 | Toyota_GT86 | 0.27 | 1.98 | 0.31 | 0.53 | sport
 GT86 | 2012 | fa20-200 | mt6b:4.1 | RWD | 1276 | 7.6
 @ Toyota | GR86 | ZN8 | Toyota_GT86 | 0.28 | 2.0 | 0.316 | 0.53 | sport
@@ -446,4 +560,134 @@ Avensis 2.2 D-CAT | 2009 | 2ad-177 | mt6d:3.9 | FWD | ~1590 | 8.5
 200 3.6 V6 AWD | 2014 | pentastar-36 | zf9:3.25 | AWD | ~1800 | 6.5 | sport
 @ Tesla | Model 3 | 2019 | - | 0.23 | 2.22 | 0.328 | 0.48 | performance
 Model 3 Performance | 2019 | tesla-m3p | ev:9.04 | AWD | ~1925 | 3.4
+@ Mazda | MX-5 | NA | Mazda_MX-5 | 0.38 | 1.68 | 0.288 | 0.51 | touring
+MX-5 1.8 | 1993 | bp-131 | mz5:4.1 | RWD | 1065 | 8.7
+@ Mazda | MX-5 | NB | Mazda_MX-5 | 0.36 | 1.7 | 0.29 | 0.51 | touring
+MX-5 1.8 | 2001 | bp-146 | mz5:4.1 | RWD | 1140 | 8.5
+@ Mazda | MX-5 | NC | Mazda_MX-5 | 0.35 | 1.78 | 0.307 | 0.52 | touring
+MX-5 2.0 | 2005 | mzr-160 | mz6:4.1 | RWD | 1165 | 7.9
+@ Mazda | MX-5 | ND | Mazda_MX-5 | 0.36 | 1.78 | 0.302 | 0.52 | touring
+MX-5 1.5 | 2015 | sky-131 | mz6d:2.866 | RWD | 1050 | 8.3
+MX-5 2.0 | 2018 | sky-184 | mz6d:2.866 | RWD | 1105 | 6.5
+@ Mazda | RX-7 | FD | Mazda_RX-7 | 0.31 | 1.79 | 0.308 | 0.5 | sport
+RX-7 | 1992 | 13b-239 | rx5:4.1 | RWD | 1375 | 5.3
+@ MINI | Cooper | R53 | Mini_R50 | 0.36 | 1.98 | 0.3 | 0.62 | sport
+Cooper S | 2002 | w11-163 | mini6:3.95 | FWD | 1215 | 7.4
+Cooper S (170) | 2004 | w11-170 | mini6:4.05 | FWD | 1215 | 7.2
+@ MINI | Cooper | R56 | Mini_(R55–R61) | 0.36 | 1.97 | 0.303 | 0.62 | sport
+Cooper | 2006 | n12-120 | mini6:4.1 | FWD | 1140 | 9.1 | touring
+Cooper S | 2006 | n14-175 | mini6:3.65 | FWD | 1205 | 7.1
+John Cooper Works | 2008 | n14-211 | mini6:3.65 | FWD | 1215 | 6.5
+@ MINI | Cooper | F56 | Mini_F56 | 0.31 | 2.07 | 0.306 | 0.62 | sport
+Cooper | 2014 | b38-136 | mini6b:3.42 | FWD | 1160 | 7.9 | touring
+Cooper S | 2014 | b48-192 | mini6b:3.59 | FWD | 1235 | 6.8
+John Cooper Works | 2015 | b48-231 | mini6b:3.59 | FWD | ~1280 | 6.3
+@ Volkswagen | Golf | Mk1 | VW_Golf_I | 0.42 | 1.83 | 0.282 | 0.61 | touring
+Golf GTI 1.6 | 1976 | ea827-110 | vw5:3.7 | FWD | ~885 | ~9.2
+Golf GTI 1.8 | 1982 | ea827-112 | vw5:3.65 | FWD | ~915 | ~8.8
+@ Volkswagen | Golf | Mk2 | VW_Golf_II | 0.34 | 1.89 | 0.285 | 0.61 | touring
+Golf GTI 16V | 1986 | ea827-139 | vw5:3.67 | FWD | ~1035 | 8.5
+@ Volkswagen | Golf | Mk4 | VW_Golf_IV | 0.33 | 2.08 | 0.311 | 0.6 | sport
+Golf GTI 1.8T | 2001 | ea113-180 | vw6:3.94 | FWD | ~1279 | 7.9
+Golf R32 | 2002 | ea390-241 | vw6:3.94 | AWD | ~1477 | 6.6
+@ Volkswagen | Golf | Mk5 | VW_Golf_V | 0.33 | 2.22 | 0.311 | 0.61 | sport
+Golf GTI | 2004 | ea113-200 | dsg6:4.06 | FWD | ~1403 | 6.9
+Golf R32 | 2005 | ea390-250 | dsg6:4.06 | AWD | 1590 | 6.2
+@ Volkswagen | Golf | Mk8 | VW_Golf_VIII | 0.31 | 2.21 | 0.315 | 0.61 | sport
+Golf GTI | 2020 | ea888-245 | dsg7:4.3 | FWD | 1463 | 6.3
+Golf R | 2020 | ea888-320 | dsg7:4.5 | AWD | 1551 | 4.7
+@ Honda | Civic | EK9 | Honda_Civic_Type_R | 0.34 | 1.9 | 0.289 | 0.62 | sport
+Civic Type R | 1997 | b16b-185 | h5:4.4 | FWD | 1125 | ~6.8
+@ Honda | Civic | FK8 | Honda_Civic_Type_R | 0.38 | 2.15 | 0.323 | 0.62 | performance
+Civic Type R | 2017 | k20c1-320 | h6:4.111 | FWD | 1455 | ~5.8
+@ Honda | Civic | FL5 | Honda_Civic_Type_R | 0.36 | 2.17 | 0.323 | 0.62 | performance
+Civic Type R | 2022 | k20c1-329 | h6:3.842 | FWD | ~1504 | ~5.4
+@ Honda | S2000 | AP1 | Honda_S2000 | 0.36 | 1.8 | 0.302 | 0.5 | sport
+S2000 | 1999 | f20c-241 | s2k6:4.76 | RWD | ~1320 | 6.2
+@ Nissan | Skyline | R34 | Nissan_Skyline | 0.34 | 2.05 | 0.323 | 0.55 | sport
+Skyline GT-R | 1999 | rb26-280 | v160:3.545 | AWD | ~1635 | ~5.2
+@ Nissan | GT-R | R35 | Nissan_GT-R | 0.27 | 2.22 | 0.348 | 0.53 | performance
+GT-R | 2008 | vr38-485 | gr6:3.7 | AWD | 1815 | 3.5
+@ Nissan | 350Z | Z33 | Nissan_350Z | 0.3 | 2.0 | 0.32 | 0.53 | sport
+350Z | 2003 | vq35-280 | z6:3.538 | RWD | 1600 | 5.9
+350Z (313) | 2007 | vq35-313 | z6:3.538 | RWD | 1610 | 5.7
+@ Nissan | Silvia | S15 | Nissan_Silvia | 0.33 | 1.88 | 0.308 | 0.55 | sport
+Silvia Spec-R | 1999 | sr20-250 | mt6b:3.692 | RWD | ~1315 | ~6.0
+@ Subaru | Impreza | GD | Subaru_Impreza | 0.33 | 2.04 | 0.313 | 0.59 | sport
+Impreza WRX STI 2.0 | 2003 | ej207-265 | sti6:3.9 | AWD | 1545 | 5.5
+Impreza WRX STI 2.5 | 2005 | ej257-280 | sti6:3.9 | AWD | 1570 | 5.4
+@ Subaru | WRX STI | VA | Subaru_WRX | 0.34 | 2.2 | 0.318 | 0.59 | sport
+WRX STI | 2014 | ej257-300 | sti6:3.9 | AWD | ~1582 | ~5.2
+@ Mitsubishi | Lancer | Evo IX | Mitsubishi_Lancer | 0.36 | 2.1 | 0.315 | 0.59 | sport
+Lancer Evolution IX | 2005 | 4g63-280 | evo6:4.583 | AWD | ~1485 | 5.7
+@ Mitsubishi | Lancer | Evo X | Mitsubishi_Lancer | 0.34 | 2.26 | 0.325 | 0.57 | sport
+Lancer Evolution X TC-SST | 2008 | 4b11-295 | sst6:4.062 | AWD | 1635 | 5.4
+@ Ford | Mustang | S550 | Ford_Mustang | 0.35 | 2.3 | 0.342 | 0.53 | sport
+Mustang 2.3 EcoBoost | 2015 | eb23-317 | mt82:3.55 | RWD | 1655 | 5.8
+Mustang GT | 2015 | coyote-421 | mt82:3.55 | RWD | ~1745 | 4.8
+Mustang GT (450) | 2018 | coyote-450 | fa10:3.55 | RWD | ~1831 | 4.3 | performance
+@ Ford | Focus | Mk3 | Ford_Focus | 0.35 | 2.25 | 0.32 | 0.6 | sport
+Focus ST | 2012 | eb20-250 | ff6:4.06 | FWD | 1437 | 6.5
+Focus RS | 2016 | eb23-350 | ff6:4.06 | AWD | ~1599 | 4.7 | performance
+@ Ford | Fiesta | Mk7 | Ford_Fiesta_’09 | 0.34 | 2.06 | 0.302 | 0.62 | sport
+Fiesta ST | 2013 | eb16-182 | fi6:3.82 | FWD | 1163 | 6.9
+@ Chevrolet | Camaro | Gen6 | Chevrolet_Camaro_(2015) | 0.35 | 2.2 | 0.345 | 0.53 | performance
+Camaro SS | 2016 | lt1-453 | gm8:2.77 | RWD | ~1760 | 4.4
+@ Chevrolet | Corvette | C8 | Chevrolet_Corvette_C8 | 0.32 | 2.12 | 0.343 | 0.4 | performance
+Corvette Stingray | 2020 | lt2-482 | c8dct:5.17 | RWD | 1730 | 3.5
+@ Dodge | Challenger | LC | Dodge_Challenger_SRT_Hellcat | 0.38 | 2.42 | 0.35 | 0.57 | performance
+Challenger SRT Hellcat | 2015 | hellcat-717 | zf8:2.62 | RWD | 2090 | ~3.9
+@ Porsche | 911 | 997 | Porsche_997 | 0.29 | 2.0 | 0.333 | 0.39 | performance
+911 Carrera S | 2008 | m97-385 | pdk7:3.44 | RWD | ~1530 | 4.5
+911 GT3 | 2009 | m97-435 | p6:3.89 | RWD | 1470 | 4.1
+@ Porsche | 911 | 991 | Porsche_991 | 0.29 | 2.03 | 0.345 | 0.39 | performance
+911 Carrera S | 2011 | ma1-400 | pdk7:3.44 | RWD | ~1490 | 4.3
+911 Carrera S (420) | 2015 | 9a2-420 | pdk7:3.44 | RWD | 1535 | 4.1
+911 GT3 PDK | 2017 | ma1-500 | pdk7:3.97 | RWD | 1505 | 3.4
+@ Porsche | 911 | 992 | Porsche_992 | 0.29 | 2.05 | 0.35 | 0.39 | performance
+911 Carrera S | 2019 | 9a2-450 | pdk8:3.39 | RWD | 1590 | 3.7
+911 GT3 PDK | 2021 | ma1-510 | pdk7:4.2 | RWD | 1510 | 3.4
+@ Porsche | Cayman | 718 | Porsche_718_Cayman_(Typ_982) | 0.31 | 1.99 | 0.335 | 0.45 | performance
+718 Cayman S | 2016 | ma2-350 | pdk7:3.62 | RWD | ~1460 | 4.4
+718 Cayman GT4 | 2019 | ma2-420 | p6:3.89 | RWD | 1495 | 4.4
+@ Porsche | Taycan | J1 | Porsche_Taycan | 0.23 | 2.33 | 0.35 | 0.49 | performance
+Taycan 4S | 2019 | taycan-4s | ev:9.5 | AWD | 2215 | 4.0
+Taycan Turbo S | 2019 | taycan-ts | ev:8.05 | AWD | 2370 | 2.8
+@ Mercedes-Benz | C-Class | W204 | Mercedes-Benz_Baureihe_204 | 0.32 | 2.18 | 0.323 | 0.54 | performance
+C 63 AMG | 2007 | m156-457 | mct7:2.82 | RWD | ~1730 | 4.5
+@ Mercedes-Benz | C-Class | W205 | Mercedes-Benz_Baureihe_205 | 0.32 | 2.22 | 0.335 | 0.54 | performance
+C 63 S AMG | 2015 | m177-510 | mct7:2.82 | RWD | ~1730 | 4.0
+@ Mercedes-Benz | E-Class | W124 | Mercedes-Benz_Baureihe_124 | 0.31 | 2.12 | 0.31 | 0.55 | sport
+500 E | 1990 | m119-326 | mb4:2.82 | RWD | 1785 | 6.1
+@ Mercedes-Benz | E-Class | W213 | Mercedes-Benz_Baureihe_213 | 0.31 | 2.36 | 0.343 | 0.55 | performance
+E 63 S AMG 4MATIC+ | 2017 | m177-612 | mct9:3.06 | AWD | ~1955 | 3.4
+@ Mercedes-Benz | A-Class | W177 | Mercedes-Benz_Baureihe_177 | 0.33 | 2.2 | 0.32 | 0.6 | sport
+A 35 AMG 4MATIC | 2018 | m260-306 | dsg7:4.6 | AWD | ~1555 | 4.7
+A 45 S AMG 4MATIC+ | 2019 | m139-421 | amg8:4.9 | AWD | ~1625 | 3.9 | performance
+@ Alfa Romeo | Giulia | 952 | Alfa_Romeo_Giulia_(952) | 0.3 | 2.2 | 0.332 | 0.5 | performance
+Giulia Veloce Q4 | 2016 | giulia-280 | zf8g2:3.27 | AWD | 1605 | 5.2 | sport
+Giulia Quadrifoglio | 2016 | giulia-510 | zf8g2:3.09 | RWD | 1695 | 3.9
+@ Renault | Megane | Mk3 | Renault_Mégane_III | 0.34 | 2.15 | 0.323 | 0.62 | performance
+Megane R.S. 265 | 2012 | f4r-265 | rs6mt:3.9 | FWD | ~1449 | 6.0
+@ Peugeot | 205 | GTI | Peugeot_205 | 0.34 | 1.74 | 0.283 | 0.62 | touring
+205 GTI 1.9 | 1986 | xu9-130 | psa5:3.69 | FWD | 950 | ~7.8
+@ Skoda | Octavia | Mk3 | Škoda_Octavia_III | 0.3 | 2.2 | 0.316 | 0.6 | touring
+Octavia 2.0 TDI | 2013 | ea288-150 | vw6:3.5 | FWD | ~1320 | 8.5
+Octavia 1.8 TSI | 2013 | ea888-180 | dsg7:4.5 | FWD | ~1300 | 7.4
+Octavia RS 230 | 2015 | ea888-230 | dsg6:4.1 | FWD | ~1445 | 6.8 | sport
+@ Hyundai | i30 N | PD | Hyundai_i30_(PD) | 0.32 | 2.2 | 0.325 | 0.62 | sport
+i30 N Performance | 2017 | theta-275 | hy6:4.33 | FWD | ~1504 | 6.1
+@ Kia | Stinger | CK | Kia_Stinger | 0.3 | 2.25 | 0.335 | 0.53 | sport
+Stinger GT AWD | 2017 | lambda-370 | hy8:3.54 | AWD | ~1855 | 4.9
+@ Toyota | GR Yaris | XP21 | Toyota_GR_Yaris | 0.35 | 2.12 | 0.313 | 0.59 | performance
+GR Yaris | 2020 | g16e-261 | gr6mt:3.94 | AWD | 1355 | 5.5
+@ Toyota | Corolla | AE86 | Toyota_Corolla | 0.35 | 1.8 | 0.285 | 0.53 | touring
+Corolla GT (AE86) | 1983 | 4age-124 | t50:4.3 | RWD | ~1045 | ~8.7
+@ Toyota | Camry | XV70 | Toyota_Camry | 0.28 | 2.28 | 0.335 | 0.6 | touring
+Camry 2.5 (США) | 2018 | a25a-203 | at8t:2.8 | FWD | ~1560 | ~8.2
+Camry 3.5 V6 (США) | 2018 | 2gr-301 | at8t:2.56 | FWD | ~1665 | ~6.2 | sport
+@ Daewoo | Lanos | T100 | Daewoo_Lanos | 0.33 | 1.92 | 0.283 | 0.61 | touring
+Lanos 1.5 | 1997 | lanos-86 | dw5:3.94 | FWD | ~1095 | ~12.5
+@ Tesla | Model Y | 2020 | Tesla_Model_Y | 0.23 | 2.5 | 0.345 | 0.48 | performance
+Model Y Performance | 2022 | tesla-myp | ev:9.04 | AWD | ~2072 | 3.7
 `;

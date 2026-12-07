@@ -13,18 +13,20 @@ interface Props {
   colors: readonly string[];
   /** Показ на головній: вищий кадр, підписи без «Ти» і «Суперник» */
   demo?: boolean;
+  /** Конфеті лише переможцю */
+  confetti?: boolean;
 }
 
 /** Нічна траса збоку. Малює сама, раз на кадр, бо глядачі рухаються й тоді, коли авто стоять. */
-export function Track({ cars, stages, state, colors, demo = false }: Props) {
+export function Track({ cars, stages, state, colors, demo = false, confetti = demo }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const view = useRef({ cars, stages, state, demo });
+  const view = useRef({ cars, stages, state, demo, confetti });
   const redraw = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    view.current = { cars, stages, state, demo };
+    view.current = { cars, stages, state, demo, confetti };
     redraw.current?.();
-  }, [cars, stages, state, demo]);
+  }, [cars, stages, state, demo, confetti]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -60,5 +62,5 @@ export function Track({ cars, stages, state, colors, demo = false }: Props) {
     };
   }, [colors]);
 
-  return <canvas ref={canvas} role="img" aria-label="Траса" className={`block w-full ${demo ? "h-64 sm:h-96 flat:h-64" : "h-64 sm:h-88 phone:h-[calc(100svh-27rem)] phone:max-h-80 phone:min-h-44 flat:h-[calc(100svh-13rem)] flat:min-h-32"}`} />;
+  return <canvas ref={canvas} role="img" aria-label="Траса" className={`block w-full ${demo ? "h-64 sm:h-96 flat:h-64" : "h-64 sm:h-[clamp(14rem,calc(100svh-33rem),22rem)] phone:h-[calc(100svh-27rem)] phone:max-h-80 phone:min-h-44 flat:h-[calc(100svh-13rem)] flat:min-h-32"}`} />;
 }

@@ -152,10 +152,24 @@ function headlamp(g: G, kind: Lamp, nose: number, y: number) {
   const warm = "#ffe2ad";
   const size: Record<Lamp, [number, number]> = {
     round: [0.36, 0.17], twin: [0.4, 0.14], angel: [0.5, 0.15], hook: [0.52, 0.115], led: [0.54, 0.15], matrix: [0.56, 0.12],
-    lines: [0.58, 0.11], hidden: [0.5, 0.1], supra: [0.56, 0.12], triple: [0.56, 0.17], popup: [0.3, 0.07], wedge: [0.56, 0.13], plain: [0.5, 0.16],
+    lines: [0.58, 0.11], hidden: [0.5, 0.1], eye: [0.27, 0.25], supra: [0.56, 0.12], triple: [0.56, 0.17], popup: [0.3, 0.07], wedge: [0.56, 0.13], plain: [0.5, 0.16],
   };
   const [w, h] = size[kind];
   const boxy = kind === "round" || kind === "twin" || kind === "popup";
+  if (kind === "eye") {
+    // Одне велике кругле око: MINI, 911, перші Golf
+    g.save();
+    g.translate(nose - 0.13, y + 0.015);
+    g.scale(0.82, 1);
+    dot(g, 0, 0, 0.115, "#10141b");
+    g.shadowBlur = 14;
+    g.shadowColor = white;
+    ring(g, 0, 0, 0.088, white, 0.016);
+    dot(g, 0, 0, 0.045, white);
+    g.shadowBlur = 0;
+    ring(g, 0, 0, 0.115, "#c3cad4", 0.016);
+    return g.restore();
+  }
   g.save();
   g.translate(nose, y);
   g.rotate(boxy ? -0.03 : -0.2);
@@ -416,11 +430,18 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
   const { length: L, height: H } = m;
 
   if (m.wing) {
+    if (s.long) {
+      // У хетчбека спойлер продовжує дах
+      const top = H * 0.93;
+      stroke(g, pose.paint, 0.06, [[0.5, top], [0.1, top + 0.03]]);
+      stroke(g, "rgb(255 255 255 / 0.3)", 0.012, [[0.5, top + 0.03], [0.1, top + 0.06]]);
+    } else {
     // У M3 E30 низька полиця, в інших висока дуга
     const top = s.deck + (m.lamp === "round" ? 0.09 : 0.2);
     for (const x of [0.16, 0.34]) stroke(g, pose.paint, 0.045, [[x, s.deck - 0.07], [x - 0.02, top]]);
     stroke(g, pose.paint, 0.055, [[0.04, top + 0.02], [0.42, top]]);
     stroke(g, "rgb(255 255 255 / 0.35)", 0.012, [[0.04, top + 0.05], [0.42, top + 0.03]]);
+    }
   }
   if (m.blower) {
     const hood = s.hood + 0.08;
@@ -436,6 +457,10 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
   g.fill(s.body);
   g.save();
   g.clip(s.body);
+  if (m.roof) {
+    g.fillStyle = m.roof;
+    g.fillRect(s.glass - 0.02, s.long ? s.belt + 0.03 : s.deck + 0.035, s.cowl - s.glass - 0.2, H);
+  }
   // Металік: небо на плечах, темний горизонт посередині, відблиск асфальту внизу
   const metal = g.createLinearGradient(0, H, 0, s.sill);
   metal.addColorStop(0, "rgb(255 255 255 / 0.3)");

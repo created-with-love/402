@@ -12,6 +12,8 @@ const BATTLES = [
   ["Легенди дев'яностих", "toyota-supra-a80-supra-twin-turbo", "bmw-m3-e36-m3-3-2"],
   ["Ракета з багажником проти M5", "audi-a6-c8-rs6-avant-performance", "bmw-m5-f90-m5-cs"],
   ["Розетка проти бензину", "tesla-model-3-2019-model-3-performance", "bmw-m3-g80-m3-competition-xdrive"],
+  ["Маленькі й злі", "mazda-mx-5-nd-mx-5-2-0", "mini-cooper-f56-john-cooper-works"],
+  ["Токіо проти Штутгарта", "nissan-gt-r-r35-gt-r", "porsche-911-992-911-carrera-s"],
   ["Тихі V6", "volkswagen-passat-cc-b6-passat-cc-3-6-v6-4motion", "chrysler-200-uf-200-3-6-v6-awd"],
 ] as const;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CarSpec, Run } from "@402/core";
+import { type CarSpec, type Launch, Run } from "@402/core";
 import { type KeyboardEvent, type PointerEvent, useMemo, useState } from "react";
 
 const W = 440;
@@ -9,8 +9,8 @@ const M = { l: 40, r: 18, t: 10, b: 28 };
 const SAMPLE = 0.1;
 
 /** Швидкість кожні 0.1 с до фінішу: повтор заїзду за записаними перемиканнями. */
-function trace(car: CarSpec, shiftTicks: number[]) {
-  const run = new Run(car);
+function trace(car: CarSpec, shiftTicks: number[], launch?: Launch) {
+  const run = new Run(car, launch);
   const points = [0];
   while (!run.finished) {
     if (run.state.tick === shiftTicks[run.shiftTicks.length]) run.shiftUp();
@@ -20,8 +20,8 @@ function trace(car: CarSpec, shiftTicks: number[]) {
   return points;
 }
 
-export function SpeedChart({ cars, shifts, colors, names }: { cars: CarSpec[]; shifts: number[][]; colors: readonly string[]; names: string[] }) {
-  const traces = useMemo(() => cars.map((c, i) => trace(c, shifts[i])), [cars, shifts]);
+export function SpeedChart({ cars, shifts, launches, colors, names }: { cars: CarSpec[]; shifts: number[][]; launches: Launch[]; colors: readonly string[]; names: string[] }) {
+  const traces = useMemo(() => cars.map((c, i) => trace(c, shifts[i], launches[i])), [cars, shifts, launches]);
   const [hover, setHover] = useState<number | null>(null);
   const last = Math.max(...traces.map((t) => t.length)) - 1;
   const maxV = Math.ceil(Math.max(...traces.flat()) / 50) * 50;

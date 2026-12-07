@@ -3,11 +3,13 @@
 import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, type Stage, TICK, tune } from "@402/core";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { loadBest, medalFor, saveBest } from "@/lib/best";
 import { title } from "@/lib/car";
 import { beep, CrowdSound, EngineSound, Mixer } from "@/lib/engine-sound";
 import { CarCard } from "./car-card";
 import { Garage } from "./garage";
-import { Gauge, ShiftLights } from "./gauge";
+import { Gauge, RevBar, ShiftLights } from "./gauge";
+import { FULL_REV, LAUNCH_NOTE, launchOf, revZone } from "@/lib/launch";
 import { coast, nearCrowd, PARTY, pace } from "@/lib/coast";
 import { carThumb } from "@/lib/photos";
 import { Intro, type Mode } from "./intro";
@@ -25,15 +27,26 @@ const MAX_PAUSE_MS = 1200;
 /** Скільки після фінішу пробіл ще не запускає реванш: гравець міг тиснути передачу */
 const REMATCH_MS = 800;
 const DOUBLE_TAP_MS = 400;
+/** Без газу після зеленого або далеко позаду суперника заїзд закінчується сам, с */
+const NO_GAS = 6;
+const LEFT_BEHIND = 15;
+/** Відрив, за якого спалахує фотофініш, с */
+const PHOTO_FINISH = 0.15;
+/** Поштовх у долоню на телефонах, які це вміють */
+const buzz = (ms: number) => void (matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.vibrate?.(ms));
 /** Реакція суперника, с: від дуже швидкої людини до звичайної */
 const humanReaction = () => 0.2 + Math.round(Math.random() * 150) / 1000;
 const fullTitle = (c: CatalogCar) => `${title(c)} (${c.generation})`;
 const sec = (n: number | null) => (n === null ? "не досяг" : `${n.toFixed(2)}\u00a0с`);
 
-type Phase = "idle" | "lights" | "running" | "done" | "foul";
+type Phase = "idle" | "lights" | "running" | "done" | "foul" | "dnf";
 
 interface Frame {
   t: number;
+  /** Де зараз був би власний рекорд, м */
+  ghost?: number;
+  /** Скільки секунд тримають газ перед стартом */
+  held?: number;
   cars: { kmh: number; rpm: number; gear: number; x: number; spin: boolean; burnout?: boolean }[];
 }
 
@@ -53,7 +66,11 @@ interface Session {
   lightsOn: number;
   /** Через скільки секунд після зеленого рушив гравець; null, поки стоїть */
   reaction: number | null;
+  /** Коли гравець затиснув газ перед стартом, мс */
+  held: number | null;
   raf: number;
+  /** Особистий рекорд їде поруч рискою на смузі */
+  ghost: Run | null;
   /** Обидва перетнули фініш і гальмують */
   done: boolean;
 }
@@ -86,9 +103,11 @@ interface Props {
   rivalReaction?: number;
   /** total: реакція разом із 402 м, null на фальстарті */
   onResult?: (total: number | null, won: boolean) => void;
+  /** Зелений: від цієї миті спроба рахується, навіть якщо закрити сторінку */
+  onGreen?: () => void;
 }
 
-export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult }: Props) {
+export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen }: Props) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
   const [a, setA] = useState(() => pick(mine, "bmw-3-series-f30-340i"));
   const [b, setB] = useState(() => pick(rival, "bmw-m3-e46-m3"));
@@ -98,7 +117,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const [lights, setLights] = useState(0);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [note, setNote] = useState("");
-  const [finish, setFinish] = useState<{ reaction: number; rival: number; runs: Run[] } | null>(null);
+  const [finish, setFinish] = useState<{ reaction: number; rival: number; runs: Run[]; before: number | null } | null>(null);
+  const [best, setBest] = useState<Duel | null>(null);
   const session = useRef<Session | null>(null);
   const audio = useRef<Mixer | null>(null);
   const arena = useRef<HTMLElement>(null);
@@ -115,10 +135,11 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const shown = useMemo(() => frame ?? snapshot(pair.map((c) => new Run(c)), 0), [frame, pair]);
   const shiftPoints = useMemo(() => new Run(pair[0]).shiftPoints, [pair]);
   const manual = mode === "manual";
-  const report = useRef(onResult);
+  const report = useRef({ onResult, onGreen });
   useEffect(() => {
-    report.current = onResult;
+    report.current = { onResult, onGreen };
   });
+  useEffect(() => setBest(loadBest(a, stages[0])), [a, stages]);
   const busy = phase === "lights" || phase === "running";
 
   const end = useCallback((next: Phase) => {
@@ -127,12 +148,19 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     cancelAnimationFrame(s.raf);
     // На фініші лишаємо час на відстріли після скидання газу
     s.sounds.forEach((x) => x.stop(next === "done" ? 0.35 : 0.12));
-    if (next === "foul") s.crowd?.shout("foul", 0.9);
-    s.crowd?.stop(next === "done" ? 6 : next === "foul" ? 4 : 0.3);
+    if (next === "foul" || next === "dnf") s.crowd?.shout("foul", 0.9);
+    s.crowd?.stop(next === "done" ? 6 : next === "foul" || next === "dnf" ? 4 : 0.3);
     session.current = null;
     duckRadio(false);
     setPhase(next);
   }, []);
+
+  /** Заїзд без результату: фальстарт, здача або авто не доїхало. */
+  const quit = useCallback((how: "foul" | "dnf") => {
+    ended.current = performance.now();
+    end(how);
+    report.current.onResult?.(null, false);
+  }, [end]);
 
   useEffect(
     () => () => {
@@ -210,7 +238,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     reset();
     const begin = performance.now();
     const s: Session = {
-      runs: pair.map((c) => new Run(c)),
+      runs: pair.map((c, i) => new Run(c, i && chosen === "manual" ? duel?.launch : 0)),
       // Суперник далі від мікрофона, щоб власний мотор було добре чути
       sounds: mixer ? pair.map((c, i) => new EngineSound(mixer, c.engine, i ? 0.6 : -0.1, i ? 0.2 : 1, stages[i])) : [],
       crowd: mixer && new CrowdSound(mixer),
@@ -222,7 +250,9 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       rival: chosen === "auto" ? 0 : (duel?.reaction ?? rivalReaction ?? humanReaction()),
       lightsOn: 0,
       reaction: chosen === "manual" ? null : 0,
+      held: null,
       raf: 0,
+      ghost: chosen === "manual" && best ? new Run(pair[0], best.launch) : null,
       done: false,
     };
     session.current = s;
@@ -241,7 +271,10 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         s.lightsOn = on;
         setLights(on);
         if (mixer) beep(mixer, on > LIGHTS);
-        if (on > LIGHTS) setPhase("running");
+        if (on > LIGHTS) {
+          setPhase("running");
+          report.current.onGreen?.();
+        }
       }
       s.runs.forEach((run, i) => {
         const offset = i === 0 ? s.reaction : s.rival;
@@ -251,13 +284,29 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           if (ghost && run.state.tick === ghost.shiftTicks[run.shiftTicks.length]) run.shiftUp();
           run.step(ghost ? false : i > 0 || chosen === "auto");
         }
-        if (!run.finished) s.sounds[i]?.update(run.state, moving);
+        const revs = i === 0 && s.reaction === null && s.held !== null ? Math.min(1, (now - s.held) / 1000 / FULL_REV) * run.car.engine.redline : 0;
+        if (!run.finished) s.sounds[i]?.update(revs ? { rpm: revs, shiftLeft: 0 } : run.state, moving || revs > 0);
         if (run.state.gear !== s.lastGears[i]) {
           s.lastGears[i] = run.state.gear;
           s.sounds[i]?.shift();
         }
       });
       const next = snapshot(s.runs, Math.max(0, t), [s.reaction ?? 0, s.rival]);
+      const [own, other] = s.runs;
+      if (s.reaction === null && s.held !== null) {
+        next.held = (now - s.held) / 1000;
+        next.cars[0].rpm = Math.min(1, next.held / FULL_REV) * pair[0].engine.redline;
+      }
+      if (s.ghost && best) {
+        while (!s.ghost.finished && s.ghost.state.tick * TICK < t - best.reaction) {
+          if (s.ghost.state.tick === best.shiftTicks[s.ghost.shiftTicks.length]) s.ghost.shiftUp();
+          s.ghost.step(false);
+        }
+        next.ghost = s.ghost.state.x;
+      }
+      // Годинник зупиняється на власному фініші, а не чекає суперника
+      if (own.finished) next.t = (s.reaction ?? 0) + own.result().quarterMile;
+      else if (s.reaction === null ? t > NO_GAS : other.finished && t > s.rival + other.result().quarterMile + LEFT_BEHIND) return quit("dnf");
       s.runs.forEach((run, i) => run.finished && s.sounds[i]?.update({ rpm: next.cars[i].rpm, shiftLeft: 0 }, false));
       if (!calm) {
         rate = pace(next.cars[0].x, next.cars[1].x);
@@ -276,10 +325,16 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       if (!s.done && s.runs.every((r) => r.finished)) {
         // Результат одразу, а авто ще гальмують
         s.done = true;
-        const [my, other] = [s.reaction ?? 0, s.rival].map((r, i) => r + s.runs[i].result().quarterMile);
+        const [my, their] = [s.reaction ?? 0, s.rival].map((r, i) => r + s.runs[i].result().quarterMile);
         ended.current = now;
-        setFinish({ reaction: s.reaction ?? 0, rival: s.rival, runs: s.runs });
-        report.current?.(my, my < other);
+        setFinish({ reaction: s.reaction ?? 0, rival: s.rival, runs: s.runs, before: best?.total ?? null });
+        if (chosen === "manual" && (!best || my < best.total)) {
+          const result = own.result();
+          const ghost = { slug: a.slug, stage: stages[0], reaction: s.reaction ?? 0, shiftTicks: result.shiftTicks, launch: own.launch };
+          saveBest(ghost, result.quarterMile);
+          setBest({ ...ghost, result, total: my });
+        }
+        report.current.onResult?.(my, my < their);
         setPhase("done");
         duckRadio(false);
       }
@@ -289,44 +344,60 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     s.raf = requestAnimationFrame(loop);
   }
 
-  /** Одна кнопка: спершу газ, далі передачі. */
+  /** Одна кнопка: до зеленого тримаєш газ, відпускаєш і їдеш, далі передачі. Короткий дотик після зеленого теж старт. */
   const act = useCallback(() => {
     const s = session.current;
     if (!s || s.done || !manual) return;
     // «Газ» з'являється під тим самим пальцем, що й «Старт»: подвійний дотик не фальстарт
     if (performance.now() - s.begin < DOUBLE_TAP_MS) return;
-    const t = (performance.now() - s.green) / 1000;
     if (s.reaction === null) {
-      if (t < 0) {
-        ended.current = performance.now();
-        end("foul");
-        report.current?.(null, false);
-        return;
-      }
-      // Рівно мілісекунди: так само реакція записується у виклик
-      s.reaction = Math.round(t * 1000) / 1000;
+      if (s.held !== null) return;
+      const now = performance.now();
+      // Після зеленого тримати вже нема чого: старт одразу
+      if (now >= s.green) s.reaction = Math.round(now - s.green) / 1000;
+      else s.held = now;
       return;
     }
     const run = s.runs[0];
     if (run.finished || run.state.shiftLeft > 0 || run.state.gear >= run.car.gearbox.ratios.length - 1) return;
     setNote(shiftNote(run.state.rpm, run.shiftPoints[run.state.gear], run.car.engine.redline));
     run.shiftUp();
-  }, [manual, end]);
+    buzz(18);
+  }, [manual]);
+
+  const release = useCallback(() => {
+    const s = session.current;
+    if (!s || s.held === null || s.reaction !== null) return;
+    const now = performance.now();
+    if (now < s.green) return quit("foul");
+    // Рівно мілісекунди: так само реакція записується у виклик
+    s.reaction = Math.round(now - s.green) / 1000;
+    const launch = launchOf(s.runs[0].car as CatalogCar, (now - s.held) / 1000);
+    s.runs[0].launch = launch;
+    setNote(LAUNCH_NOTE[launch]);
+    buzz(launch === 2 ? 40 : 18);
+  }, [quit]);
 
   useEffect(() => {
     if (!busy || !manual) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Space" && e.code !== "ArrowUp") return;
       e.preventDefault();
-      if (e.type === "keydown" && !e.repeat) act();
+      if (e.type === "keyup") release();
+      else if (!e.repeat) act();
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
+    // Палець міг з'їхати з кнопки
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("keyup", onKey);
+      window.removeEventListener("pointerup", release);
+      window.removeEventListener("pointercancel", release);
     };
-  }, [busy, manual, act]);
+  }, [busy, manual, act, release]);
 
   // На телефоні кнопка «Старт» нижче за трасу, а в заїзді дня над трасою ще заголовок
   useEffect(() => {
@@ -337,7 +408,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
   // Реванш пробілом. Без залежностей, щоб start завжди був свіжий
   useEffect(() => {
-    if (phase !== "done" && phase !== "foul") return;
+    if (phase !== "done" && phase !== "foul" && phase !== "dnf") return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "Space" || document.querySelector("dialog[open]") || (e.target as Element).closest?.("button, a, input, label, [tabindex]")) return;
       e.preventDefault();
@@ -352,7 +423,14 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const gap = totals ? Math.abs(totals[0] - totals[1]) : 0;
   const ideal = useMemo(() => simulate(pair[0]).quarterMile, [pair]);
 
+  // Старт на обертах рахується до старту, а не до передач
+  const launched = useMemo(() => (finish ? simulate(pair[0], { launch: finish.runs[0].launch }).quarterMile : ideal), [finish, pair, ideal]);
+  const award = finish && totals ? medalFor(totals[0] - ideal) : null;
+  const held = best && medalFor(best.total - ideal);
   const racing = phase !== "idle";
+  // В електромобіля одна передача: після старту лишається тільки тримати газ
+  const idlePedal = shown.cars[0].kmh > 0 && pair[0].gearbox.ratios.length === 1;
+  const pedal = idlePedal ? "Газ до підлоги" : shown.cars[0].kmh > 0 ? "Передача ↑" : shown.held !== undefined ? (lights > LIGHTS ? "Відпускай!" : "Тримай…") : lights > LIGHTS ? "Газ!" : "Тримай газ";
   const won = totals && totals[0] < totals[1];
 
   return (
@@ -399,6 +477,12 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
             ))}
             <span aria-hidden className="display pointer-events-none absolute left-1/2 top-[38%] hidden -translate-x-1/2 text-6xl drop-shadow-[0_4px_16px_#000] md:block">VS</span>
           </div>
+          {best && held && manual && (
+            <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm tabular-nums">
+              <span>Твій рекорд: <b>{best.total.toFixed(2)}&nbsp;с</b> {held.medal?.icon}{held.next && <span className="text-muted"> до {held.next.goal} {held.next.gap.toFixed(2)}&nbsp;с</span>}</span>
+              {!locked && <Link href={`/race?d=${encodeDuel(best, best.result.quarterMile)}`} className="chip">Проти свого привида</Link>}
+            </p>
+          )}
           <div className="flex flex-col items-center gap-3 pt-2 phone:hidden">
             {!duel && <button onClick={() => start()} className="cta px-16 py-4 text-2xl">Старт</button>}
             {manual && <p className="text-center text-sm text-muted pointer-coarse:hidden">Пробіл, ↑ або велика кнопка: газ на зелений, далі передачі</p>}
@@ -409,9 +493,11 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       {racing && (
         <section ref={arena} className="overflow-hidden rounded-2xl bg-panel">
           <div className="relative">
-            <Track cars={pair} state={shown.cars} stages={stages} colors={COLORS} />
+            <Track cars={pair} state={shown.cars} stages={stages} colors={COLORS} confetti={Boolean(finish) && (won || !manual)} />
+            {phase === "done" && totals && gap < PHOTO_FINISH && <span aria-hidden className="photo-flash pointer-events-none absolute inset-0 bg-white" />}
             {phase === "done" && totals && (
               <p aria-hidden className="display verdict-in pointer-events-none absolute right-4 top-14 text-right text-4xl uppercase leading-none drop-shadow-[0_3px_12px_#000] sm:right-6 sm:text-6xl flat:top-3 flat:text-4xl">
+                {gap < PHOTO_FINISH && <span className="mb-1 block text-xl text-white sm:text-3xl">Фотофініш!</span>}
                 {gap < 0.005 ? "Нічия" : won ? "Перемога" : manual ? "Поразка" : "Другий"}
                 <span className="mt-1 block text-xl text-accent sm:text-3xl">{gap.toFixed(2)} с</span>
               </p>
@@ -431,11 +517,12 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
               {[1, 0].map((i) => (
                 <span key={i} className="absolute inset-y-0 left-0" style={{ width: `${Math.min(1, shown.cars[i].x / QUARTER_MILE) * 100}%`, background: COLORS[i], height: i ? "100%" : "50%" }} />
               ))}
+              {shown.ghost !== undefined && <span title="Твій рекорд" className="absolute -top-1 bottom-0 w-1 -translate-x-1/2 bg-white" style={{ left: `${Math.min(1, shown.ghost / QUARTER_MILE) * 100}%` }} />}
             </div>
           </div>
 
           <div className="space-y-4 p-4 sm:p-5 phone:space-y-2 phone:py-3 flat:py-2">
-            {manual && <ShiftLights rpm={shown.cars[0].rpm} shiftAt={shiftPoints[shown.cars[0].gear - 1] ?? Infinity} moving={phase === "running" && shown.cars[0].kmh > 0} />}
+            {manual && busy && shown.cars[0].x === 0 ? <RevBar held={shown.held ?? 0} zone={revZone(a)} /> : manual && <ShiftLights rpm={shown.cars[0].rpm} shiftAt={shiftPoints[shown.cars[0].gear - 1] ?? Infinity} moving={phase === "running" && shown.cars[0].kmh > 0} />}
             <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-[1fr_1.3fr_1fr] phone:gap-y-2 flat:grid-cols-[1fr_1.3fr_1fr]">
               {pair.map((car, i) => (
                 <div key={i} className={`min-w-0 text-center ${i ? "md:order-3 flat:order-3" : ""}`}>
@@ -443,24 +530,28 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                   <p className="truncate text-sm font-semibold flat:hidden">{title(car)}</p>
                 </div>
               ))}
-              <div className="relative order-first col-span-2 flex flex-col items-center gap-3 sm:min-h-48 text-center md:order-2 md:col-span-1 phone:min-h-0 phone:gap-1.5 flat:order-2 flat:col-span-1">
+              <div className="relative order-first col-span-2 flex flex-col items-center gap-2 sm:min-h-48 text-center md:order-2 md:col-span-1 phone:min-h-0 phone:gap-1.5 flat:order-2 flat:col-span-1">
                 {/* Інші налаштування на телефоні під час заїзду сховані */}
                 {!noAudio && (
                   <button onClick={() => setSound(!sound)} aria-label={sound ? "Вимкнути звук заїзду" : "Увімкнути звук заїзду"} className="absolute left-0 top-0.5 hidden size-11 place-items-center rounded-full border border-line phone:grid">
                     <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-current stroke-2"><path d={`M4 9v6h4l5 4V5L8 9z${sound ? "M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" : "M16.5 9.5l5 5M21.5 9.5l-5 5"}`} /></svg>
                   </button>
                 )}
-                <span className="display text-5xl tabular-nums">{(results ? results[0].quarterMile : shown.t).toFixed(2)}</span>
+                {phase === "running" && manual && (
+                  <button onClick={() => quit("dnf")} className="chip absolute right-0 top-1">Здатися</button>
+                )}
+                <span className="display text-5xl tabular-nums">{(totals ? totals[0] : shown.t).toFixed(2)}</span>
                 <span aria-live="polite" className="min-h-12 text-balance font-semibold phone:min-h-6">
                   {phase === "foul" && "Фальстарт! Дочекайся зеленого."}
+                  {phase === "dnf" && "Не доїхали. Наступного разу пощастить!"}
                   {phase === "running" && note}
                   {phase === "done" &&
                     totals &&
                     (gap < 0.005 ? "Нічия!" : duel ? `${won ? "Виклик побито" : "Запис швидший"}: ${totals[0].toFixed(2)} проти ${totals[1].toFixed(2)} с` : `${won ? "Перемога" : manual ? "Поразка" : "Перемога суперника"}: ${fullTitle(won ? a : b)}, відрив ${gap.toFixed(2)} с`)}
                 </span>
                 {busy && manual && (
-                  <button onPointerDown={act} className="cta w-full max-w-80 touch-manipulation select-none py-5 text-2xl phone:hidden">
-                    {shown.cars[0].kmh > 0 ? "Передача ↑" : "Газ!"}
+                  <button onPointerDown={act} className="cta w-full max-w-80 touch-manipulation select-none py-5 text-2xl aria-disabled:opacity-50 phone:hidden" aria-disabled={idlePedal}>
+                    {pedal}
                   </button>
                 )}
                 {!busy && (
@@ -472,11 +563,15 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                 {phase === "done" && manual && results && totals && finish && (
                   <>
                     <p className="text-sm tabular-nums text-muted">
-                      Втрачено: старт {finish.reaction.toFixed(2)}&nbsp;с, передачі {Math.max(0, results[0].quarterMile - ideal).toFixed(2)}&nbsp;с
+                      402 м за {results[0].quarterMile.toFixed(2)}&nbsp;с. Втрачено: старт {Math.max(0, finish.reaction + launched - ideal).toFixed(2)}&nbsp;с, передачі {Math.max(0, results[0].quarterMile - launched).toFixed(2)}&nbsp;с
+                    </p>
+                    <p role="status" className="text-sm font-semibold tabular-nums">
+                      {finish.before === null ? "Перший рекорд на цьому авто" : totals[0] < finish.before ? `Новий рекорд! Було ${finish.before.toFixed(2)} с` : `Твій рекорд: ${finish.before.toFixed(2)} с`}
+                      {`. ${award?.medal ? `${award.medal.icon} ${award.medal.name}` : "Без медалі"}${award?.next ? `, до ${award.next.goal} ${award.next.gap.toFixed(2)} с` : ""}`}
                     </p>
                     <Share
                       key={totals[0]}
-                      path={`/race?d=${encodeDuel({ slug: a.slug, stage: stages[0], reaction: finish.reaction, shiftTicks: results[0].shiftTicks }, results[0].quarterMile)}`}
+                      path={`/race?d=${encodeDuel({ slug: a.slug, stage: stages[0], reaction: finish.reaction, shiftTicks: results[0].shiftTicks, launch: finish.runs[0].launch }, results[0].quarterMile)}`}
                       text={`Побий мої ${totals[0].toFixed(2)} с на ${title(a)} ${a.generation}${stages[0] ? ` Stage ${stages[0]}` : ""}:`}
                       label={duel ? "Відповісти на виклик" : "Кинути виклик"}
                     />
@@ -491,7 +586,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
       {phase === "done" && results && finish && (
         <section className="grid gap-6 rounded-2xl bg-panel p-4 sm:p-5 md:grid-cols-2">
-          <SpeedChart cars={pair} shifts={results.map((r) => r.shiftTicks)} colors={COLORS} names={pair.map(fullTitle)} />
+          <SpeedChart cars={pair} shifts={results.map((r) => r.shiftTicks)} launches={finish.runs.map((r) => r.launch)} colors={COLORS} names={pair.map(fullTitle)} />
           <table className="w-full self-start text-sm">
             <thead>
               <tr className="text-left text-muted">
@@ -519,7 +614,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       {(!busy || manual) && (
         <div data-bar className="hidden phone:bottom-bar">
           {!racing && <button onClick={() => start()} className="cta h-full flex-1 text-2xl">Старт</button>}
-          {busy && <button onPointerDown={act} className="cta h-full flex-1 touch-manipulation select-none text-2xl">{shown.cars[0].kmh > 0 ? "Передача ↑" : "Газ!"}</button>}
+          {busy && <button onPointerDown={act} className="cta h-full flex-1 touch-manipulation select-none text-2xl aria-disabled:opacity-50" aria-disabled={idlePedal}>{pedal}</button>}
           {racing && !busy && (
             <>
               <button onClick={() => start()} className="cta arm h-full flex-1 text-2xl">Ще раз</button>

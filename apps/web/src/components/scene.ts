@@ -22,6 +22,7 @@ export interface View {
   state: TrackCar[];
   /** Показ на головній: підписи без «Ти» і «Суперник» */
   demo: boolean;
+  confetti?: boolean;
   colors: string[];
 }
 
@@ -102,7 +103,7 @@ export class Scene {
     this.g = el.getContext("2d")!;
   }
 
-  draw({ cars, stages = [0, 0], state, demo, colors }: View, now: number) {
+  draw({ cars, stages = [0, 0], state, demo, confetti, colors }: View, now: number) {
     const { el, g } = this;
     const w = el.clientWidth;
     const h = el.clientHeight;
@@ -202,7 +203,7 @@ export class Scene {
     this.speedLines(w, h, me, scale);
     g.restore();
 
-    if (!this.calm) drawConfetti(g, w, h, now, this.joy);
+    if (!this.calm && confetti) drawConfetti(g, w, h, now, this.joy);
     this.labels({ cars, state, demo, colors }, w, h, lanes, scale, sx);
   }
 

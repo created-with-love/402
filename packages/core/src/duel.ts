@@ -1,4 +1,4 @@
-import { type RunResult, simulate } from './physics';
+import { type Launch, type RunResult, simulate } from './physics';
 import { type Stage, tune } from './tuning';
 import type { CatalogCar } from './types';
 
@@ -9,6 +9,7 @@ export interface Ghost {
   /** Секунди від зеленого до старту */
   reaction: number;
   shiftTicks: number[];
+  launch?: Launch;
 }
 
 export interface Duel extends Ghost {
@@ -20,9 +21,9 @@ export interface Duel extends Ghost {
 const FORMAT = '1';
 const MAX_REACTION_MS = 10_000;
 
-/** Код для адреси: формат~авто~stage~реакція мс~перемикання~час мс. Усі символи безпечні в URL. */
-export function encodeDuel({ slug, stage, reaction, shiftTicks }: Ghost, quarterMile: number) {
-  return [FORMAT, slug, stage, Math.round(reaction * 1000), shiftTicks.map((t) => t.toString(36)).join('.'), Math.round(quarterMile * 1000)].join('~');
+/** Код для адреси: формат~авто~stage~реакція мс~перемикання~час мс[~старт]. Усі символи безпечні в URL. */
+export function encodeDuel({ slug, stage, reaction, shiftTicks, launch }: Ghost, quarterMile: number) {
+  return [FORMAT, slug, stage, Math.round(reaction * 1000), shiftTicks.map((t) => t.toString(36)).join('.'), Math.round(quarterMile * 1000), ...(launch ? [launch] : [])].join('~');
 }
 
 /**
@@ -32,18 +33,19 @@ export function encodeDuel({ slug, stage, reaction, shiftTicks }: Ghost, quarter
 export function decodeDuel(code: string, cars: CatalogCar[]): Duel | null {
   if (code.length > 300) return null;
   const parts = code.split('~');
-  if (parts.length !== 6 || parts[0] !== FORMAT) return null;
-  const [, slug, stageText, reactionText, ticksText, timeText] = parts;
+  if (parts.length < 6 || parts.length > 7 || parts[0] !== FORMAT) return null;
+  const [, slug, stageText, reactionText, ticksText, timeText, launchText = '0'] = parts;
   const car = cars.find((c) => c.slug === slug);
-  if (!car || !/^[012]$/.test(stageText) || !/^\d{1,5}$/.test(reactionText) || !/^\d{1,5}$/.test(timeText) || !/^([0-9a-z]{1,4}(\.[0-9a-z]{1,4})*)?$/.test(ticksText)) return null;
+  if (!car || !/^[012]$/.test(stageText) || !/^\d{1,5}$/.test(reactionText) || !/^\d{1,5}$/.test(timeText) || !/^[0-3]$/.test(launchText) || !/^([0-9a-z]{1,4}(\.[0-9a-z]{1,4})*)?$/.test(ticksText)) return null;
   const stage = Number(stageText) as Stage;
+  const launch = Number(launchText) as Launch;
   const reaction = Number(reactionText) / 1000;
   const shiftTicks = ticksText ? ticksText.split('.').map((t) => parseInt(t, 36)) : [];
   if (Number(reactionText) > MAX_REACTION_MS || shiftTicks.length >= car.gearbox.ratios.length || shiftTicks.some((t, i) => i > 0 && t <= shiftTicks[i - 1])) return null;
   try {
-    const result = simulate(tune(car, stage), { shiftTicks });
+    const result = simulate(tune(car, stage), { shiftTicks, launch });
     if (Math.round(result.quarterMile * 1000) !== Number(timeText)) return null;
-    return { slug, stage, reaction, shiftTicks, result, total: result.quarterMile + reaction };
+    return { slug, stage, reaction, shiftTicks, launch, result, total: result.quarterMile + reaction };
   } catch {
     // Заїзд так і не доїхав до фінішу
     return null;

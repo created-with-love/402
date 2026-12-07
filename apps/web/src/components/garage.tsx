@@ -2,6 +2,7 @@
 
 import type { CatalogCar } from "@402/core";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { medals } from "@/lib/best";
 import { hp, title } from "@/lib/car";
 import { carThumb } from "@/lib/photos";
 
@@ -28,6 +29,8 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
     dialog.current?.showModal();
     dialog.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "center" });
   }, []);
+
+  const won = useMemo(() => medals(cars), [cars]);
 
   const groups = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -101,7 +104,7 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
                         aria-current={c.slug === selected.slug || undefined}
                         className="flex w-full items-baseline gap-2 rounded-lg px-2 py-2 phone:py-3 text-left text-sm hover:bg-raised aria-[current=true]:bg-accent aria-[current=true]:text-black"
                       >
-                        <span className="min-w-0 flex-1 font-semibold">{c.name}</span>
+                        <span className="min-w-0 flex-1 font-semibold">{c.name} {won.get(c.slug)}</span>
                         <span className="tabular-nums">{hp(c)} к.с.</span>
                         <span className="w-12 text-right tabular-nums">{c.factory.zeroTo100.toFixed(1)} с</span>
                       </button>

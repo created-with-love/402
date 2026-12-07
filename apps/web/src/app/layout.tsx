@@ -8,6 +8,9 @@ const manrope = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-manr
 const exo = Exo_2({ subsets: ["latin", "cyrillic"], weight: "800", style: "italic", variable: "--font-exo" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://drag-402.vercel.app"),
+  openGraph: { siteName: "402м", locale: "uk_UA", type: "website" },
+  twitter: { card: "summary_large_image" },
   title: { default: "402: дрегрейсинг на реальній фізиці", template: "%s | 402" },
   description: "Обери авто, лови зелений, перемикай передачі: чверть милі на реальній фізиці.",
 };

@@ -17,26 +17,26 @@ const MAX_TICKS = 60_000;
 
 /** Калібрується скриптом scripts/fit.ts одразу по всьому каталогу. */
 export const MODEL = {
-  grip: { touring: 1.04, sport: 1.19, performance: 1.28 } as Record<Tyre, number>,
+  grip: { touring: 0.993, sport: 1.17, performance: 1.31 } as Record<Tyre, number>,
   /** ККД трансмісії разом із втратами, яких модель не описує окремо */
-  efficiency: { RWD: 0.822, FWD: 0.87, AWD: 0.844 } as Record<Drivetrain, number>,
+  efficiency: { RWD: 0.824, FWD: 0.879, AWD: 0.84 } as Record<Drivetrain, number>,
   electricEfficiency: 0.95,
   /** Частка зчеплення, яку привід реально використовує: розподіл між осями, внутрішнє колесо */
-  gripUse: { RWD: 1, FWD: 0.852, AWD: 0.825 } as Record<Drivetrain, number>,
+  gripUse: { RWD: 1, FWD: 0.889, AWD: 0.865 } as Record<Drivetrain, number>,
   /** Тривалість перемикання, с, і частка тяги, що лишається на цей час */
-  shiftTime: { manual: 0.266, automatic: 0.094, dct: 0.08, single: 0 } as Record<GearboxKind, number>,
+  shiftTime: { manual: 0.209, automatic: 0.0938, dct: 0.08, single: 0 } as Record<GearboxKind, number>,
   shiftTorque: { manual: 0, automatic: 0.5, dct: 0.6, single: 1 } as Record<GearboxKind, number>,
   /** Оберти, які тримає зчеплення або гідротрансформатор на старті, як частка відсічки */
-  launchRpm: { manual: 0.567, automatic: 0.4, dct: 0.35, single: 0 } as Record<GearboxKind, number>,
+  launchRpm: { manual: 0.604, automatic: 0.4, dct: 0.498, single: 0 } as Record<GearboxKind, number>,
   /** За скільки секунд змикається зчеплення на старті */
-  engageTime: { manual: 0.05, automatic: 0.05, dct: 0.237, single: 0.05 } as Record<GearboxKind, number>,
+  engageTime: { manual: 0.05, automatic: 0.203, dct: 0.319, single: 0.05 } as Record<GearboxKind, number>,
   /** Посилення моменту гідротрансформатором при нульовій швидкості */
-  converterGain: 0.141,
+  converterGain: 0.1,
   /** Турбіна на старті: початкова частка моменту й час виходу на повний наддув */
-  boostStart: 0.484,
-  boostTime: 0.87,
+  boostStart: 0.606,
+  boostTime: 0.828,
   /** Інерція двигуна, приведена через квадрат передатного числа */
-  rotatingInertia: 0.000512,
+  rotatingInertia: 0.0005,
 };
 
 export function torqueAt(curve: CurvePoint[], rpm: number): number {
@@ -52,6 +52,12 @@ export function torqueAt(curve: CurvePoint[], rpm: number): number {
 }
 
 export const powerKwAt = (curve: CurvePoint[], rpm: number) => (torqueAt(curve, rpm) * rpm) / 9549.3;
+
+/** Старт гравця: 0 звичайний, 1 замало обертів, 2 ідеальний, 3 забагато, буксує. */
+export type Launch = 0 | 1 | 2 | 3;
+/** Множник тяги в перші півтори секунди, однаковий для всіх авто */
+const LAUNCH_DRIVE = [1, 0.8, 1.08, 0.85] as const;
+const LAUNCH_TIME = 1.5;
 
 export interface RunState {
   tick: number;
@@ -88,7 +94,7 @@ export class Run {
   private tFinish: number | null = null;
   private trap = 0;
 
-  constructor(readonly car: CarSpec) {
+  constructor(readonly car: CarSpec, public launch: Launch = 0) {
     this.shiftPoints = optimalShiftPoints(car);
     this.state.rpm = this.launchRpm();
   }
@@ -142,6 +148,7 @@ export class Run {
     const limit = this.tractionLimit(mass);
     s.wheelspin = drive > limit;
     if (s.wheelspin) drive = limit;
+    if (t < LAUNCH_TIME) drive *= LAUNCH_DRIVE[this.launch];
     if (s.v * 3.6 >= car.topSpeedKmh) drive = 0;
 
     const drag = 0.5 * AIR * car.cd * car.frontalAreaM2 * s.v * s.v;
@@ -149,6 +156,7 @@ export class Run {
     // Обертові маси: колеса + двигун, приведений через передачу. В електромотора ротор легкий.
     const inertia = engine.fuel === 'electric' ? 1.06 : 1.04 + MODEL.rotatingInertia * ratio * ratio;
     s.a = (drive - drag - rolling) / (mass * (s.wheelspin ? 1.04 : inertia));
+    if (this.launch === 3 && t < LAUNCH_TIME) s.wheelspin = true;
 
     const v0 = s.v;
     const x0 = s.x;
@@ -210,10 +218,11 @@ export interface SimulateOptions {
   shiftTicks?: number[];
   /** Їхати далі фінішу, доки не набере 200 км/год (для перевірки 0-200). */
   until200?: boolean;
+  launch?: Launch;
 }
 
-export function simulate(car: CarSpec, { shiftTicks, until200 }: SimulateOptions = {}): RunResult {
-  const run = new Run(car);
+export function simulate(car: CarSpec, { shiftTicks, until200, launch }: SimulateOptions = {}): RunResult {
+  const run = new Run(car, launch);
   let next = 0;
   while (run.state.tick < MAX_TICKS) {
     if (run.finished && (!until200 || run.state.v >= 200 / 3.6)) break;
