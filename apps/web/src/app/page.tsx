@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 const BATTLES = [
   ["Легенди дев'яностих", "toyota-supra-a80-supra-twin-turbo", "bmw-m3-e36-m3-3-2"],
-  ["Сімейний універсал проти M5", "audi-a6-c8-rs6-avant-performance", "bmw-m5-f90-m5-cs"],
+  ["Ракета з багажником проти M5", "audi-a6-c8-rs6-avant-performance", "bmw-m5-f90-m5-cs"],
   ["Розетка проти бензину", "tesla-model-3-2019-model-3-performance", "bmw-m3-g80-m3-competition-xdrive"],
   ["Тихі V6", "volkswagen-passat-cc-b6-passat-cc-3-6-v6-4motion", "chrysler-200-uf-200-3-6-v6-awd"],
 ] as const;
