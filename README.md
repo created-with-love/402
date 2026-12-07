@@ -2,6 +2,8 @@
 
 Drag racing with real cars and real physics. Next.js + NestJS + PostgreSQL, unofficial fan project.
 
+**Live:** https://drag-402.vercel.app
+
 ```bash
 cp .env.example .env        # choose Docker or local Postgres
 docker compose up -d        # skip when using local Postgres
