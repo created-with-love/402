@@ -26,6 +26,9 @@ export function coast(run: Run, since: number) {
   return { kmh: Math.max(0, v * 3.6), x, gear: gear + 1, rpm: Math.max(idle, Math.min(engine.redline, rpmIn(gear))), spin: false, braking: since > roll };
 }
 
+/** Наскільки авто близько до глядачів, від 0 до 1: біля старту й на вечірці. */
+export const nearCrowd = (x: number) => Math.max(0, Math.min(1, x < PARTY / 2 ? 1 - x / 70 : (x - PARTY + 90) / 70));
+
 /** Швидкість часу: біля фінішу сповільнення, а в щільному фініші ще сильніше. */
 export function pace(me: number, rival: number) {
   const lead = Math.max(me, rival);

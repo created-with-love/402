@@ -76,12 +76,15 @@ function build(m: CarModel) {
     const start = over[0][0] + (long ? 0.08 : m.shape === "coupe" ? 0.36 : 0.42);
     const pane = over.filter(([x]) => x > start);
     const end = pane[pane.length - 1][0];
+    // Злам Гофмайстера: задня кромка скла BMW біля основи повертає вперед
+    const kink = !long && (m.grille === "kidney" || m.grille === "tall");
+    const back: P[] = kink ? [[start + 0.16, belt + 0.025, 0.02], [start - 0.02, belt + 0.115, 0.035]] : [[start - 0.1, belt + 0.06, 0.04]];
     return {
       tyre, front, rear, sill, belt, hood, lip, long, glass: over[0][0], roofBack, roofFront, peak,
       deck: deckY,
       cowl: end + 0.16,
-      body: smooth([...tail, [0.04, trace[2][1] - 0.02, 0.07], ...trace.slice(2, 39), ...face]),
-      windows: smooth([[start - 0.1, belt + 0.06, 0.04], ...pane.map(([x, y]): P => [x, y - 0.085, 0.2]), [end + 0.1, belt + 0.02, 0.03]]),
+      body: smooth([...tail, ...(long ? ([[0.02, trace[1][1] - 0.22, 0.1]] as P[]) : ([[0.04, trace[2][1] - 0.02, 0.07]] as P[])), ...trace.slice(long ? 1 : 2, 39), ...face]),
+      windows: smooth([...back, ...pane.filter(([x]) => !kink || x > start + 0.3).map(([x, y]): P => [x, y - 0.085, 0.2]), [end + 0.1, belt + 0.02, 0.03]]),
     };
   }
 
@@ -474,6 +477,8 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
   g.save();
   g.clip(s.windows);
   stroke(g, "#06080c", 0.07, [[pillar, s.belt], [pillar - 0.05, H]]);
+  // Вузька кватирка в задніх дверях седана
+  if (m.doors === 4 && m.shape === "sedan") stroke(g, "#06080c", 0.03, [[s.rear + 0.5, s.belt], [s.rear + 0.46, H]]);
   if (s.long || (m.doors === 4 && m.shape === "fastback")) stroke(g, "#06080c", 0.06, [[s.rear + 0.22, s.belt], [s.rear + 0.06, H]]);
   g.restore();
   const seam = "rgb(0 0 0 / 0.55)";

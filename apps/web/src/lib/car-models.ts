@@ -97,14 +97,10 @@ const OUTLINE: Record<string, keyof typeof silhouettes> = {
   "bmw-2-series-g42": "bmw-m2-f87",
   "bmw-m2-g87": "bmw-m2-f87",
   "bmw-3-series-e30": "bmw-m3-e30",
-  "bmw-3-series-e36": "bmw-m3-e36",
   "bmw-3-series-e46": "bmw-5-series-e39",
-  "bmw-m3-e46": "bmw-m3-e36",
   "bmw-3-series-f30": "bmw-m3-f80",
   "bmw-4-series-f32": "bmw-m2-f87",
   "bmw-m4-f82": "bmw-m2-f87",
-  "bmw-4-series-g22": "bmw-m2-f87",
-  "bmw-m4-g82": "bmw-m2-f87",
   "bmw-m3-g80": "bmw-m3-f80",
   "bmw-3-series-g20": "bmw-m3-f80",
   "bmw-m5-f10": "bmw-5-series-f10",
@@ -115,13 +111,9 @@ const OUTLINE: Record<string, keyof typeof silhouettes> = {
   "audi-a3-8y": "audi-a6-c8",
   "audi-a4-b8": "audi-a6-c8",
   "audi-a4-b9": "audi-a6-c8",
-  "audi-a5-8t": "bmw-m2-f87",
-  "audi-a5-f5": "bmw-m2-f87",
   "audi-a6-c7": "audi-a6-c8",
   "bmw-x3-f25": "bmw-x3-g01",
   "bmw-x5-f15": "bmw-x5-g05",
-  "audi-q5-8r": "bmw-x3-g01",
-  "audi-q5-fy": "bmw-x3-g01",
   "toyota-gr86-zn8": "toyota-gt86-zn6",
   "toyota-avensis-t25": "bmw-3-series-e90",
   "toyota-avensis-t27": "bmw-5-series-e60",
@@ -136,6 +128,22 @@ const outline = (points: [number, number][]) =>
     return y0 + ((y1 - y0) * (at - x0)) / (x1 - x0);
   });
 
+/** Чистого бокового фото немає, тож контур намальовано за загальним виглядом. */
+const A5 = outline([[0, 560], [0.02, 735], [0.05, 765], [0.14, 782], [0.32, 955], [0.45, 1000], [0.54, 985], [0.71, 745], [0.9, 665], [0.97, 590], [1, 440]]);
+const G22 = outline([[0, 580], [0.025, 770], [0.06, 792], [0.15, 800], [0.32, 960], [0.45, 1000], [0.55, 980], [0.71, 760], [0.9, 690], [0.975, 625], [1, 480]]);
+const Q5 = outline([[0, 500], [0.02, 690], [0.05, 820], [0.1, 930], [0.16, 965], [0.35, 1000], [0.5, 985], [0.6, 930], [0.73, 705], [0.9, 640], [0.97, 570], [1, 430]]);
+const SKETCHED: Record<string, number[]> = {
+  "audi-a5-8t": A5,
+  "audi-a5-f5": A5,
+  "bmw-4-series-g22": G22,
+  "bmw-m4-g82": G22,
+  "audi-q5-8r": Q5,
+  "audi-q5-fy": Q5,
+  "toyota-supra-a70": outline([[0, 600], [0.02, 745], [0.06, 768], [0.3, 965], [0.42, 1000], [0.5, 985], [0.63, 740], [0.85, 640], [0.97, 540], [1, 470]]),
+  // Задній край кришки піднятий «качиним хвостом»
+  "toyota-supra-a90": outline([[0, 560], [0.02, 770], [0.05, 805], [0.1, 790], [0.3, 955], [0.42, 1000], [0.5, 985], [0.64, 745], [0.8, 700], [0.92, 620], [0.98, 520], [1, 420]]),
+};
+
 const grille = (key: string): CarModel["grille"] =>
   /^audi/.test(key) ? "frame" : /g22|g8[0-7]/.test(key) ? "tall" : /^bmw/.test(key) ? "kidney" : undefined;
 
@@ -143,7 +151,7 @@ const MODELS = new Map<string, CarModel>(
   ROWS.trim().split("\n").map((row) => {
     const [key, shape, size, lamp, tail, rim, boxy, doors, wing] = row.split("|").map((c) => c.trim());
     const [length, height, base, nose] = size.split(" ").map(Number);
-    return [key, { shape, length, height, base, nose, lamp, tail, rim, boxy: Number(boxy), doors: Number(doors), wing: wing === "wing", grille: grille(key), wide: /^bmw-m\d/.test(key), outline: silhouettes[OUTLINE[key] ?? (key as keyof typeof silhouettes)] } as CarModel];
+    return [key, { shape, length, height, base, nose, lamp, tail, rim, boxy: Number(boxy), doors: Number(doors), wing: wing === "wing", grille: grille(key), wide: /^bmw-m\d/.test(key), outline: SKETCHED[key] ?? silhouettes[OUTLINE[key] ?? (key as keyof typeof silhouettes)] } as CarModel];
   }),
 );
 

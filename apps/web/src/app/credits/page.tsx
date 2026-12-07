@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { recordings } from "@/lib/audio-credits";
+import { crowd, recordings } from "@/lib/audio-credits";
 import { type Photo, photos } from "@/lib/photos";
 import { tracks } from "@/lib/tracks";
 
@@ -46,6 +46,15 @@ export default function Credits() {
         </p>
         <ul className="mt-3 space-y-1 text-sm">
           {recordings.map((r) => (
+            <li key={r.page}><a href={r.page} target="_blank" rel="noreferrer" className={link}>{r.title}</a> <span className="text-muted">{r.author}</span></li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="display mb-2 text-2xl">Звук натовпу</h2>
+        <ul className="space-y-1 text-sm">
+          {crowd.map((r) => (
             <li key={r.page}><a href={r.page} target="_blank" rel="noreferrer" className={link}>{r.title}</a> <span className="text-muted">{r.author}</span></li>
           ))}
         </ul>

@@ -19,37 +19,67 @@ interface Props {
   gear: number;
   spin: boolean;
   redline: number;
-  single: boolean;
+  /** Скільки передач; 1 це електромобіль */
+  gears: number;
   color: string;
 }
 
-export function Gauge({ kmh, rpm, gear, spin, redline, single, color }: Props) {
+const SEGMENTS = 48;
+const RED = "#ef4444";
+const segment = (n: number) => START + (SWEEP * n) / SEGMENTS;
+
+/** Сегменти дуги від from до to: один штрихований контур замість десятків елементів. */
+function Segments({ from, to, color, width = 13, opacity = 1 }: { from: number; to: number; color: string; width?: number; opacity?: number }) {
+  if (to <= from) return null;
+  return <path d={arc(segment(from), segment(to), 86)} pathLength={to - from} strokeDasharray="0.7 0.3" stroke={color} strokeWidth={width} opacity={opacity} fill="none" />;
+}
+
+export function Gauge({ kmh, rpm, gear, spin, redline, gears, color }: Props) {
   const max = Math.ceil((redline + 1) / 1000);
   const step = max > 10 ? 4 : 1;
   const ticks = Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
-  const angle = (k: number) => START + (SWEEP * Math.min(k, max)) / max;
+  const at = (r: number) => Math.round((SEGMENTS * Math.min(r / 1000, max)) / max);
+  const red = Math.min(SEGMENTS - 1, at(redline * 0.96));
+  const lit = rpm > 50 ? at(rpm) : 0;
+  const limit = lit >= red;
+  const single = gears === 1;
+  const slipping = spin && kmh > 0;
 
   return (
-    <svg viewBox="0 0 200 165" className="mx-auto w-full max-w-60" role="img" aria-label={`${kmh.toFixed(0)} км/год, передача ${gear}`}>
-      <path d={arc(START, START + SWEEP, 88)} stroke="#1f2330" strokeWidth="11" fill="none" />
-      <path d={arc(angle(redline / 1000), START + SWEEP, 88)} stroke="#7f1d1d" strokeWidth="11" fill="none" />
-      {rpm > 50 && <path d={arc(START, angle(rpm / 1000), 88)} stroke={color} strokeWidth="11" fill="none" />}
+    <svg viewBox="0 0 200 168" className="mx-auto w-full max-w-64" role="img" aria-label={`${kmh.toFixed(0)} км/год, передача ${gear}`}>
+      <path d={arc(START, START + SWEEP, 97)} stroke={limit ? RED : "#2b3040"} strokeWidth="1.5" fill="none" />
+      <Segments from={0} to={red} color="#1f2330" />
+      <Segments from={red} to={SEGMENTS} color="#5b1a1f" />
+      {/* Широкий напівпрозорий шар дає сяйво без дорогих фільтрів */}
+      <Segments from={0} to={lit} color={limit ? RED : color} width={22} opacity={0.18} />
+      <Segments from={0} to={Math.min(lit, red)} color={color} />
+      <Segments from={red} to={lit} color={RED} />
+      {lit > 0 && <Segments from={lit - 1} to={lit} color="#fff" width={17} />}
       {ticks.map((k) => {
-        const [x, y] = polar(angle(k), 71);
+        const [x, y] = polar(START + (SWEEP * k) / max, 69);
         return (
-          <text key={k} x={x} y={y} fill={k * 1000 >= redline ? "#f87171" : "#9aa1b2"} className="text-[14px] sm:text-[10px]" textAnchor="middle" dominantBaseline="central">
+          <text key={k} x={x} y={y} fill={k * 1000 >= redline * 0.96 ? "#f87171" : "#9aa1b2"} className="text-[14px] sm:text-[10px]" textAnchor="middle" dominantBaseline="central">
             {k}
           </text>
         );
       })}
-      <text x="100" y="92" className="display" fill="#f3f4f8" fontSize="44" textAnchor="middle" dominantBaseline="central">{kmh.toFixed(0)}</text>
-      <text x="100" y="121" fill={spin && kmh > 0 ? "#f87171" : "#9aa1b2"} className="text-[14px] sm:text-[10px]" textAnchor="middle">{spin && kmh > 0 ? "буксує" : "км/год"}</text>
-      <text x="100" y="155" className="display" fill="#f3f4f8" fontSize="26" textAnchor="middle">{single ? "D" : gear}</text>
+      <text x="100" y="86" className="display tabular-nums" fill="#f3f4f8" fontSize="46" textAnchor="middle" dominantBaseline="central">{kmh.toFixed(0)}</text>
+      <text x="100" y="117" fill={slipping ? "#f87171" : "#9aa1b2"} className="text-[14px] sm:text-[10px]" textAnchor="middle">{slipping ? "буксує" : "км/год"}</text>
+      <path d="M86 129 H120 L114 161 H80 Z" fill={limit && !single ? RED : "#1f2330"} />
+      <text x="99" y="146" className="display" fill="#fff" fontSize="25" textAnchor="middle" dominantBaseline="central">{single ? "D" : gear}</text>
+      {!single && gear > 1 && <text x="66" y="147" className="display" fill="#6b7285" fontSize="16" textAnchor="middle" dominantBaseline="central">{gear - 1}</text>}
+      {!single && gear < gears && <text x="133" y="147" className="display" fill="#6b7285" fontSize="16" textAnchor="middle" dominantBaseline="central">{gear + 1}</text>}
     </svg>
   );
 }
 
 const LEDS = 12;
+
+function light(i: number, lit: number) {
+  if (i >= lit) return { background: "#1f2330" };
+  const color = lit === LEDS ? RED : i < 5 ? "#22c55e" : i < 9 ? "#facc15" : RED;
+  return { background: color, boxShadow: `0 0 ${lit === LEDS ? 18 : 8}px ${color}` };
+}
 
 /** Стрічка перемикання: зелені, жовті, червоні; усе червоне означає «зараз». */
 export function ShiftLights({ rpm, shiftAt, moving }: { rpm: number; shiftAt: number; moving: boolean }) {
@@ -59,8 +89,8 @@ export function ShiftLights({ rpm, shiftAt, moving }: { rpm: number; shiftAt: nu
       {Array.from({ length: LEDS }, (_, i) => (
         <span
           key={i}
-          className="h-3 max-w-8 flex-1 -skew-x-12 rounded-sm"
-          style={{ background: i >= lit ? "#1f2330" : lit === LEDS ? "#ef4444" : i < 5 ? "#22c55e" : i < 9 ? "#facc15" : "#ef4444" }}
+          className="h-3.5 max-w-9 flex-1 -skew-x-12 rounded-sm"
+          style={light(i, lit)}
         />
       ))}
     </div>

@@ -6,3 +6,11 @@ export const recordings = [
   { title: "Audi TT RS", author: "L’argus (YouTube)", page: yt("Audi_TT_RS_-_engine_and_exhaust_sound_(YouTube_4c7BUfLJOXk).opus") },
   { title: "BMW 330i with Armytrix exhaust", author: "ARMYTRIX OFFICIAL SECOND CHANNEL (YouTube)", page: yt("BMW_330i_with_Armytrix_exhaust_-_engine_and_exhaust_sound_(YouTube_5PH9A0be6o8).opus") },
 ];
+
+/** Натовп: Public domain і CC0, автори не вимагають підпису, але заслуговують. */
+export const crowd = [
+  { title: "Slow starting applause", author: "stephan, Public domain", page: yt("Slow_starting_applause.ogg") },
+  { title: "Hurray", author: "starlite, Public domain", page: yt("Hurray.ogg") },
+  { title: "Ohhh ahhh", author: "starlite, Public domain", page: yt("Ohhh_ahhh.ogg") },
+  { title: "Large crowd, medium distance", author: "eguobyte, CC0", page: yt("360703_eguobyte_large-crowd-medium-distance-stereo.wav") },
+];

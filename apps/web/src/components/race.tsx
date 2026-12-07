@@ -4,11 +4,11 @@ import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, ty
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { title } from "@/lib/car";
-import { beep, EngineSound, Mixer } from "@/lib/engine-sound";
+import { beep, CrowdSound, EngineSound, Mixer } from "@/lib/engine-sound";
 import { CarCard } from "./car-card";
 import { Garage } from "./garage";
 import { Gauge, ShiftLights } from "./gauge";
-import { coast, pace } from "@/lib/coast";
+import { coast, nearCrowd, PARTY, pace } from "@/lib/coast";
 import { carThumb } from "@/lib/photos";
 import { Intro, type Mode } from "./intro";
 import { duckRadio } from "./radio";
@@ -40,6 +40,9 @@ interface Frame {
 interface Session {
   runs: Run[];
   sounds: EngineSound[];
+  crowd: CrowdSound | null;
+  /** Натовп уже привітав старт і приїзд */
+  cheered: 0 | 1 | 2;
   lastGears: number[];
   /** Коли засвітився перший жовтий і коли буде зелений, мс */
   begin: number;
@@ -123,6 +126,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     cancelAnimationFrame(s.raf);
     // На фініші лишаємо час на відстріли після скидання газу
     s.sounds.forEach((x) => x.stop(next === "done" ? 0.35 : 0.12));
+    if (next === "foul") s.crowd?.shout("ohhh", 0.9);
+    s.crowd?.stop(next === "done" ? 6 : next === "foul" ? 4 : 0.3);
     session.current = null;
     duckRadio(false);
     setPhase(next);
@@ -135,6 +140,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         duckRadio(false);
         cancelAnimationFrame(s.raf);
         s.sounds.forEach((x) => x.stop());
+        s.crowd?.stop(0.1);
       }
       void audio.current?.ctx.close();
       audio.current = null;
@@ -206,6 +212,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       runs: pair.map((c) => new Run(c)),
       // Суперник далі від мікрофона, щоб власний мотор було добре чути
       sounds: mixer ? pair.map((c, i) => new EngineSound(mixer, c.engine, i ? 0.6 : -0.1, i ? 0.2 : 1, stages[i])) : [],
+      crowd: mixer && new CrowdSound(mixer),
+      cheered: 0,
       lastGears: [0, 0],
       begin,
       green: begin + LIGHTS * LIGHT_MS + Math.random() * MAX_PAUSE_MS,
@@ -255,6 +263,16 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         if (t < -0.9) next.cars.forEach((c, i) => (c.burnout = pair[i].engine.fuel !== "electric"));
       }
       setFrame(next);
+      const { x } = next.cars[0];
+      s.crowd?.update(nearCrowd(x));
+      if (s.cheered === 0 && x > 0.5) {
+        s.cheered = 1;
+        s.crowd?.shout("hurray", 0.6);
+      } else if (s.cheered === 1 && x > PARTY - 40) {
+        s.cheered = 2;
+        s.crowd?.shout("applause", 0.65);
+        s.crowd?.shout("hurray", 0.65, 0.6);
+      }
       if (!s.done && s.runs.every((r) => r.finished)) {
         // Результат одразу, а авто ще гальмують
         s.done = true;
@@ -356,7 +374,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           ))}
         </div>}
         <button aria-pressed={sound && !noAudio} disabled={noAudio} onClick={() => setSound(!sound)} className="chip">
-          {noAudio ? "Мотори недоступні" : sound ? "Звук моторів" : "Мотори без звуку"}
+          {noAudio ? "Звук недоступний" : sound ? "Звук заїзду" : "Заїзд без звуку"}
         </button>
         <button disabled={busy} onClick={() => setIntro(true)} className="chip disabled:opacity-60">Як грати</button>
       </div>
@@ -419,7 +437,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
             <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-[1fr_1.3fr_1fr]">
               {pair.map((car, i) => (
                 <div key={i} className={`min-w-0 text-center ${i ? "md:order-3" : ""}`}>
-                  <Gauge {...shown.cars[i]} redline={car.engine.redline} single={car.gearbox.kind === "single"} color={COLORS[i]} />
+                  <Gauge {...shown.cars[i]} redline={car.engine.redline} gears={car.gearbox.ratios.length} color={COLORS[i]} />
                   <p className="truncate text-sm font-semibold">{title(car)}</p>
                 </div>
               ))}

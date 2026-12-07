@@ -12,6 +12,9 @@ const BANKS: Record<number, BankName> = { 4: "r4", 5: "r5", 6: "r6", 8: "r4", 10
 /** Зсув другого ряду циліндрів у частках циклу. Нерівний крок дає V8 характерне булькання. */
 const ROW_OFFSET: Record<number, number> = { 8: 0.155, 10: 0.09 };
 
+const CHEERS = ["murmur", "hurray", "applause", "ohhh"] as const;
+type Cheer = (typeof CHEERS)[number];
+
 /** Може не спрацювати без https (AudioWorklet), тоді гра йде без звуку. */
 export class Mixer {
   private banks = new Map<BankName, Bank>();
@@ -21,23 +24,26 @@ export class Mixer {
     readonly master: GainNode,
     private readonly marks: Marks,
     readonly clips: { lift: AudioBuffer; shift: AudioBuffer },
+    readonly crowd: Record<Cheer, AudioBuffer> | null,
   ) {}
 
   static async create(gain: number) {
     const ctx = new AudioContext();
     try {
       void ctx.resume();
-      const [, marks, lift, shift] = await Promise.all([
+      const [, marks, lift, shift, crowd] = await Promise.all([
         ctx.audioWorklet.addModule("/engine-worklet.js"),
         fetch("/engines/banks.json").then((r) => r.json() as Promise<Marks>),
         decode(ctx, "lift"),
         decode(ctx, "shift"),
+        // Без натовпу гра обійдеться
+        Promise.all(CHEERS.map((name) => decode(ctx, name, "/crowd", "m4a"))).catch(() => null),
       ]);
       const master = new GainNode(ctx, { gain });
       const bass = new BiquadFilterNode(ctx, { type: "lowshelf", frequency: 160, gain: 7 });
       const limiter = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 6, ratio: 10, attack: 0.003, release: 0.1 });
       master.connect(bass).connect(limiter).connect(ctx.destination);
-      return new Mixer(ctx, master, marks, { lift, shift });
+      return new Mixer(ctx, master, marks, { lift, shift }, crowd && (Object.fromEntries(CHEERS.map((name, i) => [name, crowd[i]])) as Record<Cheer, AudioBuffer>));
     } catch (error) {
       void ctx.close();
       throw error;
@@ -58,8 +64,8 @@ export class Mixer {
   }
 }
 
-async function decode(ctx: AudioContext, name: string) {
-  const res = await fetch(`/engines/${name}.wav`);
+async function decode(ctx: AudioContext, name: string, folder = "/engines", type = "wav") {
+  const res = await fetch(`${folder}/${name}.${type}`);
   if (!res.ok) throw new Error(`Немає запису ${name}`);
   return ctx.decodeAudioData(await res.arrayBuffer());
 }
@@ -140,6 +146,46 @@ export class EngineSound {
       this.node?.port.postMessage("stop");
       this.out.disconnect();
     }, fade * 8000);
+  }
+}
+
+/** Глядачі, справжні записи: гомін, поки авто поруч, і вигуки в ключові моменти. */
+export class CrowdSound {
+  private readonly out: GainNode;
+  private readonly hum: GainNode;
+  private readonly loop: AudioBufferSourceNode | null = null;
+
+  constructor(private readonly mixer: Mixer) {
+    const { ctx, master, crowd } = mixer;
+    this.out = new GainNode(ctx);
+    // Басова полиця мікшера розрахована на мотори, натовпу вона лише додає гулу
+    this.out.connect(new BiquadFilterNode(ctx, { type: "highpass", frequency: 260 })).connect(master);
+    this.hum = new GainNode(ctx, { gain: 0 });
+    this.hum.connect(this.out);
+    if (!crowd) return;
+    this.loop = new AudioBufferSourceNode(ctx, { buffer: crowd.murmur, loop: true, loopStart: 0.1, loopEnd: crowd.murmur.duration - 0.1 });
+    this.loop.connect(this.hum);
+    this.loop.start();
+  }
+
+  /** near від 0 до 1: наскільки авто близько до людей */
+  update(near: number) {
+    this.hum.gain.setTargetAtTime(near * 0.5, this.out.context.currentTime, 0.2);
+  }
+
+  shout(name: Exclude<Cheer, "murmur">, gain: number, delay = 0) {
+    const { ctx, crowd } = this.mixer;
+    if (!crowd) return;
+    const source = new AudioBufferSourceNode(ctx, { buffer: crowd[name] });
+    source.connect(new GainNode(ctx, { gain })).connect(this.out);
+    source.start(ctx.currentTime + delay);
+  }
+
+  stop(fade: number) {
+    const now = this.out.context.currentTime;
+    this.out.gain.setTargetAtTime(0, now, fade / 4);
+    this.loop?.stop(now + fade * 2);
+    setTimeout(() => this.out.disconnect(), fade * 2000);
   }
 }
 
