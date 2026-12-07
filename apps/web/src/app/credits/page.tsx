@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { crowd, recordings } from "@/lib/audio-credits";
+import { crowd, licenseUrl, recordings } from "@/lib/audio-credits";
 import { type Photo, photos } from "@/lib/photos";
 import { tracks } from "@/lib/tracks";
 
@@ -53,9 +53,10 @@ export default function Credits() {
 
       <section>
         <h2 className="display mb-2 text-2xl">Звук натовпу</h2>
-        <ul className="space-y-1 text-sm">
+        <p className="max-w-2xl text-muted">Записи з Wikimedia Commons. Ми вирізали фрагменти, вирівняли гучність і трохи змінюємо висоту; фрагменти лишаються під ліцензією оригіналу.</p>
+        <ul className="mt-3 space-y-1 text-sm">
           {crowd.map((r) => (
-            <li key={r.page}><a href={r.page} target="_blank" rel="noreferrer" className={link}>{r.title}</a> <span className="text-muted">{r.author}</span></li>
+            <li key={r.page}><a href={r.page} target="_blank" rel="noreferrer" className={link}>{r.title}</a> <span className="text-muted">{r.author}, {licenseUrl(r.license) ? <a href={licenseUrl(r.license)} target="_blank" rel="noreferrer" className={link}>{r.license}</a> : r.license}</span></li>
           ))}
         </ul>
       </section>

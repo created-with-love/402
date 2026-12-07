@@ -12,38 +12,55 @@ const BANKS: Record<number, BankName> = { 4: "r4", 5: "r5", 6: "r6", 8: "r4", 10
 /** Зсув другого ряду циліндрів у частках циклу. Нерівний крок дає V8 характерне булькання. */
 const ROW_OFFSET: Record<number, number> = { 8: 0.155, 10: 0.09 };
 
-const CHEERS = ["murmur", "hurray", "applause", "ohhh"] as const;
-type Cheer = (typeof CHEERS)[number];
+/** Вигуки натовпу: на старті, на вечірці й на фальстарті */
+const CHEERS = {
+  go: ["velodrome", "stadium", "fans", "clap"],
+  win: ["velodrome", "f1", "chant", "concert", "bravo", "applause"],
+  foul: ["laugh", "clap", "giggle"],
+} as const;
+type Cheer = keyof typeof CHEERS;
+/** Скільки разів запис уже грав: спершу беремо ті, яких ще не чули */
+const played = new Map<string, number>();
 
 /** Може не спрацювати без https (AudioWorklet), тоді гра йде без звуку. */
 export class Mixer {
   private banks = new Map<BankName, Bank>();
+  readonly crowd = new Map<string, AudioBuffer>();
 
   private constructor(
     readonly ctx: AudioContext,
     readonly master: GainNode,
     private readonly marks: Marks,
     readonly clips: { lift: AudioBuffer; shift: AudioBuffer },
-    readonly crowd: Record<Cheer, AudioBuffer> | null,
-  ) {}
+  ) {
+    void this.loadCrowd();
+  }
+
+  /** Старт не чекає на натовп: записи довантажуються у фоні, а без них гра обійдеться. */
+  private async loadCrowd() {
+    const cheers = (Object.keys(CHEERS) as Cheer[]).flatMap((kind) => CHEERS[kind].map((name) => `${kind}-${name}`));
+    // Гомін перший, решта щоразу в іншому порядку, щоб і перший заїзд звучав по-різному
+    for (const name of ["murmur", ...cheers.map((c) => [Math.random(), c] as const).sort((a, b) => a[0] - b[0]).map(([, c]) => c)]) {
+      if (this.ctx.state === "closed") return;
+      await decode(this.ctx, name, "/crowd", "m4a").then((buffer) => this.crowd.set(name, buffer), () => {});
+    }
+  }
 
   static async create(gain: number) {
     const ctx = new AudioContext();
     try {
       void ctx.resume();
-      const [, marks, lift, shift, crowd] = await Promise.all([
+      const [, marks, lift, shift] = await Promise.all([
         ctx.audioWorklet.addModule("/engine-worklet.js"),
         fetch("/engines/banks.json").then((r) => r.json() as Promise<Marks>),
         decode(ctx, "lift"),
         decode(ctx, "shift"),
-        // Без натовпу гра обійдеться
-        Promise.all(CHEERS.map((name) => decode(ctx, name, "/crowd", "m4a"))).catch(() => null),
       ]);
       const master = new GainNode(ctx, { gain });
       const bass = new BiquadFilterNode(ctx, { type: "lowshelf", frequency: 160, gain: 7 });
       const limiter = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 6, ratio: 10, attack: 0.003, release: 0.1 });
       master.connect(bass).connect(limiter).connect(ctx.destination);
-      return new Mixer(ctx, master, marks, { lift, shift }, crowd && (Object.fromEntries(CHEERS.map((name, i) => [name, crowd[i]])) as Record<Cheer, AudioBuffer>));
+      return new Mixer(ctx, master, marks, { lift, shift });
     } catch (error) {
       void ctx.close();
       throw error;
@@ -153,32 +170,43 @@ export class EngineSound {
 export class CrowdSound {
   private readonly out: GainNode;
   private readonly hum: GainNode;
-  private readonly loop: AudioBufferSourceNode | null = null;
+  private loop: AudioBufferSourceNode | null = null;
 
   constructor(private readonly mixer: Mixer) {
-    const { ctx, master, crowd } = mixer;
+    const { ctx, master } = mixer;
     this.out = new GainNode(ctx);
     // Басова полиця мікшера розрахована на мотори, натовпу вона лише додає гулу
     this.out.connect(new BiquadFilterNode(ctx, { type: "highpass", frequency: 260 })).connect(master);
     this.hum = new GainNode(ctx, { gain: 0 });
     this.hum.connect(this.out);
-    if (!crowd) return;
-    this.loop = new AudioBufferSourceNode(ctx, { buffer: crowd.murmur, loop: true, loopStart: 0.1, loopEnd: crowd.murmur.duration - 0.1 });
-    this.loop.connect(this.hum);
-    this.loop.start();
   }
 
   /** near від 0 до 1: наскільки авто близько до людей */
   update(near: number) {
-    this.hum.gain.setTargetAtTime(near * 0.5, this.out.context.currentTime, 0.2);
+    const { ctx, crowd } = this.mixer;
+    const buffer = crowd.get("murmur");
+    if (!this.loop && buffer) {
+      this.loop = new AudioBufferSourceNode(ctx, { buffer, loop: true, loopStart: 0.1, loopEnd: buffer.duration - 0.1 });
+      this.loop.connect(this.hum);
+      this.loop.start(0, 0.1 + Math.random() * (buffer.duration - 0.2));
+    }
+    this.hum.gain.setTargetAtTime(near * 0.5, ctx.currentTime, 0.2);
   }
 
-  shout(name: Exclude<Cheer, "murmur">, gain: number, delay = 0) {
+  /** Випадковий запис із набору; повтор лише тоді, коли пролунали всі. */
+  shout(kind: Cheer, gain: number) {
     const { ctx, crowd } = this.mixer;
-    if (!crowd) return;
-    const source = new AudioBufferSourceNode(ctx, { buffer: crowd[name] });
-    source.connect(new GainNode(ctx, { gain })).connect(this.out);
-    source.start(ctx.currentTime + delay);
+    const ready = CHEERS[kind].map((name) => `${kind}-${name}`).filter((name) => crowd.has(name));
+    if (!ready.length) return;
+    const count = (name: string) => played.get(name) ?? 0;
+    const least = Math.min(...ready.map(count));
+    const fresh = ready.filter((name) => count(name) === least);
+    const name = fresh[Math.floor(Math.random() * fresh.length)];
+    played.set(name, least + 1);
+    // Трохи інша висота й бік, щоб навіть повтор не був копією
+    const source = new AudioBufferSourceNode(ctx, { buffer: crowd.get(name), playbackRate: 0.95 + Math.random() * 0.1 });
+    source.connect(new GainNode(ctx, { gain })).connect(new StereoPannerNode(ctx, { pan: Math.random() * 0.8 - 0.4 })).connect(this.out);
+    source.start();
   }
 
   stop(fade: number) {

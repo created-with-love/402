@@ -127,7 +127,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     cancelAnimationFrame(s.raf);
     // На фініші лишаємо час на відстріли після скидання газу
     s.sounds.forEach((x) => x.stop(next === "done" ? 0.35 : 0.12));
-    if (next === "foul") s.crowd?.shout("ohhh", 0.9);
+    if (next === "foul") s.crowd?.shout("foul", 0.9);
     s.crowd?.stop(next === "done" ? 6 : next === "foul" ? 4 : 0.3);
     session.current = null;
     duckRadio(false);
@@ -268,11 +268,10 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       s.crowd?.update(nearCrowd(x));
       if (s.cheered === 0 && x > 0.5) {
         s.cheered = 1;
-        s.crowd?.shout("hurray", 0.6);
+        s.crowd?.shout("go", 0.65);
       } else if (s.cheered === 1 && x > PARTY - 40) {
         s.cheered = 2;
-        s.crowd?.shout("applause", 0.65);
-        s.crowd?.shout("hurray", 0.65, 0.6);
+        s.crowd?.shout("win", 0.9);
       }
       if (!s.done && s.runs.every((r) => r.finished)) {
         // Результат одразу, а авто ще гальмують
