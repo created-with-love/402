@@ -34,7 +34,7 @@ export default function Credits() {
         <h2 className="display mb-2 text-2xl">Музика</h2>
         <p className="max-w-2xl text-muted">
           {tracks.map((t) => t.title).join(", ")}: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noreferrer" className={link}>incompetech.com</a>),{" "}
-          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={link}>CC BY 4.0</a>. Перекодовано в AAC.
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={link}>CC BY 4.0</a>. Перекодовано в AAC, у Chill Wave додано плавний вступ і зменшено гучність.
         </p>
       </section>
 

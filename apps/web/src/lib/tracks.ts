@@ -6,6 +6,7 @@ export interface RadioTrack {
 
 /** Kevin MacLeod (incompetech.com), CC BY 4.0 */
 export const tracks: RadioTrack[] = [
+  "Chill Wave",
   "Exhilarate",
   "Voltaic",
   "Metalmania",
