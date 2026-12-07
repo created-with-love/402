@@ -4,7 +4,9 @@ import type { CatalogCar } from "@402/core";
 import { useEffect, useState } from "react";
 import { hp, title } from "@/lib/car";
 import { carPhoto } from "@/lib/photos";
+import { currentStreak, days, finishDay } from "@/lib/streak";
 import { Race } from "./race";
+import { Share } from "./share";
 
 const TRIES = 3;
 /** Суперник дня стартує однаково в усіх */
@@ -43,6 +45,11 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
   // Спроба цього заїзду вже записана на зеленому, результат її замінить
   const [open, setOpen] = useState(false);
 
+  const complete = Boolean(saved && saved.tries.length >= TRIES && !open);
+  const [streak, setStreak] = useState(0);
+  useEffect(() => setStreak(complete ? finishDay(date) : currentStreak(date)), [complete, date]);
+  const when = new Date(`${date}T12:00:00Z`).toLocaleDateString("uk-UA", { day: "numeric", month: "long", timeZone: "UTC" });
+
   function save(next: Saved) {
     localStorage.setItem(KEY, JSON.stringify(next));
     setSaved(next);
@@ -50,7 +57,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
 
   const heading = (
     <div>
-      <p className="text-sm font-semibold text-accent">{new Date(`${date}T12:00:00Z`).toLocaleDateString("uk-UA", { day: "numeric", month: "long", timeZone: "UTC" })}</p>
+      <p className="text-sm font-semibold text-accent">{when}{streak > 0 && ` · 🔥 серія ${days(streak)}`}</p>
       <h1 className="display text-4xl sm:text-5xl">Заїзд дня</h1>
     </div>
   );
@@ -90,7 +97,17 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
   const { tries } = saved;
   const times = tries.flatMap((t) => t.total ?? []);
   const best = times.length ? Math.min(...times) : null;
-  const over = tries.length >= TRIES && !open;
+  const over = complete;
+  const marks = tries.map((t) => (t.won ? "🟩" : t.total === null ? "🟥" : "🟨")).join("");
+  // Без назв авто, щоб друзі вгадували самі
+  const card = (
+    <Share
+      path="/day"
+      label="Поділитися днем"
+      copied="Картку дня скопійовано"
+      text={`402 м, ${when}: ${marks}\n${best === null ? "Жодного фінішу" : `Найкраще ${best.toFixed(2)} с`}, серія ${days(streak)}. Хто швидше?`}
+    />
+  );
   const diff = Math.abs(ideal[0] - ideal[1]);
 
   return (
@@ -104,7 +121,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
             return (
               <li key={i} className={`min-w-20 rounded-xl bg-panel px-3 py-2 text-center text-sm tabular-nums ${best !== null && t?.total === best ? "ring-1 ring-accent" : ""}`}>
                 <span className="block text-xs text-muted">Спроба {i + 1}</span>
-                <b className={tone}>{!t ? "..." : t.total === null ? t.dnf ? "Не доїхав" : "Фальстарт" : `${t.total.toFixed(2)} с`}</b>
+                <b className={tone}>{!t ? "..." : t.total === null ? t.dnf ? "Не доїхали" : "Фальстарт" : `${t.total.toFixed(2)} с`}</b>
               </li>
             );
           })}
@@ -116,6 +133,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
         rival={pair[rival].slug}
         locked
         rivalReaction={RIVAL_REACTION}
+        extra={over && card}
         onGreen={() => {
           if (over) return;
           setOpen(true);
@@ -130,10 +148,14 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
       />
       {/* Під заїздом, щоб на фініші сторінка не зсувалася */}
       {over && (
-        <p role="status" className="rounded-2xl bg-panel p-4">
+        <div className="space-y-3 rounded-2xl bg-panel p-4">
+          <p aria-hidden className="text-center text-3xl tracking-widest">{marks}</p>
+          <p role="status">
           <b>{best === null ? "Сьогодні жодного фінішу." : `Найкращий час дня: ${best.toFixed(2)} с.`}</b>{" "}
           {ideal[mine] <= ideal[rival] ? "Вибір влучний" : "Вибір хибний"}: за ідеальних перемикань {title(pair[ideal[0] <= ideal[1] ? 0 : 1])} швидший на {diff.toFixed(2)}&nbsp;с за розрахунком моделі. Далі можна їздити без заліку, нова пара завтра.
-        </p>
+          </p>
+          {card}
+        </div>
       )}
     </div>
   );

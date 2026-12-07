@@ -2,7 +2,7 @@
 
 import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, type Stage, TICK, tune } from "@402/core";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadBest, medalFor, saveBest } from "@/lib/best";
 import { title } from "@/lib/car";
 import { beep, CrowdSound, EngineSound, Mixer } from "@/lib/engine-sound";
@@ -109,9 +109,11 @@ interface Props {
   onGreen?: () => void;
   /** Одразу з режимом «Вгадай свій час» */
   bracket?: boolean;
+  /** Ще одна дія поруч із результатом */
+  extra?: ReactNode;
 }
 
-export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false }: Props) {
+export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, extra }: Props) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
   const [a, setA] = useState(() => pick(mine, "bmw-3-series-f30-340i"));
   const [b, setB] = useState(() => pick(rival, "bmw-m3-e46-m3"));
@@ -612,6 +614,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                     />
                   </>
                 )}
+                {!busy && extra}
                 {!busy && <p className="hidden text-xs text-muted sm:block pointer-coarse:hidden">Пробіл: реванш</p>}
               </div>
             </div>
