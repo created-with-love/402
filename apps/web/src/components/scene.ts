@@ -4,6 +4,7 @@ import { modelOf, paints } from "@/lib/car-models";
 import { PARTY } from "@/lib/coast";
 import { drawPeople, STARTERS } from "./crowd";
 import { drawModel } from "./draw-car";
+import { drawRoadside, drawStars, drawWeather, SKY, todayWeather } from "./weather";
 import { drawConfetti, drawFinish, drawParty, drawSigns } from "./party";
 
 export interface TrackCar {
@@ -84,6 +85,9 @@ export class Scene {
   private readonly g: CanvasRenderingContext2D;
   private readonly smoke = blob("205 210 222");
   private readonly lamp = blob("255 190 110");
+  private readonly weather = todayWeather();
+  /** На мокрому відбиття яскравіші й з-під коліс летить вода або сніг */
+  private readonly wet = this.weather === "rain" || this.weather === "snow" ? 1 : 0;
   private puffs: Puff[] = [];
   private sparks: Spark[] = [];
   private skids: { lane: number; from: number; to: number }[] = [];
@@ -155,10 +159,11 @@ export class Scene {
     g.save();
     if (shake > 0.05) g.translate(Math.sin(now * 83) * shake, Math.sin(now * 97) * shake * 0.6);
 
-    this.backdrop(w, h, road, camera, sx);
+    this.backdrop(w, h, road, camera, sx, time);
     const joyGoal = me.x > PARTY - 45 || rival.x > PARTY - 25 ? 1 : 0;
     this.joy += (joyGoal - this.joy) * Math.min(1, dt * 2.5);
     const startHype = me.burnout ? 0.6 : me.x < 60 && now - this.launched < 4 ? 1 : 0.1;
+    drawRoadside(g, sx, road, scale, w, time, me.x);
     drawSigns(g, sx, road, scale, w);
     drawPeople(g, STARTERS, sx, road + 8, scale, w, time, startHype);
     drawParty(g, sx, road + 8, scale, w, time, this.joy);
@@ -199,7 +204,17 @@ export class Scene {
         g.restore();
       }
       this.particles(i, lanes[i], scale, sx, now);
+      if (this.wet && !this.calm && kmh > 40) {
+        // Шлейф із-під задніх коліс
+        for (let k = 0; k < 5; k++) {
+          const r = (0.35 + k * 0.16) * scale;
+          g.globalAlpha = Math.min(0.16, kmh / 1100) * (1 - k / 6);
+          g.drawImage(this.smoke, from + (0.5 - k * 0.55) * scale - r, lanes[i] - (0.2 + k * 0.07 + Math.sin(now * 30 + k) * 0.03) * scale - r, r * 2, r * 2);
+        }
+        g.globalAlpha = 1;
+      }
     }
+    drawWeather(g, this.weather, w, h, time, this.calm ? 0 : me.x, me.kmh, this.smoke);
     this.speedLines(w, h, me, scale);
     g.restore();
 
@@ -228,14 +243,17 @@ export class Scene {
     else this.skids.push({ lane, from: wheel - 0.15, to: wheel + 0.15 });
   }
 
-  private backdrop(w: number, h: number, road: number, camera: number, sx: (m: number) => number) {
+  private backdrop(w: number, h: number, road: number, camera: number, sx: (m: number) => number, time: number) {
     const { g } = this;
+    const tones = SKY[this.weather];
     const sky = g.createLinearGradient(0, 0, 0, road);
-    sky.addColorStop(0, "#07080d");
-    sky.addColorStop(0.65, "#1b1420");
-    sky.addColorStop(1, "#5a2416");
+    sky.addColorStop(0, tones[0]);
+    sky.addColorStop(0.65, tones[1]);
+    sky.addColorStop(1, tones[2]);
     g.fillStyle = sky;
     g.fillRect(-8, -8, w + 16, road + 8);
+
+    if (this.weather === "clear") drawStars(g, w, road, time);
 
     // Місто двома шарами паралакса
     for (const [depth, base, tone, lit] of [[0.35, 0.34, "#150f19", 0.12], [1, 0.2, "#0b0a10", 0.4]] as const) {
@@ -270,7 +288,7 @@ export class Scene {
       g.globalAlpha = 0.8;
       const r = Math.min(48, h * 0.14);
       g.drawImage(this.lamp, x + 14 - r, road - h * 0.42 - r, r * 2, r * 2);
-      g.globalAlpha = 0.2;
+      g.globalAlpha = 0.2 + this.wet * 0.16;
       g.drawImage(this.lamp, x - 10, road - (h - road) * 0.35, 48, (h - road) * 1.5);
       g.globalAlpha = 1;
     }
@@ -316,7 +334,7 @@ export class Scene {
       const fade = g.createLinearGradient(0, y, 0, y + depth);
       fade.addColorStop(0, color);
       fade.addColorStop(1, "transparent");
-      g.globalAlpha = alpha;
+      g.globalAlpha = alpha * (1 + this.wet * 0.6);
       g.fillStyle = fade;
       g.fillRect(x, y, width, depth);
     }

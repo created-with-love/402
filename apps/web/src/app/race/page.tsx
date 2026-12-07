@@ -5,7 +5,7 @@ import { Race } from "@/components/race";
 import { getCars } from "@/lib/api";
 import { title } from "@/lib/car";
 
-type Search = Promise<{ d?: string | string[]; a?: string | string[]; b?: string | string[] }>;
+type Search = Promise<{ d?: string | string[]; a?: string | string[]; b?: string | string[]; t?: string | string[] }>;
 
 /** У месенджері виклик видно одразу: час і авто. */
 export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
@@ -17,7 +17,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 }
 
 export default async function RacePage({ searchParams }: { searchParams: Search }) {
-  const { a, b, d } = await searchParams;
+  const { a, b, d, t } = await searchParams;
   const cars = await getCars();
   if (!cars?.length) return <p>Каталог недоступний. Перевір, чи запущений API і чи заповнена база.</p>;
   if (d !== undefined) {
@@ -31,5 +31,5 @@ export default async function RacePage({ searchParams }: { searchParams: Search 
       </div>
     );
   }
-  return <Race key={`${a}-${b}`} cars={cars} mine={String(a)} rival={String(b)} />;
+  return <Race key={`${a}-${b}-${t}`} cars={cars} mine={String(a)} rival={String(b)} bracket={t !== undefined} />;
 }

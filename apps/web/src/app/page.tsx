@@ -41,6 +41,15 @@ export default async function Home() {
         <Link href="/day" className="cta px-10 py-3 text-xl">Спробувати</Link>
       </section>
 
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-panel p-5 sm:p-7">
+        <div>
+          <h2 className="display text-3xl sm:text-4xl">Вгадай свій час</h2>
+          <p className="mt-2 text-lg">Lanos проти GT-R, і шанси рівні</p>
+          <p className="text-muted">Назви свій час на 402 м. Повільніше авто стартує раніше.</p>
+        </div>
+        <Link href="/race?a=daewoo-lanos-t100-lanos-1-5&b=nissan-gt-r-r35-gt-r&t=1" className="cta px-10 py-3 text-xl">Отримати фору</Link>
+      </section>
+
       <section>
         <h2 className="display mb-5 text-3xl sm:text-4xl">Хто кого?</h2>
         <ul className="grid gap-4 sm:grid-cols-2">

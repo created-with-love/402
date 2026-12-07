@@ -4,7 +4,7 @@ import { type CatalogCar, simulate } from "@402/core";
 const CLOSE = 0.3;
 const SLOWEST = 15;
 
-const hash = (text: string) => {
+export const hash = (text: string) => {
   let n = 2166136261;
   for (const c of text) n = Math.imul(n ^ c.charCodeAt(0), 16777619);
   // Без домішування сусідні дати дають сусідні авто
