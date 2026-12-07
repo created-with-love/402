@@ -16,7 +16,7 @@ const BASIS = {
 
 function Toggles<T extends string>({ label, options, off, onChange }: { label: string; options: Record<T, string>; off: T[]; onChange: (off: T[]) => void }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={label} className="flex gap-2">
       {(Object.keys(options) as T[]).map((key) => (
         <button key={key} className="chip" aria-pressed={!off.includes(key)} onClick={() => onChange(off.includes(key) ? off.filter((k) => k !== key) : [...off, key])}>
           {options[key]}
@@ -38,14 +38,16 @@ export function RecordsTable({ rows }: { rows: RecordEntry[] }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div role="group" aria-label="Клас авто" className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Клас авто" className="flex flex-wrap gap-2 phone:scroller">
           <button className="chip" aria-pressed={!segment} onClick={() => setSegment(null)}>Усі класи</button>
           {(Object.keys(SEGMENTS) as Segment[]).map((s) => (
             <button key={s} className="chip" aria-pressed={segment === s} onClick={() => setSegment(s)}>{SEGMENTS[s]}</button>
           ))}
         </div>
-        <Toggles label="Двигун" options={POWERTRAINS} off={noPower} onChange={setNoPower} />
-        <button className="chip" aria-pressed={measured} onClick={() => setMeasured(!measured)}>Лише виміряні</button>
+        <div className="flex gap-x-6 gap-y-3 phone:scroller phone:gap-x-4">
+          <Toggles label="Двигун" options={POWERTRAINS} off={noPower} onChange={setNoPower} />
+          <button className="chip" aria-pressed={measured} onClick={() => setMeasured(!measured)}>Лише виміряні</button>
+        </div>
       </div>
 
       <ol className="space-y-2">

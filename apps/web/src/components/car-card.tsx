@@ -40,12 +40,12 @@ export function CarCard({ car, stage, label, color, locked, onChange, onStage }:
 
   return (
     <section className="min-w-0 overflow-hidden rounded-2xl bg-panel" style={{ borderTop: `3px solid ${color}` }}>
-      <div className="relative aspect-[16/10] bg-raised">
+      <div className="relative aspect-[16/10] bg-raised phone:aspect-[2/1]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt={`${car.make} ${car.model} ${car.generation}`} className="size-full object-cover" />}
         <div className="absolute inset-0 bg-linear-to-t from-panel via-transparent to-black/50" />
         <p className="absolute left-4 top-3 text-sm font-semibold">{label}</p>
-        {!locked && <button onClick={onChange} aria-label={`${label}: змінити авто`} className="absolute right-3 top-3 rounded-full bg-black/60 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-accent hover:text-black">
+        {!locked && <button onClick={onChange} aria-label={`${label}: змінити авто`} className="absolute right-3 top-3 rounded-full bg-black/60 px-4 py-2 phone:py-3 text-sm font-semibold backdrop-blur hover:bg-accent hover:text-black">
           Змінити
         </button>}
         {credit && (
@@ -54,30 +54,30 @@ export function CarCard({ car, stage, label, color, locked, onChange, onStage }:
           </a>
         )}
       </div>
-      <div className="px-4 pb-5 sm:px-5">
+      <div className="px-4 pb-5 sm:px-5 phone:pb-4">
         <h2 className="display text-3xl leading-tight sm:text-4xl">{title(car)}</h2>
         <p className="mt-1 text-sm text-muted">
           {car.generation} · {car.engine.name} · {car.massKg} кг · {DRIVE[car.drivetrain]} привід
         </p>
         {locked && <p className="mt-4 font-semibold">{STAGES[canTune ? stage : 0][0]}</p>}
-        {!locked && <div role="group" aria-label={`${label}: тюнінг`} className="mt-4 grid grid-cols-3 gap-1 rounded-xl bg-bg p-1">
+        {!locked && <div role="group" aria-label={`${label}: тюнінг`} className="mt-4 phone:mt-3 grid grid-cols-3 gap-1 rounded-xl bg-bg p-1">
           {STAGES.map(([name], i) => (
             <button
               key={name}
               disabled={!canTune && i > 0}
               aria-pressed={(canTune ? stage : 0) === i}
               onClick={() => onStage(i as Stage)}
-              className="rounded-lg py-2 text-sm font-semibold text-muted transition hover:text-ink disabled:opacity-40 aria-pressed:bg-ink aria-pressed:text-bg"
+              className="rounded-lg py-2 phone:py-2.5 text-sm font-semibold text-muted transition hover:text-ink disabled:opacity-40 aria-pressed:bg-ink aria-pressed:text-bg"
             >
               {name}
             </button>
           ))}
         </div>}
         <p className="mt-2 min-h-8 text-xs text-muted">{canTune ? STAGES[stage][1] + (stage ? ". Прирости наближені." : "") : "Електромотор чіпом не прискорити."}</p>
-        <dl className="mt-2 grid grid-cols-3 gap-4">
+        <dl className="mt-2 grid grid-cols-3 gap-4 max-[359px]:gap-2">
           {stats.map(([name, before, after, share]) => (
             <div key={name}>
-              <dt className="text-xs text-muted">{name}</dt>
+              <dt className="text-xs text-muted max-[359px]:text-[10px]">{name}</dt>
               <dd className="whitespace-nowrap font-bold tabular-nums">
                 {changed && before !== after && <span className="text-xs font-normal text-muted">{before} → </span>}
                 {after}

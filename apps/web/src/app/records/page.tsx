@@ -36,7 +36,7 @@ export default async function Records({ searchParams }: { searchParams: Search }
         <nav aria-label="Клас" className="flex gap-2">
           {Object.entries(CLASSES).map(([key, label]) => tab(label, metric, key, key === cls))}
         </nav>
-        <nav aria-label="Показник" className="flex flex-wrap gap-2">
+        <nav aria-label="Показник" className="flex flex-wrap gap-2 phone:scroller">
           {Object.entries(METRICS).map(([key, label]) => tab(label, key, cls, key === metric))}
         </nav>
       </div>

@@ -24,10 +24,11 @@ const VOLUME = 0.7;
 const MAX_PAUSE_MS = 1200;
 /** Скільки після фінішу пробіл ще не запускає реванш: гравець міг тиснути передачу */
 const REMATCH_MS = 800;
+const DOUBLE_TAP_MS = 400;
 /** Реакція суперника, с: від дуже швидкої людини до звичайної */
 const humanReaction = () => 0.2 + Math.round(Math.random() * 150) / 1000;
 const fullTitle = (c: CatalogCar) => `${title(c)} (${c.generation})`;
-const sec = (n: number | null) => (n === null ? "не досяг" : `${n.toFixed(2)} с`);
+const sec = (n: number | null) => (n === null ? "не досяг" : `${n.toFixed(2)}\u00a0с`);
 
 type Phase = "idle" | "lights" | "running" | "done" | "foul";
 
@@ -293,6 +294,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const act = useCallback(() => {
     const s = session.current;
     if (!s || s.done || !manual) return;
+    // «Газ» з'являється під тим самим пальцем, що й «Старт»: подвійний дотик не фальстарт
+    if (performance.now() - s.begin < DOUBLE_TAP_MS) return;
     const t = (performance.now() - s.green) / 1000;
     if (s.reaction === null) {
       if (t < 0) {
@@ -329,7 +332,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   // На телефоні кнопка «Старт» нижче за трасу, а в заїзді дня над трасою ще заголовок
   useEffect(() => {
     if (phase !== "lights") return;
-    if (locked) arena.current?.scrollIntoView({ block: "start" });
+    if (locked || matchMedia("(height < 31.25rem)").matches) arena.current?.scrollIntoView({ block: "start" });
     else window.scrollTo({ top: 0 });
   }, [phase, locked]);
 
@@ -356,8 +359,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   return (
     <>
     <div className="space-y-5">
-      <div className={`flex-wrap items-center gap-2 ${phase !== "idle" ? "hidden sm:flex" : "flex"}`}>
-        {!locked && <div role="group" aria-label="Коробка" className="flex gap-2">
+      <div className={`flex flex-wrap items-center gap-2 phone:gap-1.5 ${racing ? "phone:hidden" : ""}`}>
+        {!locked && <div role="group" aria-label="Коробка" className="flex gap-2 phone:gap-1.5">
           {(["manual", "auto"] as const).map((m) => (
             <button
               key={m}
@@ -374,9 +377,9 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           ))}
         </div>}
         <button aria-pressed={sound && !noAudio} disabled={noAudio} onClick={() => setSound(!sound)} className="chip">
-          {noAudio ? "Звук недоступний" : sound ? "Звук заїзду" : "Заїзд без звуку"}
+          {noAudio ? "Звук недоступний" : sound ? <>Звук<span className="phone:hidden"> заїзду</span></> : <><span className="phone:hidden">Заїзд без звуку</span><span className="hidden phone:inline">Без звуку</span></>}
         </button>
-        <button disabled={busy} onClick={() => setIntro(true)} className="chip disabled:opacity-60">Як грати</button>
+        <button disabled={busy} onClick={() => setIntro(true)} aria-label="Як грати" className="chip disabled:opacity-60"><span className="phone:hidden">Як грати</span><span aria-hidden className="hidden font-bold phone:inline">?</span></button>
       </div>
 
       {!racing && duel && (
@@ -385,21 +388,21 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           <p className="mt-2 text-balance text-muted">
             Авто однакові, тож вирішують старт і передачі. У записі: реакція {duel.reaction.toFixed(2)}&nbsp;с, 402 м за {duel.result.quarterMile.toFixed(2)}&nbsp;с.
           </p>
-          <button onClick={() => start()} className="cta mt-4 w-full px-16 py-4 text-2xl sm:w-auto">Старт</button>
+          <button onClick={() => start()} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
         </div>
       )}
 
       {!racing && (
         <>
-          <div className="relative grid gap-4 md:grid-cols-2">
+          <div className="relative grid gap-4 md:grid-cols-2 flat:grid-cols-2">
             {stock.map((car, i) => (
               <CarCard key={i} locked={locked} car={car} stage={stages[i]} onStage={(s) => setStages(i ? [stages[0], s] : [s, stages[1]])} label={i ? (duel ? "Запис суперника" : "Суперник") : "Твоє авто"} color={COLORS[i]} onChange={() => setGarage(i as 0 | 1)} />
             ))}
             <span aria-hidden className="display pointer-events-none absolute left-1/2 top-[38%] hidden -translate-x-1/2 text-6xl drop-shadow-[0_4px_16px_#000] md:block">VS</span>
           </div>
-          <div className="flex flex-col items-center gap-3 pt-2">
-            {!duel && <button onClick={() => start()} className="cta w-full px-16 py-4 text-2xl sm:w-auto">Старт</button>}
-            {manual && <p className="text-center text-sm text-muted">Пробіл, ↑ або велика кнопка: газ на зелений, далі передачі</p>}
+          <div className="flex flex-col items-center gap-3 pt-2 phone:hidden">
+            {!duel && <button onClick={() => start()} className="cta px-16 py-4 text-2xl">Старт</button>}
+            {manual && <p className="text-center text-sm text-muted pointer-coarse:hidden">Пробіл, ↑ або велика кнопка: газ на зелений, далі передачі</p>}
           </div>
         </>
       )}
@@ -409,13 +412,13 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           <div className="relative">
             <Track cars={pair} state={shown.cars} stages={stages} colors={COLORS} />
             {phase === "done" && totals && (
-              <p aria-hidden className="display verdict-in pointer-events-none absolute right-4 top-14 text-right text-4xl uppercase leading-none drop-shadow-[0_3px_12px_#000] sm:right-6 sm:text-6xl">
+              <p aria-hidden className="display verdict-in pointer-events-none absolute right-4 top-14 text-right text-4xl uppercase leading-none drop-shadow-[0_3px_12px_#000] sm:right-6 sm:text-6xl flat:top-3 flat:text-4xl">
                 {gap < 0.005 ? "Нічия" : won ? "Перемога" : manual ? "Поразка" : "Другий"}
                 <span className="mt-1 block text-xl text-accent sm:text-3xl">{gap.toFixed(2)} с</span>
               </p>
             )}
             <div
-              className={`absolute left-1/2 top-4 flex -translate-x-1/2 transition-opacity duration-500 ${shown.t > 2.5 ? "opacity-0" : ""} gap-2 rounded-full bg-black/70 px-4 py-2.5`}
+              className={`absolute left-1/2 top-4 flex -translate-x-1/2 flat:left-auto flat:right-3 flat:top-2 flat:translate-x-0 transition-opacity duration-500 ${shown.t > 2.5 ? "opacity-0" : ""} gap-2 rounded-full bg-black/70 px-4 py-2.5`}
               role="img"
               aria-label={lights > LIGHTS ? "Зелений" : `Світлофор: ${lights} з ${LIGHTS}`}
             >
@@ -432,18 +435,24 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
             </div>
           </div>
 
-          <div className="space-y-4 p-4 sm:p-5">
+          <div className="space-y-4 p-4 sm:p-5 phone:space-y-2 phone:py-3 flat:py-2">
             {manual && <ShiftLights rpm={shown.cars[0].rpm} shiftAt={shiftPoints[shown.cars[0].gear - 1] ?? Infinity} moving={phase === "running" && shown.cars[0].kmh > 0} />}
-            <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-[1fr_1.3fr_1fr]">
+            <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-[1fr_1.3fr_1fr] phone:gap-y-2 flat:grid-cols-[1fr_1.3fr_1fr]">
               {pair.map((car, i) => (
-                <div key={i} className={`min-w-0 text-center ${i ? "md:order-3" : ""}`}>
+                <div key={i} className={`min-w-0 text-center ${i ? "md:order-3 flat:order-3" : ""}`}>
                   <Gauge {...shown.cars[i]} redline={car.engine.redline} gears={car.gearbox.ratios.length} color={COLORS[i]} />
-                  <p className="truncate text-sm font-semibold">{title(car)}</p>
+                  <p className="truncate text-sm font-semibold flat:hidden">{title(car)}</p>
                 </div>
               ))}
-              <div className="order-first col-span-2 flex flex-col items-center gap-3 sm:min-h-48 text-center md:order-2 md:col-span-1">
+              <div className="relative order-first col-span-2 flex flex-col items-center gap-3 sm:min-h-48 text-center md:order-2 md:col-span-1 phone:min-h-0 phone:gap-1.5 flat:order-2 flat:col-span-1">
+                {/* Інші налаштування на телефоні під час заїзду сховані */}
+                {!noAudio && (
+                  <button onClick={() => setSound(!sound)} aria-label={sound ? "Вимкнути звук заїзду" : "Увімкнути звук заїзду"} className="absolute left-0 top-0.5 hidden size-11 place-items-center rounded-full border border-line phone:grid">
+                    <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-current stroke-2"><path d={`M4 9v6h4l5 4V5L8 9z${sound ? "M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" : "M16.5 9.5l5 5M21.5 9.5l-5 5"}`} /></svg>
+                  </button>
+                )}
                 <span className="display text-5xl tabular-nums">{(results ? results[0].quarterMile : shown.t).toFixed(2)}</span>
-                <span aria-live="polite" className="min-h-12 text-balance font-semibold">
+                <span aria-live="polite" className="min-h-12 text-balance font-semibold phone:min-h-6">
                   {phase === "foul" && "Фальстарт! Дочекайся зеленого."}
                   {phase === "running" && note}
                   {phase === "done" &&
@@ -451,12 +460,12 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                     (gap < 0.005 ? "Нічия!" : duel ? `${won ? "Виклик побито" : "Запис швидший"}: ${totals[0].toFixed(2)} проти ${totals[1].toFixed(2)} с` : `${won ? "Перемога" : manual ? "Поразка" : "Перемога суперника"}: ${fullTitle(won ? a : b)}, відрив ${gap.toFixed(2)} с`)}
                 </span>
                 {busy && manual && (
-                  <button onPointerDown={act} className="cta w-full touch-manipulation max-w-80 [@media(max-height:620px)]:fixed [@media(max-height:620px)]:inset-x-4 [@media(max-height:620px)]:bottom-18 [@media(max-height:620px)]:z-20 [@media(max-height:620px)]:mx-auto [@media(max-height:620px)]:w-auto select-none py-5 text-2xl">
+                  <button onPointerDown={act} className="cta w-full max-w-80 touch-manipulation select-none py-5 text-2xl phone:hidden">
                     {shown.cars[0].kmh > 0 ? "Передача ↑" : "Газ!"}
                   </button>
                 )}
                 {!busy && (
-                  <div className="flex flex-wrap items-center justify-center gap-3">
+                  <div className="flex flex-wrap items-center justify-center gap-3 phone:hidden">
                     <button onClick={() => start()} className="cta px-10 py-3 text-xl">Ще раз</button>
                     {locked ? <Link href="/race" className="chip">Вільний заїзд</Link> : <button onClick={reset} className="chip">Змінити авто</button>}
                   </div>
@@ -474,7 +483,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                     />
                   </>
                 )}
-                {!busy && <p className="hidden text-xs text-muted sm:block">Пробіл: реванш</p>}
+                {!busy && <p className="hidden text-xs text-muted sm:block pointer-coarse:hidden">Пробіл: реванш</p>}
               </div>
             </div>
           </div>
@@ -498,7 +507,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
               {manual && <tr><td>Реакція</td><td>{sec(finish.reaction)}</td><td>{sec(finish.rival)}</td></tr>}
               {manual && totals && <tr><td>Разом із реакцією</td>{totals.map((t, i) => <td key={i}>{sec(t)}</td>)}</tr>}
               {manual && <tr><td>Ідеальні перемикання</td><td>{sec(ideal)}</td><td /></tr>}
-              <tr><td>Швидкість на фініші</td>{results.map((r, i) => <td key={i}>{r.trapKmh.toFixed(0)}&nbsp;км/год</td>)}</tr>
+              <tr><td>На фініші, км/год</td>{results.map((r, i) => <td key={i}>{r.trapKmh.toFixed(0)}</td>)}</tr>
               <tr><td>0-100 у заїзді</td>{results.map((r, i) => <td key={i}>{sec(r.zeroTo100)}</td>)}</tr>
               <tr><td>0-100, паспорт стоку</td>{pair.map((c, i) => <td key={i}>{c.factory.zeroTo100.toFixed(1)} с</td>)}</tr>
             </tbody>
@@ -507,6 +516,19 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       )}
 
     </div>
+
+      {(!busy || manual) && (
+        <div data-bar className="hidden phone:bottom-bar">
+          {!racing && <button onClick={() => start()} className="cta h-full flex-1 text-2xl">Старт</button>}
+          {busy && <button onPointerDown={act} className="cta h-full flex-1 touch-manipulation select-none text-2xl">{shown.cars[0].kmh > 0 ? "Передача ↑" : "Газ!"}</button>}
+          {racing && !busy && (
+            <>
+              <button onClick={() => start()} className="cta arm h-full flex-1 text-2xl">Ще раз</button>
+              {locked ? <Link href="/race" className="chip arm grid place-items-center">Вільний заїзд</Link> : <button onClick={reset} className="chip arm">Змінити авто</button>}
+            </>
+          )}
+        </div>
+      )}
 
       {intro && (
         <Intro

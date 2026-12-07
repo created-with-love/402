@@ -15,6 +15,13 @@ export function Radio() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const wanted = useRef(true);
+  /** Телефон: підказка з назвою треку під кнопкою, 0 це схована */
+  const [tip, setTip] = useState(0);
+  useEffect(() => {
+    if (!tip) return;
+    const timer = setTimeout(() => setTip(0), 5000);
+    return () => clearTimeout(timer);
+  }, [tip]);
   const track = list[index];
 
   // Браузер дозволяє звук лише після першої дії користувача
@@ -79,28 +86,66 @@ export function Radio() {
     setList((old) => [...own, ...old]);
   }
 
-  const button = "grid size-9 shrink-0 place-items-center rounded-full hover:bg-raised";
+  const button = "grid size-9 shrink-0 place-items-center rounded-full hover:bg-raised phone:size-11";
+  const icon = (d: string) => <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current"><path d={d} /></svg>;
+  const PLAY = playing ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z";
+  const NEXT = "M15.5 5H18v14h-2.5zM5 5v14l9.5-7z";
+  const file = <input type="file" accept="audio/*" multiple className="sr-only" onChange={(e) => addOwn(e.target.files)} />;
+
   return (
-    <section data-radio aria-label="Радіо" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-panel/95 backdrop-blur">
+    <section data-radio aria-label="Радіо">
       <audio ref={audio} src={track.src} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => skip(1)} />
-      <div className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2">
-        <button className={button} onClick={() => skip(-1)} aria-label="Попередній трек">
-          <svg viewBox="0 0 24 24" className="size-5 fill-current"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z" /></svg>
+
+      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-panel/95 backdrop-blur phone:hidden">
+        <div className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2">
+          <button className={button} onClick={() => skip(-1)} aria-label="Попередній трек">{icon("M6 5h2.5v14H6zM19 5v14L9.5 12z")}</button>
+          <button className={`${button} bg-accent text-black hover:bg-accent`} onClick={toggle} aria-label={playing ? "Пауза" : "Грати"}>{icon(PLAY)}</button>
+          <button className={button} onClick={() => skip(1)} aria-label="Наступний трек">{icon(NEXT)}</button>
+          <p className="ml-2 min-w-0 flex-1 truncate text-sm">
+            <b>{track.title}</b> <span className="text-muted">{track.artist}</span>
+          </p>
+          <label className="chip shrink-0 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-accent">Свої треки{file}</label>
+        </div>
+      </div>
+
+      {/* Телефон: одна кнопка в шапці, низ екрана лишається грі */}
+      <div className="absolute right-4 top-2 z-20 hidden phone:block">
+        <button
+          className={`${button} border border-line bg-panel`}
+          onClick={() => {
+            toggle();
+            setTip(Date.now());
+          }}
+          aria-label={playing ? "Зупинити музику" : "Увімкнути музику"}
+        >
+          {icon(PLAY)}
         </button>
-        <button className={`${button} bg-accent text-black hover:bg-accent`} onClick={toggle} aria-label={playing ? "Пауза" : "Грати"}>
-          <svg viewBox="0 0 24 24" className="size-5 fill-current"><path d={playing ? "M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" : "M8 5v14l11-7z"} /></svg>
-        </button>
-        <button className={button} onClick={() => skip(1)} aria-label="Наступний трек">
-          <svg viewBox="0 0 24 24" className="size-5 fill-current"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.5-7z" /></svg>
-        </button>
-        <p className="ml-2 min-w-0 flex-1 text-xs sm:truncate sm:text-sm">
-          <span className="block truncate font-bold sm:inline">{track.title}</span> <span className="block truncate text-muted sm:inline">{track.artist}</span>
-        </p>
-        <label className="chip shrink-0 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-accent max-sm:grid max-sm:size-9 max-sm:place-items-center max-sm:p-0">
-          <span className="max-sm:sr-only">Свої треки</span>
-          <span aria-hidden className="text-xl leading-none sm:hidden">+</span>
-          <input type="file" accept="audio/*" multiple className="sr-only" onChange={(e) => addOwn(e.target.files)} />
-        </label>
+        {/* Ховаємо стилем: поле файлу мусить дожити до вибору треку */}
+        <div className={`absolute right-0 top-full mt-2 flex w-64 items-center rounded-2xl border border-line bg-raised py-1 pl-4 pr-1 shadow-xl transition duration-200 ${tip ? "" : "invisible -translate-y-1 opacity-0"}`}>
+          <p role="status" className="min-w-0 flex-1 text-sm leading-tight">
+            {tip > 0 && (
+              <>
+                <b className="block truncate">{track.title}</b>
+                <span className="block truncate text-xs text-muted">{track.artist}</span>
+              </>
+            )}
+          </p>
+          <button
+            className={button}
+            onClick={() => {
+              skip(1);
+              setTip(Date.now());
+            }}
+            aria-label="Наступний трек"
+          >
+            {icon(NEXT)}
+          </button>
+          <label className={`${button} cursor-pointer has-focus-visible:outline-2`}>
+            <span className="sr-only">Додати свої треки</span>
+            {icon("M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z")}
+            {file}
+          </label>
+        </div>
       </div>
     </section>
   );

@@ -18,6 +18,14 @@
   --font-display: var(--font-exo), system-ui, sans-serif;
 }
 
+/* Телефон у будь-якому положенні; flat це лише лежачий */
+@custom-variant phone {
+  @media (width < 40rem), (height < 31.25rem) {
+    @slot;
+  }
+}
+@custom-variant flat (@media (height < 31.25rem) and (orientation: landscape));
+
 @layer base {
   html {
     scrollbar-gutter: stable;
@@ -62,6 +70,37 @@
   }
 }
 
+/* Головна дія телефона завжди внизу під пальцем */
+@utility bottom-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 5.5rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-panel);
+  @variant flat {
+    height: 4.25rem;
+    padding-block: 0.5rem;
+  }
+}
+
+/* Ряд фільтрів, який гортається пальцем убік */
+@utility scroller {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: calc(100% + 2rem);
+  margin: -0.25rem -1rem;
+  padding: 0.25rem 1rem;
+  & > * {
+    flex-shrink: 0;
+  }
+}
+
 @utility chip {
   border-radius: 999px;
   border: 1px solid var(--color-line);
@@ -70,6 +109,10 @@
   white-space: nowrap;
   color: var(--color-muted);
   transition: 0.15s;
+  @variant phone {
+    min-width: 2.5rem;
+    padding: 0.55rem 0.75rem;
+  }
   &:hover {
     color: var(--color-ink);
   }
@@ -79,6 +122,26 @@
     border-color: var(--color-ink);
     color: var(--color-bg);
   }
+}
+
+/* Місце під нижню панель, щоб вона не закривала кінець сторінки */
+@variant phone {
+  body:has([data-bar]) {
+    padding-bottom: 5.5rem;
+  }
+}
+@variant flat {
+  body:has([data-bar]) {
+    padding-bottom: 4.25rem;
+  }
+}
+
+/* Після фінішу кнопки з'являються не одразу: гравець міг ще тиснути передачу */
+@keyframes arm {
+  from { opacity: 0; visibility: hidden; }
+}
+.arm {
+  animation: arm 0.2s 0.8s both;
 }
 
 dialog::backdrop {

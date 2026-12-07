@@ -56,7 +56,7 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
       className="m-auto h-[min(92svh,60rem)] w-[min(96vw,72rem)] max-w-none overflow-hidden rounded-2xl border border-line bg-bg p-0 text-ink"
     >
       <div className="flex h-full flex-col">
-        <div className="space-y-3 border-b border-line p-4 sm:p-5">
+        <div className="space-y-3 border-b border-line p-4 sm:p-5 flat:space-y-2 flat:px-4 flat:py-2">
           <div className="flex items-center justify-between gap-4">
             <h2 className="display text-2xl">{heading}</h2>
             <button onClick={() => dialog.current?.close()} className="chip" aria-label="Закрити гараж">Закрити</button>
@@ -67,9 +67,9 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Пошук: f30 340, rs6, e46 m3"
             aria-label="Пошук авто"
-            className="w-full rounded-xl border border-line bg-panel px-4 py-3 text-base placeholder:text-muted"
+            className="w-full rounded-xl border border-line bg-panel px-4 py-3 flat:py-2 text-base placeholder:text-muted"
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 phone:scroller">
             {[...new Set(cars.map((c) => c.make))].map((m) => (
               <button key={m} className="chip" aria-pressed={make === m} onClick={() => setMake(make === m ? null : m)}>{m}</button>
             ))}
@@ -99,7 +99,7 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
                           dialog.current?.close();
                         }}
                         aria-current={c.slug === selected.slug || undefined}
-                        className="flex w-full items-baseline gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-raised aria-[current=true]:bg-accent aria-[current=true]:text-black"
+                        className="flex w-full items-baseline gap-2 rounded-lg px-2 py-2 phone:py-3 text-left text-sm hover:bg-raised aria-[current=true]:bg-accent aria-[current=true]:text-black"
                       >
                         <span className="min-w-0 flex-1 font-semibold">{c.name}</span>
                         <span className="tabular-nums">{hp(c)} к.с.</span>

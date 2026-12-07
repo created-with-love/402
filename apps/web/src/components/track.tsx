@@ -60,5 +60,5 @@ export function Track({ cars, stages, state, colors, demo = false }: Props) {
     };
   }, [colors]);
 
-  return <canvas ref={canvas} role="img" aria-label="Траса" className={`block w-full ${demo ? "h-64 sm:h-96" : "h-64 sm:h-88"}`} />;
+  return <canvas ref={canvas} role="img" aria-label="Траса" className={`block w-full ${demo ? "h-64 sm:h-96 flat:h-64" : "h-64 sm:h-88 phone:h-[calc(100svh-27rem)] phone:max-h-80 phone:min-h-44 flat:h-[calc(100svh-13rem)] flat:min-h-32"}`} />;
 }

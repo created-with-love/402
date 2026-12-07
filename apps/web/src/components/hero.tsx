@@ -50,12 +50,12 @@ export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number })
   const shown = frame?.pair === pair ? frame : still;
   return (
     <section className="relative left-1/2 -mt-2 w-screen -translate-x-1/2 overflow-hidden">
-      <div className="mx-auto max-w-6xl px-4 pb-7 pt-4 sm:pt-8">
-        <h1 className="display text-[clamp(3.2rem,11vw,8.5rem)] uppercase leading-[0.88]">
+      <div className="mx-auto max-w-6xl px-4 pb-7 pt-4 sm:pt-8 flat:pb-4 flat:pt-2">
+        <h1 className="display text-[clamp(3.2rem,11vw,8.5rem)] uppercase leading-[0.88] flat:text-5xl">
           Чверть милі.<br />
           <span className="text-accent">Без відмазок.</span>
         </h1>
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5">
+        <div className="mt-6 flat:mt-4 flex flex-wrap items-center gap-x-8 gap-y-5">
           <Link href="/race" className="cta px-12 py-4 text-2xl">На старт</Link>
           <p className="max-w-md text-balance text-lg text-muted">
             {count} справжніх авто, реальна фізика і твоя реакція на зелений.

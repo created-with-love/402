@@ -16,15 +16,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   // suppressHydrationWarning: розширення браузера (LanguageTool тощо) дописують у <html> свої атрибути
   return (
     <html lang="uk" suppressHydrationWarning className={`${manrope.variable} ${exo.variable}`}>
-      <body className="overflow-x-clip pb-14">
-        <header className="mx-auto flex max-w-6xl items-center gap-x-4 px-4 py-5 sm:gap-x-8">
-          <Link href="/" className="display text-3xl leading-none sm:text-4xl">
+      <body className="overflow-x-clip pb-14 phone:pb-0">
+        <header className="mx-auto flex max-w-6xl items-center gap-x-4 px-4 py-5 sm:gap-x-8 phone:py-2 max-[359px]:gap-x-3">
+          <Link href="/" className="display text-3xl leading-none sm:text-4xl max-[359px]:text-2xl">
             402<span className="text-accent">м</span>
           </Link>
-          <nav className="-mx-2 flex text-sm sm:gap-2 font-semibold">
-            <Link href="/race" className="px-2 py-2 hover:text-accent">Заїзд</Link>
-            <Link href="/day" className="px-2 py-2 hover:text-accent">Заїзд дня</Link>
-            <Link href="/records" className="px-2 py-2 hover:text-accent">Рекорди<span className="hidden sm:inline"> світу</span></Link>
+          <nav className="-mx-2 flex text-sm sm:gap-2 font-semibold max-[359px]:text-xs">
+            <Link href="/race" className="px-2 py-2 hover:text-accent phone:py-3 max-[359px]:px-1.5">Заїзд</Link>
+            <Link href="/day" className="px-2 py-2 hover:text-accent phone:py-3 max-[359px]:px-1.5">Заїзд дня</Link>
+            <Link href="/records" className="px-2 py-2 hover:text-accent phone:py-3 max-[359px]:px-1.5">Рекорди<span className="hidden sm:inline"> світу</span></Link>
           </nav>
         </header>
         <main className="mx-auto max-w-6xl px-4 pb-12">{children}</main>

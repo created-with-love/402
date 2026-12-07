@@ -46,7 +46,7 @@ export function Gauge({ kmh, rpm, gear, spin, redline, gears, color }: Props) {
   const slipping = spin && kmh > 0;
 
   return (
-    <svg viewBox="0 0 200 168" className="mx-auto w-full max-w-64" role="img" aria-label={`${kmh.toFixed(0)} км/год, передача ${gear}`}>
+    <svg viewBox="0 0 200 168" className="mx-auto w-full max-w-64 flat:max-w-30" role="img" aria-label={`${kmh.toFixed(0)} км/год, передача ${gear}`}>
       <path d={arc(START, START + SWEEP, 97)} stroke={limit ? RED : "#2b3040"} strokeWidth="1.5" fill="none" />
       <Segments from={0} to={red} color="#1f2330" />
       <Segments from={red} to={SEGMENTS} color="#5b1a1f" />
