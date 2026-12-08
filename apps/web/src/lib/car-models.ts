@@ -1,4 +1,5 @@
 import type { CatalogCar, Stage } from "@402/core";
+import { isLong } from "./car";
 import { carKey } from "./photos";
 import { EXHAUSTS, FINISHES, KITS, type Look, PAINTS as CUSTOM, PARTS, RIM_COLORS, RIMS, ROOFS, SIZES, STRIPES, TINTS, VINYLS, WINGS } from "./look";
 import silhouettes from "./silhouettes.json";
@@ -65,6 +66,13 @@ bmw-5-series-e60 | sedan | 4.84 1.47 2.89 .83 | angel | l | multi | .25 | 4
 bmw-5-series-f10 | sedan | 4.90 1.46 2.97 .83 | angel | l | double | .3 | 4
 bmw-5-series-g30 | sedan | 4.94 1.48 2.975 .86 | hook | l | double | .35 | 4
 bmw-5-series-g60 | sedan | 5.06 1.51 2.995 .90 | hook | l | blade | .5 | 4
+bmw-7-series-e23 | sedan | 4.86 1.43 2.795 .84 | round | block | mesh | .9 | 4
+bmw-7-series-e32 | sedan | 4.91 1.41 2.833 .84 | round | l | mesh | .7 | 4
+bmw-7-series-e38 | sedan | 4.985 1.435 2.93 .84 | twin | l | star | .5 | 4
+bmw-7-series-e65 | sedan | 5.04 1.49 2.99 .87 | angel | l | multi | .25 | 4
+bmw-7-series-f01 | sedan | 5.07 1.48 3.07 .86 | angel | l | double | .3 | 4
+bmw-7-series-g11 | sedan | 5.10 1.475 3.07 .88 | hook | l | double | .4 | 4
+bmw-7-series-g70 | sedan | 5.39 1.545 3.215 .93 | hook | l | blade | .7 | 4
 bmw-m2-f87 | coupe | 4.47 1.41 2.69 .80 | angel | l | double | .3 | 2
 bmw-m2-g87 | coupe | 4.58 1.40 2.75 .86 | hook | block | y | .8 | 2
 bmw-m3-e30 | sedan | 4.35 1.37 2.565 .80 | round | block | mesh | 1 | 2 | wing
@@ -183,6 +191,13 @@ const OUTLINE: Record<string, keyof typeof silhouettes> = {
   "bmw-5-series-g30": "bmw-m5-f90",
   "bmw-5-series-g60": "bmw-m5-f90",
   "bmw-m5-g90": "bmw-m5-f90",
+  "bmw-7-series-e23": "bmw-3-series-e36",
+  "bmw-7-series-e32": "bmw-5-series-e39",
+  "bmw-7-series-e38": "bmw-5-series-e39",
+  "bmw-7-series-e65": "bmw-5-series-e60",
+  "bmw-7-series-f01": "bmw-5-series-f10",
+  "bmw-7-series-g11": "bmw-m5-f90",
+  "bmw-7-series-g70": "bmw-m5-f90",
   "audi-a3-8v": "audi-a6-c8",
   "audi-a3-8y": "audi-a6-c8",
   "audi-a4-b8": "audi-a6-c8",
@@ -263,7 +278,7 @@ const SKETCHED: Record<string, number[]> = {
 };
 
 const grille = (key: string): CarModel["grille"] =>
-  /^audi/.test(key) ? "frame" : /g22|g8[0-7]/.test(key) ? "tall" : /^bmw/.test(key) ? "kidney" : undefined;
+  /^audi/.test(key) ? "frame" : /g22|g70|g8[0-7]/.test(key) ? "tall" : /^bmw/.test(key) ? "kidney" : undefined;
 
 const roof = (key: string) => (/^(mazda-mx-5|honda-s2000)/.test(key) ? "#08090b" : /^mini/.test(key) ? "#b9bec6" : undefined);
 
@@ -313,19 +328,24 @@ export function modelOf(car: CatalogCar, stage: Stage = 0, look?: Look | null): 
   return model;
 }
 
+/** На скільки метрів довша база в довгих версій */
+const LONG = 0.14;
+
 function factoryModel(car: CatalogCar, stage: Stage): CarModel {
   const key = carKey(car);
   const base = MODELS.get(key) ?? PLAIN;
   const avant = /Avant/.test(car.name);
   const rs = /^RS/i.test(car.name);
+  const long = isLong(car);
   const electric = car.engine.fuel === "electric";
   const sport = stage === 2 && !electric;
-  if (!avant && !rs && !sport && !electric) return base;
-  const id = `${key} ${avant} ${rs} ${sport} ${electric}`;
+  if (!avant && !rs && !sport && !electric && !long) return base;
+  const id = `${key} ${avant} ${rs} ${sport} ${electric} ${long}`;
   let model = variants.get(id);
   if (!model) {
     model = { ...base, electric, wide: base.wide || rs, rim: sport ? SPORT_RIM[base.rim] : base.rim };
     if (avant) model = { ...model, shape: "wagon", outline: silhouettes["audi-avant"], height: model.height + 0.02 };
+    if (long) model = { ...model, length: model.length + LONG, base: model.base + LONG };
     variants.set(id, model);
   }
   return model;

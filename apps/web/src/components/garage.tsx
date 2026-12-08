@@ -3,7 +3,7 @@
 import type { CatalogCar } from "@402/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { medals } from "@/lib/best";
-import { DRIVE, hp, modelName, title } from "@/lib/car";
+import { DRIVE, hp, isLong, modelName, title } from "@/lib/car";
 import { type Look, loadMine } from "@/lib/look";
 import { matcher } from "@/lib/search";
 import { carPhoto, carThumb } from "@/lib/photos";
@@ -186,16 +186,14 @@ function Thumb({ car, className }: { car: CatalogCar; className: string }) {
   );
 }
 
-/** Покоління, мотор, привід. Показуємо лише те, що справді є для цього авто. */
+/** Покоління, мотор, а під обраним мотором його версії: привід і довга база. */
 function Build({ versions, car, won, onChange }: { versions: CatalogCar[]; car: CatalogCar; won: Map<string, string>; onChange: (car: CatalogCar) => void }) {
   const tr = useTr();
   const generation = versions.filter((c) => c.generation === car.generation);
   const motors = unique(generation.map((c) => c.engine.code)).map((code) => generation.filter((c) => c.engine.code === code)).sort((a, b) => byPower(a[0], b[0]));
   const motor = generation.filter((c) => c.engine.code === car.engine.code);
-  const drives = unique(motor.map((c) => c.drivetrain));
-  const same = motor.filter((c) => c.drivetrain === car.drivetrain);
-  /** Той самий привід, якщо він є */
-  const closest = (list: CatalogCar[]) => list.find((c) => c.drivetrain === car.drivetrain) ?? list[0];
+  /** Найкоротша назва це базова версія: 340i, а не 340i xDrive */
+  const basic = (list: CatalogCar[]) => [...list].sort((a, b) => a.name.length - b.name.length)[0];
   const { src } = carPhoto(car);
 
   return (
@@ -212,7 +210,7 @@ function Build({ versions, car, won, onChange }: { versions: CatalogCar[]; car: 
             {unique(versions.map((c) => c.generation)).map((g) => {
               const inside = versions.filter((c) => c.generation === g);
               return (
-                <button key={g} aria-pressed={g === car.generation} onClick={() => g !== car.generation && onChange(closest(inside))} className="chip px-4 py-2 text-base font-semibold">
+                <button key={g} aria-pressed={g === car.generation} onClick={() => g !== car.generation && onChange(basic(inside.filter((c) => c.engine.code === inside[inside.length - 1].engine.code)))} className="chip px-4 py-2 text-base font-semibold">
                   {g} <span className="text-xs font-normal opacity-70">{tr("з", "from")} {Math.min(...inside.map((c) => c.year))}</span>
                 </button>
               );
@@ -225,30 +223,28 @@ function Build({ versions, car, won, onChange }: { versions: CatalogCar[]; car: 
           <h3 className="mb-2 font-bold">{tr("Мотор", "Engine")}</h3>
           <div className="grid gap-2">
             {motors.map((list) => {
-              const [c] = [...list].sort((a, b) => a.name.length - b.name.length);
+              const c = basic(list);
+              const on = c.engine.code === car.engine.code;
               return (
-                <button key={c.engine.code} aria-pressed={c.engine.code === car.engine.code} onClick={() => c.engine.code !== car.engine.code && onChange(closest(list))} className="flex items-center gap-3 rounded-xl border-2 border-line bg-panel px-4 py-2.5 text-left hover:border-muted aria-pressed:border-accent aria-pressed:bg-accent/15">
-                  <span className="min-w-0 flex-1"><b className="block truncate">{c.name} {list.map((x) => won.get(x.slug)).find(Boolean)}</b><span className="block truncate text-sm text-muted">{c.engine.name}</span></span>
-                  <span className="shrink-0 font-semibold tabular-nums">{hp(c)} {tr("к.с.", "hp")}</span>
-                </button>
+                <div key={c.engine.code}>
+                  <button aria-pressed={on} onClick={() => !on && onChange(c)} className="flex w-full items-center gap-3 rounded-xl border-2 border-line bg-panel px-4 py-2.5 text-left hover:border-muted aria-pressed:border-accent aria-pressed:bg-accent/15">
+                    <span className="min-w-0 flex-1"><b className="block truncate">{c.name} {list.map((x) => won.get(x.slug)).find(Boolean)}</b><span className="block truncate text-sm text-muted">{c.engine.name} · {unique(list.map((x) => x.drivetrain)).join(" / ")}</span></span>
+                    <span className="shrink-0 font-semibold tabular-nums">{hp(c)} {tr("к.с.", "hp")}</span>
+                  </button>
+                  {on && motor.length > 1 && (
+                    <div role="group" aria-label={tr("Версія", "Version")} className="flex flex-wrap gap-2 py-2">
+                      {motor.map((v) => (
+                        <button key={v.slug} aria-pressed={v.slug === car.slug} onClick={() => onChange(v)} className="chip px-4 py-2">
+                          {v.name} <span className="text-xs opacity-70">{tr(...DRIVE[v.drivetrain])}{isLong(v) ? tr(", довга база", ", long wheelbase") : ""}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
         </div>
-        <div role="group" aria-label={tr("Привід", "Drivetrain")}>
-          <h3 className="mb-2 font-bold">{tr("Привід", "Drivetrain")}</h3>
-          <div className="flex flex-wrap gap-2">
-            {drives.map((d) => <button key={d} aria-pressed={d === car.drivetrain} onClick={() => d !== car.drivetrain && onChange(motor.find((c) => c.drivetrain === d)!)} className="chip px-4 py-2">{d} <span className="text-xs opacity-70">{tr(...DRIVE[d])}</span></button>)}
-          </div>
-        </div>
-        {same.length > 1 && (
-          <div role="group" aria-label={tr("Версія", "Version")}>
-            <h3 className="mb-2 font-bold">{tr("Версія", "Version")}</h3>
-            <div className="flex flex-wrap gap-2">
-              {same.map((c) => <button key={c.slug} aria-pressed={c.slug === car.slug} onClick={() => onChange(c)} className="chip px-4 py-2">{c.name}</button>)}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

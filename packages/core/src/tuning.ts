@@ -9,7 +9,7 @@ export type Stage = 0 | 1 | 2;
  * Прошивка коробки додає 10%, посилене зчеплення у Stage 2 ще 15%.
  */
 const GEARBOX_NM: Record<string, number> = {
-  zf5: 560, zf6: 650, zf8: 700, zf8g2: 750, zf8g3: 800, zf9: 450,
+  mt4: 350, zf3: 450, zf4: 520, zf5l: 350, zf5h: 620, zf5: 560, zf6: 650, zf8: 700, zf8g2: 750, zf8g3: 800, zf9: 450,
   mdct: 700, smg7: 550, stronic: 600, dsg7: 500, dsg6: 400,
   mt5: 450, mt5od: 350, mt5dog: 300, mt6: 550, mt6m: 600,
   at5t: 350, mt5t: 230, mt6t: 280, mt6d: 420, r154: 450, w58: 350, v160: 700, mt6b: 280,

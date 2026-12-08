@@ -1,4 +1,5 @@
 import { type CatalogCar, simulate, type Weather } from "@402/core";
+import { isLong } from "./car";
 
 /** Найбільша різниця ідеальних часів у парі дня, с */
 const CLOSE = 0.3;
@@ -30,7 +31,8 @@ export function dayPair(cars: CatalogCar[], date: string): CatalogCar[] {
   if (cache?.key === key) return cache.slugs.map((slug) => cars.find((c) => c.slug === slug)!);
   const weather = dayWeather(date);
   const timed = cars
-    .filter((c) => c.gearbox.kind !== "single")
+    // Довгі версії майже повторюють короткі, тож у парі дня їх немає
+    .filter((c) => c.gearbox.kind !== "single" && !isLong(c))
     .filter((car) => simulate(car).quarterMile < SLOWEST)
     .map((car) => ({ car, time: simulate(car, { weather }).quarterMile }))
     .sort((a, b) => (a.car.slug < b.car.slug ? -1 : 1));
