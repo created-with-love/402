@@ -1,8 +1,12 @@
 # 402
 
-A browser drag-racing game: 321 real cars, one quarter mile (402 m), and a physics model checked against factory figures. The UI is in Ukrainian.
+[![CI](https://github.com/created-with-love/402/actions/workflows/ci.yml/badge.svg)](https://github.com/created-with-love/402/actions/workflows/ci.yml)
 
-**Live:** https://drag-402.vercel.app
+A browser drag-racing game: 321 real cars, one quarter mile (402 m), and a physics model checked against factory figures. In English and Ukrainian.
+
+**Play:** https://drag-402.vercel.app (no sign-up)
+
+[![A BMW M5 CS beats an Audi RS6 by 0.22 s](docs/race.webp)](https://drag-402.vercel.app/race)
 
 You hold the throttle, release on green and shift by hand. A run can be sent to a friend as a link: they race a replay of it in the same car. There is also a daily race, a garage for customizing cars, and a finish video recorded in the browser.
 
@@ -29,7 +33,7 @@ pnpm --filter web build && pnpm --filter web start
 
 | Command | What it does |
 |---|---|
-| `pnpm test` | Physics accuracy, replay, tuning and data checks |
+| `pnpm test` | Physics accuracy, replay, tuning, data and translation checks |
 | `pnpm build` | Production build of every package |
 | `pnpm calibrate` | Table of simulated and factory times for each car |
 | `pnpm db:seed` | Sync Postgres with the catalog; safe to repeat |
@@ -88,11 +92,12 @@ Two trade-offs:
 
 ### Frontend
 
-- **Race loop:** `components/race.tsx` advances the simulation with `requestAnimationFrame`; physics stays at 1 ms whatever the frame rate.
+- **Race loop:** `components/race/use-race.ts` advances the simulation with `requestAnimationFrame`; physics stays at 1 ms whatever the frame rate.
 - **Graphics:** `components/scene.ts` draws the track and `draw-car.ts` the cars, from parameters in `lib/car-models.ts`. Bodies are cached as sprites to aim for 60 fps on phones.
 - **Sound:** an AudioWorklet plays real engine recordings cut into engine cycles, choosing cycles close to the current rpm. A random house track gets louder and clearer as the car rolls up to the stage after the finish. The radio is off while a race is open.
 - **Finish video:** the finish is replayed and recorded with `MediaRecorder` after the race, so recording never slows the game.
 - **Link previews:** `/og` draws the player's car on the server with the same canvas code, through `@napi-rs/canvas`.
+- **Languages:** both strings sit next to the code as `tr("укр", "eng")`. The language comes from a cookie, then from `Accept-Language`. Car slugs are the same in both, so links work across languages.
 - **State:** records, the garage and settings live in `localStorage`. The daily pair and weather are computed from the Kyiv date, so everyone gets the same ones.
 
 ### Backend

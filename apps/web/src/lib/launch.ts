@@ -19,4 +19,3 @@ export function launchOf(car: CatalogCar, held: number, weather: Weather): Launc
   return held < TAP ? 0 : held < from ? 1 : held <= to ? 2 : 3;
 }
 
-export const LAUNCH_NOTE = ["", "Замало обертів", "Ідеальний старт!", "Забагато: буксує"] as const;

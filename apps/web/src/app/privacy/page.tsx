@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
 import { Legal } from "@/components/legal";
+import { getTr } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Приватність" };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTr())("Приватність", "Privacy") });
 
-export default function Privacy() {
+export default async function Privacy() {
+  return (await getTr())(<Ukrainian />, <English />);
+}
+
+function Ukrainian() {
   return (
     <Legal title="Приватність">
-      <p>Коротко: у грі немає акаунтів, реклами, аналітики й файлів cookie.</p>
+      <p>Коротко: у грі немає акаунтів, реклами й аналітики. Єдиний файл cookie пам&apos;ятає мову, якщо її перемкнути.</p>
 
       <h2>Що лишається у твоєму браузері</h2>
       <ul>
         <li>Вибір коробки: механіка чи автомат, і чи пройдено заїзд із підказками.</li>
         <li>Твоя машина з «Мого гаража», останнє обране авто й суперник.</li>
         <li>Чи ввімкнене радіо.</li>
+        <li>Обрана мова. Це єдиний cookie: сервер читає його, щоб віддати сторінку потрібною мовою.</li>
         <li>Вибір і три спроби в заїзді дня.</li>
         <li>Особисті рекорди на кожному авто й серія днів у «Заїзді дня».</li>
         <li>Останні надіслані виклики, щоб упізнати власне посилання.</li>
       </ul>
-      <p>Це дані гри в локальному сховищі. Самі вони на сервер не надсилаються, а зникають, коли очистиш дані сайту.</p>
+      <p>Решта це дані гри в локальному сховищі. Самі вони на сервер не надсилаються, а зникають, коли очистиш дані сайту.</p>
 
       <p>Посилання-виклик містить авто, реакцію, моменти перемикань, а також вигляд та ім&apos;я твоєї машини, якщо ти їдеш на ній. Його бачать ті, кому ти його надішлеш, і сервер, коли його відкриють.</p>
 
@@ -36,6 +42,44 @@ export default function Privacy() {
 
       <h2>Твої права</h2>
       <p>Ти можеш запитати, які дані про тебе є, попросити їх видалити або поскаржитися до органу захисту даних у своїй країні.</p>
+    </Legal>
+  );
+}
+
+function English() {
+  return (
+    <Legal title="Privacy">
+      <p>In short: the game has no accounts, ads or analytics. Its only cookie remembers the language if you switch it.</p>
+
+      <h2>What stays in your browser</h2>
+      <ul>
+        <li>Your gearbox choice, manual or automatic, and whether you have done the guided race.</li>
+        <li>Your car from My garage, and the last car and rival you picked.</li>
+        <li>Whether the radio is on.</li>
+        <li>The chosen language. This is the only cookie: the server reads it to send the page in the right language.</li>
+        <li>Your pick and three attempts in the race of the day.</li>
+        <li>Personal bests for each car and your daily streak.</li>
+        <li>The last challenges you sent, to recognise your own link.</li>
+      </ul>
+      <p>The rest is game data in local storage. It is not sent to the server by itself and disappears when you clear the site data.</p>
+
+      <p>A challenge link contains the car, your reaction, the shift moments, and the look and name of your car if you drive it. It is visible to the people you send it to, and to the server when they open it.</p>
+
+      <h2>Players&apos; cars</h2>
+      <p>If you send a car to the players&apos; page, we store its look, name, story and the “I drive one” mark. After a review everyone can see them. You can remove the car in My garage from the same browser. The finish video is made in your browser and is not uploaded anywhere.</p>
+
+      <h2>What the server sees</h2>
+      <p>
+        To deliver a page, the hosting provider receives your IP address, browser type and the page address, and may keep them briefly
+        in technical logs. Legal basis: legitimate interest in running and protecting the site. We do not use this data to
+        identify you and do not sell it.
+      </p>
+
+      <h2>Third-party services</h2>
+      <p>Fonts, photos, music and sounds are hosted on our site, so the game does not contact third-party services. Source links lead to other sites with their own rules.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask what data we hold about you, ask us to delete it, or complain to the data protection authority in your country.</p>
     </Legal>
   );
 }

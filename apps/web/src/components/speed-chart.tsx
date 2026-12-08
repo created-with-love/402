@@ -2,6 +2,7 @@
 
 import { type CarSpec, type Launch, Run, type Weather } from "@402/core";
 import { type KeyboardEvent, type PointerEvent, useMemo, useState } from "react";
+import { useTr } from "./i18n";
 
 const W = 440;
 const H = 250;
@@ -21,6 +22,7 @@ function trace(car: CarSpec, shiftTicks: number[], launch: Launch, weather: Weat
 }
 
 export function SpeedChart({ cars, shifts, launches, weather, colors, names }: { weather: Weather; cars: CarSpec[]; shifts: number[][]; launches: Launch[]; colors: readonly string[]; names: string[] }) {
+  const tr = useTr();
   const traces = useMemo(() => cars.map((c, i) => trace(c, shifts[i], launches[i], weather)), [cars, shifts, launches, weather]);
   const [hover, setHover] = useState<number | null>(null);
   const last = Math.max(...traces.map((t) => t.length)) - 1;
@@ -43,12 +45,12 @@ export function SpeedChart({ cars, shifts, launches, weather, colors, names }: {
 
   return (
     <figure className="@container min-w-0">
-      <figcaption className="text-sm text-muted">Швидкість за часом, км/год</figcaption>
+      <figcaption className="text-sm text-muted">{tr("Швидкість за часом, км/год", "Speed over time, km/h")}</figcaption>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="w-full touch-pan-y not-focus-visible:outline-none"
         role="img"
-        aria-label="Графік швидкості двох авто за часом"
+        aria-label={tr("Графік швидкості двох авто за часом", "Chart of both cars' speed over time")}
         tabIndex={0}
         onPointerDown={move}
         onPointerMove={move}
@@ -63,7 +65,7 @@ export function SpeedChart({ cars, shifts, launches, weather, colors, names }: {
           </g>
         ))}
         {Array.from({ length: Math.floor((last * SAMPLE) / 3) + 1 }, (_, i) => i * 3).map((s) => (
-          <text key={s} x={x(s / SAMPLE)} y={H - 8} fill="#9aa1b2" className="text-[16px] @md:text-[11px]" textAnchor="middle">{s} с</text>
+          <text key={s} x={x(s / SAMPLE)} y={H - 8} fill="#9aa1b2" className="text-[16px] @md:text-[11px]" textAnchor="middle">{s} {tr("с", "s")}</text>
         ))}
         {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={M.t} y2={H - M.b} stroke="#9aa1b2" />}
         {traces.map((t, i) => (
@@ -79,10 +81,10 @@ export function SpeedChart({ cars, shifts, launches, weather, colors, names }: {
             <span className="h-0.5 w-5 shrink-0" style={{ background: colors[i] }} />
             <span className="min-w-0 text-muted">{name}</span>
             {/* Місце під значення є завжди, щоб рядки не стрибали */}
-            <b className="ml-auto w-20 shrink-0 whitespace-nowrap text-right tabular-nums">{hover !== null && (hover < traces[i].length ? `${traces[i][hover].toFixed(0)} км/год` : "фініш")}</b>
+            <b className="ml-auto w-20 shrink-0 whitespace-nowrap text-right tabular-nums">{hover !== null && (hover < traces[i].length ? `${traces[i][hover].toFixed(0)} ${tr("км/год", "km/h")}` : tr("фініш", "finished"))}</b>
           </li>
         ))}
-        <li className="text-muted">{hover === null ? "Наведи або торкнись графіка" : `${(hover * SAMPLE).toFixed(1)} с від старту`}</li>
+        <li className="text-muted">{hover === null ? tr("Наведи або торкнись графіка", "Hover over or tap the chart") : `${(hover * SAMPLE).toFixed(1)} ${tr("с від старту", "s from the start")}`}</li>
       </ul>
     </figure>
   );

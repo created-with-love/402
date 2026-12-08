@@ -1,3 +1,4 @@
+import type { Tr } from "@/lib/i18n";
 import { QUARTER_MILE } from "@402/core";
 import { MUSCLE, SKYLINE } from "@/lib/car-models";
 import { PARTY } from "@/lib/coast";
@@ -56,7 +57,7 @@ export function drawFinish(g: G, sx: (m: number) => number, ground: number, scal
 }
 
 /** Вечірка на місці зупинки. joy від 0 до 1: водії доїхали. */
-export function drawParty(g: G, sx: (m: number) => number, ground: number, scale: number, width: number, time: number, joy: number) {
+export function drawParty(g: G, sx: (m: number) => number, ground: number, scale: number, width: number, time: number, joy: number, tr: Tr) {
   if (sx(PARTY - 14) > width || sx(PARTY + 24) < 0) return;
   const s = scale * 0.8;
   const beat = Math.max(0, Math.sin(time * Math.PI * 4.2)) ** 3;
@@ -96,7 +97,7 @@ export function drawParty(g: G, sx: (m: number) => number, ground: number, scale
   box("#6b4126", BAR - 0.1, 0, 3.2, 0.98);
   box("#a36a3f", BAR - 0.2, 0.98, 3.4, 0.08);
   for (let k = 0; k < 8; k++) box(k % 2 ? "#f4efe4" : "#c62f3b", BAR - 0.2 + k * 0.425, 2.4, 0.425, 0.28);
-  neon(g, "БАР", sx(BAR) + 1.5 * s, ground - 2.85 * s, s * 0.55, "#ff4f9a");
+  neon(g, tr("БАР", "BAR"), sx(BAR) + 1.5 * s, ground - 2.85 * s, s * 0.55, "#ff4f9a");
 
   // Сцена з діджеєм
   box("#14151d", STAGE, 0, 4, 0.75);

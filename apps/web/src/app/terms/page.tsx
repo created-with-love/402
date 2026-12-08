@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Legal } from "@/components/legal";
+import { getTr } from "@/lib/i18n-server";
 
-export const metadata: Metadata = { title: "Умови користування" };
+export const generateMetadata = async (): Promise<Metadata> => ({ title: (await getTr())("Умови користування", "Terms of use") });
 
-export default function Terms() {
+export default async function Terms() {
+  return (await getTr())(<Ukrainian />, <English />);
+}
+
+function Ukrainian() {
   return (
     <Legal title="Умови користування">
       <p>402 це безкоштовна некомерційна браузерна гра. Граючи, ти погоджуєшся з цими умовами.</p>
@@ -57,6 +62,63 @@ export default function Terms() {
 
       <h2>Зміни</h2>
       <p>Умови можуть змінюватися. Дата вгорі показує, коли набула чинності поточна версія.</p>
+    </Legal>
+  );
+}
+
+function English() {
+  return (
+    <Legal title="Terms of use">
+      <p>402 is a free, non-commercial browser game. By playing you accept these terms.</p>
+
+      <h2>This is a game, not a manual</h2>
+      <ul>
+        <li>All races are virtual. Do not race on public roads: it is dangerous and illegal. Real racing belongs on closed tracks.</li>
+        <li>Do not play while driving.</li>
+        <li>The spectators are drawn, fictional and adult. Alcohol and tobacco harm your health; the game does not promote them.</li>
+      </ul>
+
+      <h2>Accuracy</h2>
+      <p>
+        Acceleration times come from a model and some car parameters are estimates. Records were collected from public sources,
+        linked next to each result. Do not rely on these figures when buying, repairing or tuning a car.
+      </p>
+
+      <h2>Trademarks</h2>
+      <p>
+        Make and model names belong to their owners and are used only to identify the cars. The project is not affiliated with,
+        sponsored or endorsed by car makers, tuners or publishers of other games.
+      </p>
+
+      <h2>Third-party material</h2>
+      <p>
+        Photos, music and engine recordings are used under free licences. Authors, licences and changes are listed on
+        the <Link href="/credits">Credits</Link> page. You may reuse this material only under its own licence.
+      </p>
+
+      <h2>Your tracks</h2>
+      <p>Files you add with the “Add your own tracks” button play only in your browser and are not uploaded anywhere. You are responsible for having the right to listen to them.</p>
+
+      <h2>Your car on the players&apos; page</h2>
+      <p>
+        By sending a car you allow us to show it to everyone with its name and story. Do not include other people&apos;s personal data,
+        insults or advertising. We review every car by hand and may reject or remove it.
+      </p>
+
+      <h2>Finish video</h2>
+      <p>You may share the clip freely. Its engine sounds are under Creative Commons licences, so keep the caption in the frame.</p>
+
+      <h2>If your material is here by mistake</h2>
+      <p>Tell us which material it is and why it is yours. We will remove it or correct the credit.</p>
+
+      <h2>Liability</h2>
+      <p>
+        The game is provided “as is”, with no guarantee of uninterrupted operation. As far as the law allows, we are not liable for
+        damage arising from its use. These terms do not limit your statutory consumer rights.
+      </p>
+
+      <h2>Changes</h2>
+      <p>These terms may change. The date at the top shows when the current version took effect.</p>
     </Legal>
   );
 }

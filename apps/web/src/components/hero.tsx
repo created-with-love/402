@@ -4,6 +4,7 @@ import { type CatalogCar, Run, TICK, type Weather } from "@402/core";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { coast, pace } from "@/lib/coast";
+import { useTr } from "./i18n";
 import { Track, type TrackCar } from "./track";
 
 const COLORS = ["var(--car-a)", "var(--car-b)"] as const;
@@ -21,6 +22,7 @@ const cars = (runs: Run[], t = 0): TrackCar[] =>
 
 /** Перший екран: справжній заїзд тією самою фізикою, по колу з різними парами. */
 export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number }) {
+  const tr = useTr();
   const [round, setRound] = useState(0);
   const pair = pairs[round % pairs.length];
   const weather = SKIES[round % SKIES.length];
@@ -55,14 +57,14 @@ export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number })
     <section className="relative left-1/2 -mt-2 w-screen -translate-x-1/2 overflow-hidden">
       <div className="mx-auto max-w-6xl px-4 pb-7 pt-4 sm:pt-8 flat:pb-4 flat:pt-2">
         <h1 className="display text-[clamp(3.2rem,11vw,8.5rem)] uppercase leading-[0.88] flat:text-5xl">
-          Чверть милі.<br />
-          <span className="text-accent">Без відмазок.</span>
+          {tr("Чверть милі.", "402 metres.")}<br />
+          <span className="text-accent">{tr("Без відмазок.", "No excuses.")}</span>
         </h1>
         <div className="mt-6 flat:mt-4 flex flex-wrap items-center gap-x-8 gap-y-5">
-          <Link href="/race" className="cta px-12 py-4 text-2xl">На старт</Link>
-          <Link href="/race?c=1" className="chip border-accent px-6 py-3 text-lg text-ink">Кинути виклик другу</Link>
+          <Link href="/race" className="cta px-12 py-4 text-2xl">{tr("На старт", "Race now")}</Link>
+          <Link href="/race?c=1" className="chip border-accent px-6 py-3 text-lg text-ink">{tr("Кинути виклик другу", "Challenge a friend")}</Link>
           <p className="max-w-md text-balance text-lg text-muted">
-            {count} справжніх авто, реальна фізика і твоя реакція на зелений.
+            {tr(`${count} справжніх авто, реальна фізика і твоя реакція на зелений.`, `${count} real cars, real physics and your reaction to green.`)}
           </p>
         </div>
       </div>

@@ -4,10 +4,12 @@ import type { CatalogCar } from "@402/core";
 import { useEffect, useRef } from "react";
 import { title } from "@/lib/car";
 import type { Look } from "@/lib/look";
+import { useTr } from "./i18n";
 import { drawShowroom } from "./showroom";
 
 /** Намальоване авто на місці: та сама моделька, що їде трасою. */
 export function CarPreview({ car, look, className }: { car: CatalogCar; look: Look; className?: string }) {
+  const tr = useTr();
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const el = canvas.current!;
@@ -26,5 +28,5 @@ export function CarPreview({ car, look, className }: { car: CatalogCar; look: Lo
     resize.observe(el);
     return () => resize.disconnect();
   }, [car, look]);
-  return <canvas ref={canvas} role="img" aria-label={`${look.name || "Машина"}: ${title(car)}`} className={`block w-full ${className}`} />;
+  return <canvas ref={canvas} role="img" aria-label={`${look.name || tr("Машина", "Car")}: ${title(car)}`} className={`block w-full ${className}`} />;
 }

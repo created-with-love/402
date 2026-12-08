@@ -3,6 +3,7 @@
 import type { CatalogCar, Stage, Weather } from "@402/core";
 import { useEffect, useRef } from "react";
 import type { Look } from "@/lib/look";
+import { useTr } from "./i18n";
 import { Scene, type TrackCar } from "./scene";
 
 export type { TrackCar };
@@ -24,14 +25,15 @@ interface Props {
 
 /** Нічна траса збоку. Малює сама, раз на кадр, бо глядачі рухаються й тоді, коли авто стоять. */
 export function Track({ cars, stages, looks, perfect, state, weather, colors, demo = false, confetti = demo }: Props) {
+  const tr = useTr();
   const canvas = useRef<HTMLCanvasElement>(null);
-  const view = useRef({ cars, stages, looks, perfect, state, weather, demo, confetti });
+  const view = useRef({ cars, stages, looks, perfect, state, weather, demo, confetti, tr });
   const redraw = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    view.current = { cars, stages, looks, perfect, state, weather, demo, confetti };
+    view.current = { cars, stages, looks, perfect, state, weather, demo, confetti, tr };
     redraw.current?.();
-  }, [cars, stages, looks, perfect, state, weather, demo, confetti]);
+  }, [cars, stages, looks, perfect, state, weather, demo, confetti, tr]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -67,5 +69,5 @@ export function Track({ cars, stages, looks, perfect, state, weather, colors, de
     };
   }, [colors]);
 
-  return <canvas ref={canvas} role="img" aria-label="Траса" className={`block w-full ${demo ? "h-64 sm:h-96 flat:h-64" : "h-64 sm:h-[clamp(14rem,calc(100svh-33rem),22rem)] phone:h-[calc(100svh-27rem)] phone:max-h-80 phone:min-h-44 flat:h-[calc(100svh-13rem)] flat:min-h-32"}`} />;
+  return <canvas ref={canvas} role="img" aria-label={tr("Траса", "Track")} className={`block w-full ${demo ? "h-64 sm:h-96 flat:h-64" : "h-64 sm:h-[clamp(14rem,calc(100svh-33rem),22rem)] phone:h-[calc(100svh-27rem)] phone:max-h-80 phone:min-h-44 flat:h-[calc(100svh-13rem)] flat:min-h-32"}`} />;
 }

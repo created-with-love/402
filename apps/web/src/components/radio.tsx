@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type RadioTrack, tracks } from "@/lib/tracks";
+import { useTr } from "./i18n";
 
 const FULL = 0.5;
 /** У гаражі музика вмикається сама, тож грає неголосно */
@@ -35,6 +36,7 @@ const memory = {
 };
 
 export function Radio() {
+  const tr = useTr();
   const path = usePathname();
   const audio = useRef<HTMLAudioElement>(null);
   const [list, setList] = useState<RadioTrack[]>(tracks);
@@ -158,7 +160,7 @@ export function Radio() {
 
   function addOwn(files: FileList | null) {
     if (!files?.length) return;
-    const own = [...files].map((f) => ({ title: f.name.replace(/\.\w+$/, ""), artist: "Свій трек", src: URL.createObjectURL(f) }));
+    const own = [...files].map((f) => ({ title: f.name.replace(/\.\w+$/, ""), artist: tr("Свій трек", "Your track"), src: URL.createObjectURL(f) }));
     choose(true);
     setIndex(0);
     setList((old) => [...own, ...old]);
@@ -170,7 +172,7 @@ export function Radio() {
   const NEXT = "M15.5 5H18v14h-2.5zM5 5v14l9.5-7z";
 
   return (
-    <section data-radio aria-label="Радіо">
+    <section data-radio aria-label={tr("Радіо", "Radio")}>
       <audio ref={audio} src={track.src} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={next} />
 
       {/* Одна кнопка в шапці: низ екрана лишається грі */}
@@ -181,7 +183,7 @@ export function Radio() {
             toggle();
             setTip(Date.now());
           }}
-          aria-label={playing ? "Зупинити музику" : "Увімкнути музику"}
+          aria-label={playing ? tr("Зупинити музику", "Stop the music") : tr("Увімкнути музику", "Play music")}
         >
           {icon(PLAY)}
         </button>
@@ -202,12 +204,12 @@ export function Radio() {
               next();
               setTip(Date.now());
             }}
-            aria-label="Наступний трек"
+            aria-label={tr("Наступний трек", "Next track")}
           >
             {icon(NEXT)}
           </button>
           <label className={`${button} cursor-pointer has-focus-visible:outline-2`}>
-            <span className="sr-only">Додати свої треки</span>
+            <span className="sr-only">{tr("Додати свої треки", "Add your own tracks")}</span>
             {icon("M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z")}
             <input type="file" accept="audio/*" multiple className="sr-only" onChange={(e) => addOwn(e.target.files)} />
           </label>
