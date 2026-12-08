@@ -1,4 +1,5 @@
 import { type CatalogCar, type Duel, type Ghost, type Stage, type Weather, WEATHERS, decodeDuel, encodeDuel, simulate, tune } from "@402/core";
+import type { Text } from "./i18n";
 
 /** Особисті рекорди цього браузера: авто, Stage й погода → код заїзду, той самий, що у викликах. */
 const KEY = "best";
@@ -28,14 +29,21 @@ export function saveBest(ghost: Ghost, quarterMile: number) {
   }
 }
 
-/** Скільки можна втратити на старті й передачах проти ідеального заїзду, с */
-const MEDALS = [
-  { icon: "🥇", name: "Золото", goal: "золота", loss: 0.35 },
-  { icon: "🥈", name: "Срібло", goal: "срібла", loss: 0.5 },
-  { icon: "🥉", name: "Бронза", goal: "бронзи", loss: 0.75 },
+export interface Medal {
+  icon: string;
+  name: Text;
+  /** «До золота» */
+  goal: Text;
+  /** Скільки можна втратити на старті й передачах проти ідеального заїзду, с */
+  loss: number;
+}
+const MEDALS: Medal[] = [
+  { icon: "🥇", name: ["Золото", "Gold"], goal: ["золота", "gold"], loss: 0.35 },
+  { icon: "🥈", name: ["Срібло", "Silver"], goal: ["срібла", "silver"], loss: 0.5 },
+  { icon: "🥉", name: ["Бронза", "Bronze"], goal: ["бронзи", "bronze"], loss: 0.75 },
 ];
 
-export function medalFor(loss: number) {
+export function medalFor(loss: number): { medal?: Medal; next?: { goal: Text; gap: number } } {
   const at = MEDALS.findIndex((m) => loss <= m.loss);
   const next = at < 0 ? MEDALS[MEDALS.length - 1] : MEDALS[at - 1];
   // Округлення вгору: «0.00 до золота» нічого не каже

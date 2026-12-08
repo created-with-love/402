@@ -4,6 +4,7 @@ import { createCanvas, GlobalFonts, Path2D } from "@napi-rs/canvas";
 import { canvases } from "@/components/draw-car";
 import { drawShowroom } from "@/components/showroom";
 import { getCars } from "@/lib/api";
+import { toLang, translator } from "@/lib/i18n";
 import { SKIES } from "@/lib/weather";
 import { hp, title } from "@/lib/car";
 import { decodeLook, plainLook } from "@/lib/look";
@@ -20,7 +21,10 @@ GlobalFonts.registerFromPath(join(process.cwd(), "assets/manrope-700.ttf"), "Man
 /** Картинка посилання: машина з «Мого гаража» або виклик із часом. */
 export async function GET(request: Request) {
   const query = new URL(request.url).searchParams;
-  const cars = (await getCars()) ?? [];
+  // Старі посилання без мови були українські
+  const lang = toLang(query.get("lang")) ?? "uk";
+  const tr = translator(lang);
+  const cars = (await getCars(lang)) ?? [];
   const code = query.get("d");
   const duel = code ? decodeDuel(code, cars) : null;
   const given = decodeLook(query.get("car"), cars);
@@ -42,10 +46,10 @@ export async function GET(request: Request) {
     g.textAlign = align;
     g.fillText(value, x, y, max);
   };
-  const details = `${title(car)} ${car.generation}, ${hp(car)} к.с.${look.stage ? `, Stage ${look.stage}` : ""}${duel?.weather && duel.weather !== "clear" ? `, ${SKIES[duel.weather].name.toLowerCase()}` : ""}`;
-  text(duel ? `Побий ${duel.total.toFixed(2)} с` : look.name || title(car), 56, 104, "78px Exo402", duel ? "#ff5a1f" : "#f3f4f8");
+  const details = `${title(car)} ${car.generation}, ${hp(car)} ${tr("к.с.", "hp")}${look.stage ? `, Stage ${look.stage}` : ""}${duel?.weather && duel.weather !== "clear" ? `, ${tr(...SKIES[duel.weather].name).toLowerCase()}` : ""}`;
+  text(duel ? `${tr("Побий", "Beat")} ${duel.total.toFixed(2)} ${tr("с", "s")}` : look.name || title(car), 56, 104, "78px Exo402", duel ? "#ff5a1f" : "#f3f4f8");
   text(duel && look.name ? `${look.name}, ${details}` : details, 58, 152, "30px Manrope", "#c5cad6");
-  text("402м", 56, 598, "44px Exo402", "#ff5a1f");
-  text(duel ? "Приймай виклик" : "Виклич на чверть милі", W - 56, 596, "28px Manrope", "#f3f4f8", "right", 600);
+  text(tr("402м", "402m"), 56, 598, "44px Exo402", "#ff5a1f");
+  text(duel ? tr("Приймай виклик", "Take the challenge") : tr("Виклич на чверть милі", "Race it over a quarter mile"), W - 56, 596, "28px Manrope", "#f3f4f8", "right", 600);
   return new Response(new Uint8Array(await canvas.encode("jpeg", 88)), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400, s-maxage=604800" } });
 }

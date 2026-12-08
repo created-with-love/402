@@ -6,6 +6,7 @@ import { title } from "@/lib/car";
 import { coast, pace } from "@/lib/coast";
 import { EngineSound, Mixer } from "@/lib/engine-sound";
 import { type Look, loudness } from "@/lib/look";
+import { useTr } from "./i18n";
 import { Scene, type TrackCar } from "./scene";
 
 const W = 720;
@@ -33,6 +34,7 @@ interface Props {
 
 /** Повтор фінішу знімається просто в браузері вже після заїзду, тож саму гру запис не сповільнює. */
 export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets, headline, won, onClose }: Props) {
+  const tr = useTr();
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [file, setFile] = useState<{ file: File; url: string } | null>(null);
@@ -99,21 +101,21 @@ export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets
     };
 
     const paint = (cars: TrackCar[], over: boolean, now: number) => {
-      scene.draw({ cars: shot.cars, stages: shot.stages, looks: shot.looks, weather: shot.runs[0].weather, state: cars, demo: true, confetti: shot.won, colors: palette }, now);
+      scene.draw({ cars: shot.cars, stages: shot.stages, looks: shot.looks, weather: shot.runs[0].weather, state: cars, demo: true, confetti: shot.won, tr, colors: palette }, now);
       g.fillStyle = "#08090c";
       g.fillRect(0, 0, W, H);
       g.drawImage(stageCanvas, 0, SCENE.y);
-      text(over ? shot.headline.toUpperCase() : "402 МЕТРИ", 28, 98, `italic 800 76px ${display}`, over ? "#ff5a1f" : "#f3f4f8");
-      text(over ? `Відрив ${Math.abs(totals[0] - totals[1]).toFixed(2)} с` : "Останні метри вирішують", 30, 142, `600 26px ${body}`, "#b4bac8");
+      text(over ? shot.headline.toUpperCase() : tr("402 МЕТРИ", "402 METRES"), 28, 98, `italic 800 76px ${display}`, over ? "#ff5a1f" : "#f3f4f8");
+      text(over ? `${tr("Відрив", "Margin")} ${Math.abs(totals[0] - totals[1]).toFixed(2)} ${tr("с", "s")}` : tr("Останні метри вирішують", "It all comes down to this"), 30, 142, `600 26px ${body}`, "#b4bac8");
       shot.cars.forEach((car, i) => {
         const y = 746 + i * 58;
         g.fillStyle = palette[i];
         g.fillRect(28, y - 31, 8, 40);
         text(shot.looks[i]?.name ? `${shot.looks[i].name}, ${title(car)}` : title(car), 52, y, `700 30px ${body}`, "#f3f4f8", "left", 450);
-        text(over ? `${totals[i].toFixed(2)} с` : `${cars[i].kmh.toFixed(0)} км/год`, W - 28, y, `italic 800 38px ${display}`, "#f3f4f8", "right", 190);
+        text(over ? `${totals[i].toFixed(2)} ${tr("с", "s")}` : `${cars[i].kmh.toFixed(0)} ${tr("км/год", "km/h")}`, W - 28, y, `italic 800 38px ${display}`, "#f3f4f8", "right", 190);
       });
       text("drag-402.vercel.app", 28, 874, `700 22px ${body}`, "#ff5a1f");
-      text("Звук моторів: CC BY 3.0, автори на /credits", W - 28, 874, `500 15px ${body}`, "#9aa1b2", "right", 360);
+      text(tr("Звук моторів: CC BY 3.0, автори на /credits", "Engine sounds: CC BY 3.0, authors at /credits"), W - 28, 874, `500 15px ${body}`, "#9aa1b2", "right", 360);
     };
 
     async function film() {
@@ -189,31 +191,31 @@ export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets
       keep = false;
       cleanup();
     };
-  }, [shot, take]);
+  }, [shot, take, tr]);
 
   const canShare = file && typeof navigator.canShare === "function" && navigator.canShare({ files: [file.file] });
 
   return (
     <dialog ref={dialog} onClose={onClose} aria-labelledby="video-title" className="m-auto max-h-[96dvh] w-[min(94vw,26rem)] max-w-none rounded-2xl border border-line bg-bg p-4 text-ink">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 id="video-title" className="display text-2xl">Відео фінішу</h2>
-        <button onClick={() => dialog.current?.close()} className="chip">Закрити</button>
+        <h2 id="video-title" className="display text-2xl">{tr("Відео фінішу", "Finish video")}</h2>
+        <button onClick={() => dialog.current?.close()} className="chip">{tr("Закрити", "Close")}</button>
       </div>
       {/* Висота обмежена, щоб кнопки лишалися на екрані */}
       <canvas ref={canvas} width={W} height={H} aria-hidden className={`mx-auto max-h-[66dvh] max-w-full rounded-xl ${file ? "hidden" : ""}`} />
       {file && <video src={file.url} controls autoPlay loop muted playsInline className="mx-auto max-h-[66dvh] max-w-full rounded-xl" />}
       <div className="mt-3 flex min-h-12 items-center justify-center gap-3" role="status">
-        {state === "rec" && <p className="text-sm text-muted"><span aria-hidden className="text-red-500">●</span> Знімаю повтор, не закривай вікно</p>}
+        {state === "rec" && <p className="text-sm text-muted"><span aria-hidden className="text-red-500">●</span> {tr("Знімаю повтор, не закривай вікно", "Recording the replay, keep this open")}</p>}
         {state === "failed" && (
           <>
-            <p className="text-sm text-muted">Відео не записалося.</p>
-            <button onClick={() => { setState("rec"); setTake(take + 1); }} className="chip">Ще раз</button>
+            <p className="text-sm text-muted">{tr("Відео не записалося.", "The video was not recorded.")}</p>
+            <button onClick={() => { setState("rec"); setTake(take + 1); }} className="chip">{tr("Ще раз", "Try again")}</button>
           </>
         )}
         {file && (
           <>
-            {canShare && <button onClick={() => void navigator.share({ files: [file.file], text: "Мій фініш на 402 м: https://drag-402.vercel.app" }).catch(() => {})} className="cta flex-1 py-3 text-lg">Поділитися</button>}
-            <a href={file.url} download={file.file.name} className={canShare ? "chip" : "cta flex-1 py-3 text-center text-lg"}>Завантажити</a>
+            {canShare && <button onClick={() => void navigator.share({ files: [file.file], text: tr("Мій фініш на 402 м: https://drag-402.vercel.app", "My 402 m finish: https://drag-402.vercel.app") }).catch(() => {})} className="cta flex-1 py-3 text-lg">{tr("Поділитися", "Share")}</button>}
+            <a href={file.url} download={file.file.name} className={canShare ? "chip" : "cta flex-1 py-3 text-center text-lg"}>{tr("Завантажити", "Download")}</a>
           </>
         )}
       </div>

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tests · types · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # version comes from "packageManager" in package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile # also builds packages/core and the Prisma client
+      - name: Physics accuracy, replay and data tests
+        run: pnpm test
+      - name: Type-check tests and scripts
+        run: pnpm --filter @402/core exec tsc --noEmit
+      - name: Build everything # next build and nest build also type-check
+        run: pnpm build
+
+  database:
+    name: Migrations · seed · API
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: drag
+          POSTGRES_PASSWORD: drag
+          POSTGRES_DB: drag402
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U drag" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://drag:drag@localhost:5432/drag402
+      PORT: 4020
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:deploy
+      - run: pnpm db:seed
+      - name: API serves the whole catalog
+        run: |
+          node apps/api/dist/main &
+          curl -sf --retry 20 --retry-delay 1 --retry-connrefused localhost:4020/cars -o cars.json
+          node -e '
+            const { catalog } = require("./packages/core/dist/catalog");
+            const served = require("./cars.json").length;
+            if (served !== catalog.length) throw new Error(`API serves ${served} of ${catalog.length} cars`);
+            console.log(`${served} cars`);
+          '

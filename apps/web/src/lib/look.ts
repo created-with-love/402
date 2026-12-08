@@ -1,5 +1,6 @@
 import type { CatalogCar, Stage } from "@402/core";
 import type { Rim } from "./car-models";
+import type { Text } from "./i18n";
 
 /** Своя машина: справжнє авто з каталогу у власному вигляді. На фізику впливає лише Stage. */
 export interface Look {
@@ -23,33 +24,38 @@ export interface Look {
   name: string;
 }
 
-type Choice = readonly [name: string, value: string | null];
+type Choice = readonly [name: Text, value: string | null];
 
 export const PAINTS: readonly Choice[] = [
-  ["Графіт", "#3a414b"], ["Чорний", "#101218"], ["Червоний", "#8f0514"], ["Нічний синій", "#0a2360"], ["Помаранчевий", "#d94a00"],
-  ["Жовтий", "#e0a800"], ["Отруйний зелений", "#3f9e0a"], ["Британський зелений", "#06351f"], ["Фіолетовий", "#45107d"], ["Білий", "#e6eaf0"],
+  [["Графіт", "Graphite"], "#3a414b"], [["Чорний", "Black"], "#101218"], [["Червоний", "Red"], "#8f0514"], [["Нічний синій", "Midnight blue"], "#0a2360"], [["Помаранчевий", "Orange"], "#d94a00"],
+  [["Жовтий", "Yellow"], "#e0a800"], [["Отруйний зелений", "Toxic green"], "#3f9e0a"], [["Британський зелений", "British green"], "#06351f"], [["Фіолетовий", "Purple"], "#45107d"], [["Білий", "White"], "#e6eaf0"],
 ];
 /** null лишає заводське */
-export const RIMS: readonly (readonly [string, Rim | null])[] = [
-  ["Заводські", null], ["П'ять променів", "star"], ["Подвійні", "double"], ["Сітка", "mesh"], ["Десять спиць", "multi"], ["Ігрек", "y"], ["Турбіна", "blade"], ["Шість променів", "six"], ["Глибока полиця", "deep"], ["Сніжинка", "snow"], ["Вихор", "vortex"], ["Турбофан", "fan"], ["Штамповка", "steel"],
+export const RIMS: readonly (readonly [Text, Rim | null])[] = [
+  [["Заводські", "Factory"], null], [["П'ять променів", "Five-spoke"], "star"], [["Подвійні", "Twin-spoke"], "double"], [["Сітка", "Mesh"], "mesh"], [["Десять спиць", "Ten-spoke"], "multi"], [["Ігрек", "Y-spoke"], "y"], [["Турбіна", "Turbine"], "blade"], [["Шість променів", "Six-spoke"], "six"], [["Глибока полиця", "Deep dish"], "deep"], [["Сніжинка", "Snowflake"], "snow"], [["Вихор", "Vortex"], "vortex"], [["Турбофан", "Turbofan"], "fan"], [["Штамповка", "Steelies"], "steel"],
 ];
-export const RIM_COLORS: readonly Choice[] = [["Заводський", null], ["Золото", "#d8a638"], ["Чорний", "#2a2d34"], ["Срібло", "#dfe4ea"], ["Бронза", "#9a5f2c"], ["Червоний", "#c3121f"], ["Білий", "#f7f8fa"]];
-export const STRIPES: readonly Choice[] = [["Без смуги", null], ["Біла", "#f2f4f8"], ["Чорна", "#08090c"], ["Червона", "#d3121f"], ["Помаранчева", "#ff5a1f"]];
-export const ROOFS: readonly Choice[] = [["Заводський", null], ["Чорний", "#08090b"], ["Білий", "#dfe3e9"]];
-export const WINGS: readonly Choice[] = [["Заводське", null], ["Без крила", "off"], ["Велике крило", "on"]];
-export const LOWS: readonly Choice[] = [["Заводська", null], ["Нижче", "0.025"], ["На асфальті", "0.055"]];
-export const GLOWS: readonly Choice[] = [["Колір доріжки", null], ["Синя", "#2f7bff"], ["Фіолетова", "#a53cff"], ["Зелена", "#2fe06a"], ["Червона", "#ff2a35"], ["Біла", "#dfe9ff"]];
+export const RIM_COLORS: readonly Choice[] = [[["Заводський", "Factory"], null], [["Золото", "Gold"], "#d8a638"], [["Чорний", "Black"], "#2a2d34"], [["Срібло", "Silver"], "#dfe4ea"], [["Бронза", "Bronze"], "#9a5f2c"], [["Червоний", "Red"], "#c3121f"], [["Білий", "White"], "#f7f8fa"]];
+export const STRIPES: readonly Choice[] = [[["Без смуги", "No stripe"], null], [["Біла", "White"], "#f2f4f8"], [["Чорна", "Black"], "#08090c"], [["Червона", "Red"], "#d3121f"], [["Помаранчева", "Orange"], "#ff5a1f"]];
+export const ROOFS: readonly Choice[] = [[["Заводський", "Factory"], null], [["Чорний", "Black"], "#08090b"], [["Білий", "White"], "#dfe3e9"]];
+export const WINGS: readonly Choice[] = [[["Заводське", "Factory"], null], [["Без крила", "No wing"], "off"], [["Велике крило", "Big wing"], "on"]];
+export const LOWS: readonly Choice[] = [[["Заводська", "Factory"], null], [["Нижче", "Lower"], "0.025"], [["На асфальті", "Slammed"], "0.055"]];
+export const GLOWS: readonly Choice[] = [[["Колір доріжки", "Lane colour"], null], [["Синя", "Blue"], "#2f7bff"], [["Фіолетова", "Purple"], "#a53cff"], [["Зелена", "Green"], "#2fe06a"], [["Червона", "Red"], "#ff2a35"], [["Біла", "White"], "#dfe9ff"]];
 /** Частка диска в колесі. Зовнішній розмір шини той самий, як і в житті: більший диск, нижчий профіль. */
-export const SIZES: readonly Choice[] = [["Заводський", null], ["R18", "0.73"], ["R19", "0.785"], ["R20", "0.84"], ["R21", "0.89"]];
-export const CALIPERS: readonly Choice[] = [["Заводські", null], ["Червоні", "#e0262f"], ["Жовті", "#f2c21a"], ["Сині", "#2468e8"], ["Зелені", "#3fc51d"], ["Помаранчеві", "#ff6a13"], ["Фіолетові", "#8a35e8"], ["Білі", "#f2f4f8"], ["Чорні", "#15171c"]];
-export const EXHAUSTS = [["Заводський", null], ["Велика банка", "can"], ["Подвійний", "dual"], ["Титан", "titan"], ["Вбік", "side"], ["Труби вгору", "up"]] as const;
+export const SIZES: readonly Choice[] = [[["Заводський", "Factory"], null], [["R18", "R18"], "0.73"], [["R19", "R19"], "0.785"], [["R20", "R20"], "0.84"], [["R21", "R21"], "0.89"]];
+export const CALIPERS: readonly Choice[] = [[["Заводські", "Factory"], null], [["Червоні", "Red"], "#e0262f"], [["Жовті", "Yellow"], "#f2c21a"], [["Сині", "Blue"], "#2468e8"], [["Зелені", "Green"], "#3fc51d"], [["Помаранчеві", "Orange"], "#ff6a13"], [["Фіолетові", "Purple"], "#8a35e8"], [["Білі", "White"], "#f2f4f8"], [["Чорні", "Black"], "#15171c"]];
+export const EXHAUSTS: readonly (readonly [Text, "can" | "dual" | "titan" | "side" | "up" | null])[] = [[["Заводський", "Factory"], null], [["Велика банка", "Big can"], "can"], [["Подвійний", "Twin"], "dual"], [["Титан", "Titanium"], "titan"], [["Вбік", "Side exit"], "side"], [["Труби вгору", "Stacks"], "up"]];
 /** Число це густота плівки */
-export const TINTS: readonly Choice[] = [["Без тонування", null], ["Легке", "0.4"], ["Темне", "0.7"], ["У нуль", "0.94"], ["Дзеркало", "mirror"], ["Хамелеон", "flip"]];
-export const KITS = [["Заводський", null], ["Спорт-пакет", "sport"], ["Широкий кузов", "wide"]] as const;
-export const FINISHES = [["Глянець", null], ["Мат", "matte"], ["Перламутр", "pearl"], ["Хамелеон", "flip"], ["Хром", "chrome"]] as const;
-export const VINYLS = [["Без вінілу", null], ["Номер 402", "number"], ["Полум'я", "flames"], ["Блискавка", "bolt"], ["Шашки", "checker"], ["Кігті", "claws"]] as const;
+export const TINTS: readonly Choice[] = [[["Без тонування", "No tint"], null], [["Легке", "Light"], "0.4"], [["Темне", "Dark"], "0.7"], [["У нуль", "Limo black"], "0.94"], [["Дзеркало", "Mirror"], "mirror"], [["Хамелеон", "Chameleon"], "flip"]];
+export const KITS: readonly (readonly [Text, "sport" | "wide" | null])[] = [[["Заводський", "Factory"], null], [["Спорт-пакет", "Sport package"], "sport"], [["Широкий кузов", "Widebody"], "wide"]];
+export const FINISHES: readonly (readonly [Text, "matte" | "pearl" | "flip" | "chrome" | null])[] = [[["Глянець", "Gloss"], null], [["Мат", "Matte"], "matte"], [["Перламутр", "Pearl"], "pearl"], [["Хамелеон", "Chameleon"], "flip"], [["Хром", "Chrome"], "chrome"]];
+export const VINYLS: readonly (readonly [Text, "number" | "flames" | "bolt" | "checker" | "claws" | null])[] = [[["Без вінілу", "No vinyl"], null], [["Номер 402", "Number 402"], "number"], [["Полум'я", "Flames"], "flames"], [["Блискавка", "Lightning"], "bolt"], [["Шашки", "Checkers"], "checker"], [["Кігті", "Claws"], "claws"]];
 
-const KIT_NAMES: Record<string, readonly [string, string]> = { BMW: ["M-пакет", "M Performance"], Audi: ["S line", "RS-стиль"], "Mercedes-Benz": ["AMG Line", "AMG-стиль"], Volkswagen: ["R-Line", "R-стиль"] };
+const KIT_NAMES: Record<string, readonly [Text, Text]> = {
+  BMW: [["M-пакет", "M package"], ["M Performance", "M Performance"]],
+  Audi: [["S line", "S line"], ["RS-стиль", "RS style"]],
+  "Mercedes-Benz": [["AMG Line", "AMG Line"], ["AMG-стиль", "AMG style"]],
+  Volkswagen: [["R-Line", "R-Line"], ["R-стиль", "R style"]],
+};
 /** Пакети звуться так, як у самої марки. */
 export const kitName = (make: string, i: number) => (i ? KIT_NAMES[make]?.[i - 1] : undefined) ?? KITS[i][0];
 

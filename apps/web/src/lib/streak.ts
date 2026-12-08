@@ -1,3 +1,5 @@
+import type { Tr } from "./i18n";
+
 /** Скільки днів поспіль зіграно «Заїзд дня», у цьому браузері. */
 const KEY = "day-streak";
 
@@ -37,4 +39,4 @@ export function finishDay(date: string) {
 }
 
 const plural = new Intl.PluralRules("uk");
-export const days = (n: number) => `${n} ${{ one: "день", few: "дні" }[plural.select(n) as string] ?? "днів"}`;
+export const days = (n: number, tr: Tr) => tr(`${n} ${{ one: "день", few: "дні" }[plural.select(n) as string] ?? "днів"}`, `${n} ${n === 1 ? "day" : "days"}`);

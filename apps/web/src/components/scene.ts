@@ -3,6 +3,7 @@ import { title } from "@/lib/car";
 import { modelOf, paints } from "@/lib/car-models";
 import { type Look, loudness, poseOf } from "@/lib/look";
 import { PARTY } from "@/lib/coast";
+import type { Tr } from "@/lib/i18n";
 import { drawPeople, STARTERS } from "./crowd";
 import { drawModel } from "./draw-car";
 import { drawRoadside, drawSnowRoad, drawStars, drawSun, drawWeather, SKY } from "./weather";
@@ -31,6 +32,7 @@ export interface View {
   /** Змінюється на кожній ідеальній передачі: вогонь, іскри, ударна хвиля */
   perfect?: number;
   colors: string[];
+  tr: Tr;
 }
 
 interface Puff {
@@ -117,7 +119,7 @@ export class Scene {
     this.g = el.getContext("2d")!;
   }
 
-  draw({ cars, stages = [0, 0], looks = [], state, weather, demo, confetti, perfect = 0, colors }: View, now: number) {
+  draw({ cars, stages = [0, 0], looks = [], state, weather, demo, confetti, perfect = 0, colors, tr }: View, now: number) {
     const { el, g } = this;
     this.weather = weather;
     this.wet = weather === "rain" || weather === "snow" ? 1 : 0;
@@ -187,8 +189,8 @@ export class Scene {
     drawRoadside(g, sx, road, scale, w, time, me.x);
     drawSigns(g, sx, road, scale, w);
     drawPeople(g, STARTERS, sx, road + 8, scale, w, time, startHype);
-    drawParty(g, sx, road + 8, scale, w, time, this.joy);
-    this.markings(w, h, road, camera, scale, sx);
+    drawParty(g, sx, road + 8, scale, w, time, this.joy, tr);
+    this.markings(w, h, road, camera, scale, sx, tr);
     drawFinish(g, sx, road + 9, scale, w, time, res);
 
     state.forEach((s, i) => this.track(s, i, cars[i], stages[i], now));
@@ -241,7 +243,7 @@ export class Scene {
     g.restore();
 
     if (!this.calm && confetti) drawConfetti(g, w, h, now, this.joy);
-    this.labels({ cars, looks, state, weather, demo, colors }, w, h, lanes, scale, sx);
+    this.labels({ cars, looks, state, weather, demo, colors, tr }, w, h, lanes, scale, sx);
   }
 
   /** Ударна хвиля від ідеальної передачі */
@@ -337,7 +339,7 @@ export class Scene {
     }
   }
 
-  private markings(w: number, h: number, road: number, camera: number, scale: number, sx: (m: number) => number) {
+  private markings(w: number, h: number, road: number, camera: number, scale: number, sx: (m: number) => number, tr: Tr) {
     const { g } = this;
     g.fillStyle = "#8d93a5";
     for (let m = Math.floor(camera / 6) * 6; sx(m) < w; m += 6) g.fillRect(sx(m), h * 0.745, 2.6 * scale, 3);
@@ -357,14 +359,14 @@ export class Scene {
         g.fillStyle = "#ff5a1f";
         g.fillRect(x - 46, h * 0.1, 120, 26);
         g.fillStyle = "#140500";
-        g.fillText("ФІНІШ", x + 14, h * 0.1 + 18.5);
+        g.fillText(tr("ФІНІШ", "FINISH"), x + 14, h * 0.1 + 18.5);
         continue;
       }
       g.fillStyle = "rgb(255 255 255 / 0.5)";
       g.fillRect(x, road, 3, h - road);
       if (!m) continue;
       g.fillStyle = "#fff";
-      g.fillText(`${m} м`, x, road - 18);
+      g.fillText(`${m} ${tr("м", "m")}`, x, road - 18);
     }
   }
 
@@ -423,7 +425,7 @@ export class Scene {
   }
 
   /** Підписи поверх усього; коли авто за кадром, підпис лишається біля краю зі стрілкою. */
-  private labels({ cars, looks, state, demo, colors }: View, w: number, h: number, lanes: number[], scale: number, sx: (m: number) => number) {
+  private labels({ cars, looks, state, demo, colors, tr }: View, w: number, h: number, lanes: number[], scale: number, sx: (m: number) => number) {
     const { g } = this;
     g.font = "700 13px system-ui, sans-serif";
     g.textAlign = "center";
@@ -437,7 +439,7 @@ export class Scene {
       const to = from + length * scale;
       const full = looks?.[i]?.name ? `${looks[i].name}, ${title(car)}` : `${title(car)} ${car.generation}`;
       const short = w < 480 ? looks?.[i]?.name || title(car) : full;
-      const name = demo || (w < 480 && i) ? short : `${i ? "Суперник" : "Ти"}: ${short}`;
+      const name = demo || (w < 480 && i) ? short : `${i ? tr("Суперник", "Rival") : tr("Ти", "You")}: ${short}`;
       const label = to < 0 ? `← ${name}` : from > w ? `${name} →` : name;
       const wide = Math.min(w - 12, g.measureText(label).width + 20);
       const x = Math.max(6, Math.min(w - wide - 6, (from + to) / 2 - wide / 2));

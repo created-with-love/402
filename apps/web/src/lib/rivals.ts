@@ -1,10 +1,11 @@
 import { type Launch, type Run, TICK } from "@402/core";
+import type { Text } from "./i18n";
 
 /** Хто за кермом суперника. Авто те саме, різняться лише реакція, старт і передачі. */
 export interface Driver {
   id: string;
-  name: string;
-  about: string;
+  name: Text;
+  about: Text;
   /** Реакція від і до, с */
   reaction: [number, number];
   launch: Launch[];
@@ -12,15 +13,15 @@ export interface Driver {
   late: [number, number];
   /** Як часто помиляється на передачі, від 0 до 1 */
   slips: number;
-  won: string;
-  lost: string;
+  won: Text;
+  lost: Text;
 }
 
 export const DRIVERS: Driver[] = [
-  { id: "nervous", name: "Нервовий", about: "зривається миттєво, але псує передачі", reaction: [0.12, 0.18], launch: [0], late: [0.35, 0.9], slips: 0.85, won: "Оце я зірвався, га?!", lost: "Та це коробка! Коробка винна!" },
-  { id: "grandpa", name: "Дід", about: "спершу подумає, зате передачі ідеальні", reaction: [0.42, 0.55], launch: [0, 2], late: [0, 0], slips: 0, won: "Поспішати треба вміти.", lost: "Я ще окуляри не вдягнув." },
-  { id: "rookie", name: "Новачок", about: "вчора отримав права", reaction: [0.32, 0.55], launch: [1, 3, 0], late: [0.2, 0.6], slips: 0.9, won: "Ого, я що, виграв?", lost: "А де тут третя?" },
-  { id: "pro", name: "Профі", about: "майже не помиляється", reaction: [0.19, 0.25], launch: [0, 2], late: [0, 0.05], slips: 0.3, won: "Просто робота.", lost: "Гарний заїзд. Ще раз?" },
+  { id: "nervous", name: ["Нервовий", "Jumpy"], about: ["зривається миттєво, але псує передачі", "launches instantly but botches the shifts"], reaction: [0.12, 0.18], launch: [0], late: [0.35, 0.9], slips: 0.85, won: ["Оце я зірвався, га?!", "Did you see that launch?!"], lost: ["Та це коробка! Коробка винна!", "It's the gearbox! Blame the gearbox!"] },
+  { id: "grandpa", name: ["Дід", "Grandpa"], about: ["спершу подумає, зате передачі ідеальні", "thinks first, but shifts perfectly"], reaction: [0.42, 0.55], launch: [0, 2], late: [0, 0], slips: 0, won: ["Поспішати треба вміти.", "Hurrying is an art."], lost: ["Я ще окуляри не вдягнув.", "I hadn't put my glasses on yet."] },
+  { id: "rookie", name: ["Новачок", "Rookie"], about: ["вчора отримав права", "got a licence yesterday"], reaction: [0.32, 0.55], launch: [1, 3, 0], late: [0.2, 0.6], slips: 0.9, won: ["Ого, я що, виграв?", "Wait, did I win?"], lost: ["А де тут третя?", "Where's third gear?"] },
+  { id: "pro", name: ["Профі", "Pro"], about: ["майже не помиляється", "hardly ever slips up"], reaction: [0.19, 0.25], launch: [0, 2], late: [0, 0.05], slips: 0.3, won: ["Просто робота.", "Just doing my job."], lost: ["Гарний заїзд. Ще раз?", "Good run. Again?"] },
 ];
 
 const between = ([a, b]: [number, number]) => a + Math.random() * (b - a);

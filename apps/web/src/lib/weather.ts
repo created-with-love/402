@@ -1,17 +1,19 @@
 import { CONDITIONS, type Weather, WEATHERS } from "@402/core";
+import type { Text, Tr } from "./i18n";
 
 const degrees = (w: Weather) => `${CONDITIONS[w].celsius > 0 ? "+" : "−"}${Math.abs(CONDITIONS[w].celsius)}°`;
 
-export const SKIES: Record<Weather, { icon: string; name: string; note: string }> = {
-  clear: { icon: "🌙", name: "Ясно", note: "сухо, як у заводських замірах" },
-  cool: { icon: "🍃", name: "Прохолодно", note: "густе повітря додає сил мотору, але спортивна гума холодна" },
-  heat: { icon: "🔥", name: "Спека", note: "мотору бракує повітря, асфальт плавиться" },
-  rain: { icon: "🌧️", name: "Дощ", note: "мокро й слизько, повний привід у виграші" },
-  snow: { icon: "❄️", name: "Сніг", note: "усі на зимовій гумі, вирішує привід. Газуй обережно" },
+export const SKIES: Record<Weather, { icon: string; name: Text; note: Text }> = {
+  clear: { icon: "🌙", name: ["Ясно", "Clear"], note: ["сухо, як у заводських замірах", "dry, just like the factory tests"] },
+  cool: { icon: "🍃", name: ["Прохолодно", "Cool"], note: ["густе повітря додає сил мотору, але спортивна гума холодна", "dense air helps the engine, but sport tyres stay cold"] },
+  heat: { icon: "🔥", name: ["Спека", "Heat"], note: ["мотору бракує повітря, асфальт плавиться", "the engine is short of air and the tarmac is melting"] },
+  rain: { icon: "🌧️", name: ["Дощ", "Rain"], note: ["мокро й слизько, повний привід у виграші", "wet and slippery, all-wheel drive has the edge"] },
+  snow: { icon: "❄️", name: ["Сніг", "Snow"], note: ["усі на зимовій гумі, вирішує привід. Газуй обережно", "everyone is on winter tyres and traction decides. Easy on the gas"] },
 };
 
 /** «🌧️ Дощ, +15°» */
-export const skyLabel = (w: Weather) => `${SKIES[w].icon} ${SKIES[w].name}, ${degrees(w)}`;
+export const skyLabel = (w: Weather, tr: Tr) => `${SKIES[w].icon} ${tr(...SKIES[w].name)}, ${degrees(w)}`;
+
 
 export type SkyChoice = Weather | "random";
 const KEY = "weather";

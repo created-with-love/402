@@ -8,7 +8,8 @@
   "exports": {
     ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
     "./catalog": { "types": "./dist/catalog.d.ts", "default": "./dist/catalog.js" },
-    "./records": { "types": "./dist/records.d.ts", "default": "./dist/records.js" }
+    "./records": { "types": "./dist/records.d.ts", "default": "./dist/records.js" },
+    "./english": { "types": "./dist/english.d.ts", "default": "./dist/english.js" }
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

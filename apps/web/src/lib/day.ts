@@ -21,12 +21,13 @@ export function dayWeather(date: string): Weather {
   return options[(hash(`${date} weather`) >>> 9) % 4];
 }
 
-let cache: { key: string; pair: CatalogCar[] } | null = null;
+/** Лише slug: самі авто приходять мовою гравця */
+let cache: { key: string; slugs: string[] } | null = null;
 
 /** Одна пара на день для всіх: різні марки, майже однаковий час за погоди дня. Без бази, лише з дати. */
 export function dayPair(cars: CatalogCar[], date: string): CatalogCar[] {
   const key = `${date} ${cars.length}`;
-  if (cache?.key === key) return cache.pair;
+  if (cache?.key === key) return cache.slugs.map((slug) => cars.find((c) => c.slug === slug)!);
   const weather = dayWeather(date);
   const timed = cars
     .filter((c) => c.gearbox.kind !== "single")
@@ -38,7 +39,7 @@ export function dayPair(cars: CatalogCar[], date: string): CatalogCar[] {
     const rivals = timed.filter(({ car, time }) => car.make !== first.car.make && Math.abs(time - first.time) <= CLOSE);
     if (!rivals.length) continue;
     const pair = [first.car, rivals[hash(`${date} b${salt}`) % rivals.length].car];
-    cache = { key, pair };
+    cache = { key, slugs: pair.map((c) => c.slug) };
     return pair;
   }
   return cars.slice(0, 2);
