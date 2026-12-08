@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CarPreview } from "@/components/car-preview";
 import { getCars } from "@/lib/api";
-import { hp, title } from "@/lib/car";
+import { chassis, hp, title } from "@/lib/car";
 import { getTr } from "@/lib/i18n-server";
 import { lookParam } from "@/lib/look";
 import { getPeople, peopleOpen } from "@/lib/people";
@@ -41,7 +41,7 @@ export default async function People() {
                   <h2 className="display text-2xl leading-tight">{look.name}</h2>
                   {owner && <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-bold text-black">{tr("Їжджу на такій", "I drive one")}</span>}
                 </div>
-                <p className="mt-1 text-sm text-muted">{title(car)} {car.generation}, {hp(car)}&nbsp;{tr("к.с.", "hp")}{look.stage ? ` · Stage ${look.stage}` : ""}</p>
+                <p className="mt-1 text-sm text-muted">{title(car)} {chassis(car)}, {hp(car)}&nbsp;{tr("к.с.", "hp")}{look.stage ? ` · Stage ${look.stage}` : ""}</p>
                 {story && <p className="mt-3 break-words">{story}</p>}
                 <Link href={`/race?vs=${lookParam(look)}`} className="chip mt-4 self-start border-accent text-ink">{tr("Викликати на 402 м", "Race it over 402 m")}</Link>
               </div>

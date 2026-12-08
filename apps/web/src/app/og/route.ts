@@ -6,7 +6,7 @@ import { drawShowroom } from "@/components/showroom";
 import { getCars } from "@/lib/api";
 import { toLang, translator } from "@/lib/i18n";
 import { SKIES } from "@/lib/weather";
-import { hp, title } from "@/lib/car";
+import { chassis, hp, title } from "@/lib/car";
 import { decodeLook, plainLook } from "@/lib/look";
 
 const W = 1200;
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
     g.textAlign = align;
     g.fillText(value, x, y, max);
   };
-  const details = `${title(car)} ${car.generation}, ${hp(car)} ${tr("к.с.", "hp")}${look.stage ? `, Stage ${look.stage}` : ""}${duel?.weather && duel.weather !== "clear" ? `, ${tr(...SKIES[duel.weather].name).toLowerCase()}` : ""}`;
+  const details = `${title(car)} ${chassis(car)}, ${hp(car)} ${tr("к.с.", "hp")}${look.stage ? `, Stage ${look.stage}` : ""}${duel?.weather && duel.weather !== "clear" ? `, ${tr(...SKIES[duel.weather].name).toLowerCase()}` : ""}`;
   text(duel ? `${tr("Побий", "Beat")} ${duel.total.toFixed(2)} ${tr("с", "s")}` : look.name || title(car), 56, 104, "78px Exo402", duel ? "#ff5a1f" : "#f3f4f8");
   text(duel && look.name ? `${look.name}, ${details}` : details, 58, 152, "30px Manrope", "#c5cad6");
   text(tr("402м", "402m"), 56, 598, "44px Exo402", "#ff5a1f");

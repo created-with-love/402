@@ -71,7 +71,7 @@ bmw-7-series-e32 | sedan | 4.91 1.41 2.833 .84 | round | l | mesh | .7 | 4
 bmw-7-series-e38 | sedan | 4.985 1.435 2.93 .84 | twin | l | star | .5 | 4
 bmw-7-series-e65 | sedan | 5.04 1.49 2.99 .87 | angel | l | multi | .25 | 4
 bmw-7-series-f01 | sedan | 5.07 1.48 3.07 .86 | angel | l | double | .3 | 4
-bmw-7-series-g11 | sedan | 5.10 1.475 3.07 .88 | hook | l | double | .4 | 4
+bmw-7-series-g11 | sedan | 5.10 1.475 3.07 .88 | hook | l | multi | .4 | 4
 bmw-7-series-g70 | sedan | 5.39 1.545 3.215 .93 | hook | l | blade | .7 | 4
 bmw-m2-f87 | coupe | 4.47 1.41 2.69 .80 | angel | l | double | .3 | 2
 bmw-m2-g87 | coupe | 4.58 1.40 2.75 .86 | hook | block | y | .8 | 2
@@ -196,8 +196,7 @@ const OUTLINE: Record<string, keyof typeof silhouettes> = {
   "bmw-7-series-e38": "bmw-5-series-e39",
   "bmw-7-series-e65": "bmw-5-series-e60",
   "bmw-7-series-f01": "bmw-5-series-f10",
-  "bmw-7-series-g11": "bmw-m5-f90",
-  "bmw-7-series-g70": "bmw-m5-f90",
+  "bmw-7-series-g70": "bmw-7-series-g11",
   "audi-a3-8v": "audi-a6-c8",
   "audi-a3-8y": "audi-a6-c8",
   "audi-a4-b8": "audi-a6-c8",
@@ -330,6 +329,20 @@ export function modelOf(car: CatalogCar, stage: Stage = 0, look?: Look | null): 
 
 /** На скільки метрів довша база в довгих версій */
 const LONG = 0.14;
+/** Де вставка: задні двері, метри від заднього бампера */
+const REAR_DOOR = 2.1;
+
+/** Довшими стають лише задні двері: капот, багажник і нахил скла ті самі. */
+function lengthen(m: CarModel): CarModel {
+  const length = m.length + LONG;
+  const outline = m.outline?.map((_, i, short) => {
+    const x = (i / 40) * length;
+    const at = ((x < REAR_DOOR ? x : Math.max(REAR_DOOR, x - LONG)) / m.length) * 40;
+    const k = Math.min(39, Math.floor(at));
+    return short[k] + (short[k + 1] - short[k]) * (at - k);
+  });
+  return { ...m, length, base: m.base + LONG, outline };
+}
 
 function factoryModel(car: CatalogCar, stage: Stage): CarModel {
   const key = carKey(car);
@@ -345,7 +358,7 @@ function factoryModel(car: CatalogCar, stage: Stage): CarModel {
   if (!model) {
     model = { ...base, electric, wide: base.wide || rs, rim: sport ? SPORT_RIM[base.rim] : base.rim };
     if (avant) model = { ...model, shape: "wagon", outline: silhouettes["audi-avant"], height: model.height + 0.02 };
-    if (long) model = { ...model, length: model.length + LONG, base: model.base + LONG };
+    if (long) model = lengthen(model);
     variants.set(id, model);
   }
   return model;

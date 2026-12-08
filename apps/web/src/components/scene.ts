@@ -1,5 +1,5 @@
 import { type CatalogCar, QUARTER_MILE, type Stage, type Weather } from "@402/core";
-import { title } from "@/lib/car";
+import { chassis, title } from "@/lib/car";
 import { modelOf, paints } from "@/lib/car-models";
 import { type Look, loudness, poseOf } from "@/lib/look";
 import { PARTY } from "@/lib/coast";
@@ -437,7 +437,7 @@ export class Scene {
       const { length, height } = modelOf(car);
       const from = sx(state[i].x);
       const to = from + length * scale;
-      const full = looks?.[i]?.name ? `${looks[i].name}, ${title(car)}` : `${title(car)} ${car.generation}`;
+      const full = looks?.[i]?.name ? `${looks[i].name}, ${title(car)}` : `${title(car)} ${chassis(car)}`;
       const short = w < 480 ? looks?.[i]?.name || title(car) : full;
       const name = demo || (w < 480 && i) ? short : `${i ? tr("Суперник", "Rival") : tr("Ти", "You")}: ${short}`;
       const label = to < 0 ? `← ${name}` : from > w ? `${name} →` : name;

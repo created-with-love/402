@@ -1,4 +1,5 @@
 import type { CatalogCar } from "@402/core";
+import { chassis } from "./car";
 
 const LETTERS: Record<string, string> = {
   а: "a", б: "b", в: "v", г: "g", ґ: "g", д: "d", е: "e", є: "e", ж: "zh", з: "z", и: "i", і: "i", ї: "i", й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p",
@@ -22,7 +23,7 @@ const swap = (word: string, map: Record<string, string>) => [...word].map((c) =>
 export function matcher(query: string) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (/[а-яіїєґё]/.test(w) ? [...new Set([NAMES[w], ...Object.keys(NAMES).filter((n) => w.length > 2 && n.startsWith(w)).map((n) => NAMES[n]), swap(w, LETTERS), swap(w, LOOKALIKE)])].filter(Boolean) : [w]));
   return (c: CatalogCar) => {
-    const text = `${c.make} ${c.model} ${c.generation} ${c.name} ${c.engine.name} ${c.engine.fuel}`.toLowerCase();
+    const text = `${c.make} ${c.model} ${c.generation} ${chassis(c)} ${c.name} ${c.engine.name} ${c.engine.fuel}`.toLowerCase();
     if (!words.every((options) => options.some((w) => text.includes(w)))) return 0;
     const whole = text.split(/\s+/);
     return words.every((options) => options.some((w) => whole.includes(w!))) ? 2 : 1;
