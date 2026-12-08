@@ -1,14 +1,16 @@
 /**
  * Грає справжній запис розгону, розрізаний на робочі цикли двигуна. Для поточних обертів бере цикли,
  * записані на майже таких самих, тож тембр лишається живим, а висота тону змінюється ледь-ледь.
- * V8 і V10 це два ряди R4 або R5, зсунуті по фазі на offset робочого циклу.
+ * V8, V10 і V12 це два ряди R4, R5 або R6, зсунуті по фазі на offset робочого циклу.
+ * З paired обидва ряди грають той самий цикл запису: тоді тон рядного мотора взаємно гаситься
+ * і лишається вдвічі вищий, як у V12 з рівним кроком спалахів.
  */
 class EngineProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     return [{ name: "rpm", defaultValue: 900, automationRate: "k-rate" }];
   }
 
-  constructor({ processorOptions: { samples, marks, offset } }) {
+  constructor({ processorOptions: { samples, marks, offset, paired } }) {
     super();
     this.samples = samples;
     this.marks = marks;
@@ -21,6 +23,7 @@ class EngineProcessor extends AudioWorkletProcessor {
     });
     this.rpm = 0;
     this.rows = offset ? [{ phase: 1 }, { phase: 1 - offset }] : [{ phase: 1 }];
+    this.paired = paired;
     this.last = -1;
     this.grains = [];
     this.port.onmessage = () => (this.stopped = true);
@@ -48,7 +51,7 @@ class EngineProcessor extends AudioWorkletProcessor {
         row.phase += 1 / period;
         if (row.phase < 1) continue;
         row.phase -= 1;
-        const k = this.pick();
+        const k = this.paired && row !== this.rows[0] ? this.last : this.pick();
         const length = this.marks[k + 2] - this.marks[k];
         this.grains.push({ at: this.marks[k], pos: 0, length, step: length / (2 * period) });
       }

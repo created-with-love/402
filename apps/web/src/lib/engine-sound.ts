@@ -11,7 +11,7 @@ interface Bank {
 
 const BANKS: Record<number, BankName> = { 2: "r4", 3: "r4", 4: "r4", 5: "r5", 6: "r6", 8: "r4", 10: "r5", 12: "r6" };
 /** Зсув другого ряду циліндрів у частках циклу. Нерівний крок дає V8 характерне булькання. */
-const ROW_OFFSET: Record<number, number> = { 8: 0.155, 10: 0.09, 12: 0.075 };
+const ROW_OFFSET: Record<number, number> = { 8: 0.155, 10: 0.09, 12: 0.079 };
 
 /** Вигуки натовпу: на старті, на вечірці й на фальстарті */
 const CHEERS = {
@@ -115,7 +115,7 @@ export class EngineSound {
 
     const bank = mixer.bank(engine);
     if (bank) {
-      this.node = new AudioWorkletNode(ctx, "engine", { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { ...bank, offset: ROW_OFFSET[engine.cylinders] } });
+      this.node = new AudioWorkletNode(ctx, "engine", { numberOfInputs: 0, outputChannelCount: [1], processorOptions: { ...bank, offset: ROW_OFFSET[engine.cylinders], paired: engine.cylinders === 12 } });
       this.node.connect(this.tone);
     } else {
       this.motor = new OscillatorNode(ctx, { type: "triangle" });
@@ -140,7 +140,9 @@ export class EngineSound {
     // Дизель глухіший: сажовий фільтр з'їдає верх
     const open = (this.engine.fuel === "diesel" ? 1100 : 7000) * (1 + this.stage * 0.25);
     set(this.tone.frequency, pulling ? open * (0.45 + 0.55 * rev) : 900);
-    set(this.body.gain, pulling ? 0.9 + 0.5 * rev : throttle ? 0.5 : 0.4);
+    // Погашений тон шістки забирає у V12 гучність, що вище оберти, то більше
+    const even = this.engine.cylinders === 12 ? 1 + 1.8 * Math.max(0, rev - 0.36) : 1;
+    set(this.body.gain, even * (pulling ? 0.9 + 0.5 * rev : throttle ? 0.5 : 0.4));
     if (this.throttle && !throttle) for (let k = 0; k <= this.stage; k++) this.play("lift", 0.7 - k * 0.15, k * 0.28);
     this.throttle = throttle;
   }
