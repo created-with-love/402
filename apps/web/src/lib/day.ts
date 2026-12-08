@@ -1,4 +1,4 @@
-import { type CatalogCar, simulate } from "@402/core";
+import { type CatalogCar, simulate, type Weather } from "@402/core";
 
 /** Найбільша різниця ідеальних часів у парі дня, с */
 const CLOSE = 0.3;
@@ -14,16 +14,24 @@ export const hash = (text: string) => {
 
 export const kyivDate = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(new Date());
 
+/** Погода дня, однакова для всіх, за порою року. */
+export function dayWeather(date: string): Weather {
+  const month = Number(date.slice(5, 7));
+  const options: Weather[] = month === 12 || month < 3 ? ["cool", "snow", "cool", "snow"] : month > 5 && month < 9 ? ["clear", "heat", "rain", "heat"] : ["clear", "cool", "rain", "cool"];
+  return options[(hash(`${date} weather`) >>> 9) % 4];
+}
+
 let cache: { key: string; pair: CatalogCar[] } | null = null;
 
-/** Одна пара на день для всіх: різні марки, майже однаковий час. Без бази, лише з дати. */
+/** Одна пара на день для всіх: різні марки, майже однаковий час за погоди дня. Без бази, лише з дати. */
 export function dayPair(cars: CatalogCar[], date: string): CatalogCar[] {
   const key = `${date} ${cars.length}`;
   if (cache?.key === key) return cache.pair;
+  const weather = dayWeather(date);
   const timed = cars
     .filter((c) => c.gearbox.kind !== "single")
-    .map((car) => ({ car, time: simulate(car).quarterMile }))
-    .filter((c) => c.time < SLOWEST)
+    .filter((car) => simulate(car).quarterMile < SLOWEST)
+    .map((car) => ({ car, time: simulate(car, { weather }).quarterMile }))
     .sort((a, b) => (a.car.slug < b.car.slug ? -1 : 1));
   for (let salt = 0; salt < 100; salt++) {
     const first = timed[hash(`${date} a${salt}`) % timed.length];

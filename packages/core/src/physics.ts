@@ -1,4 +1,5 @@
 import type { CarSpec, CurvePoint, Drivetrain, GearboxKind, Tyre } from './types';
+import { CONDITIONS, powerIn, type Weather } from './weather';
 
 /**
  * Поздовжня динаміка з фіксованим кроком. Лише + - * / і порівняння, тому результат
@@ -11,7 +12,6 @@ export const TICK = 0.001;
 export const QUARTER_MILE = 402.336;
 
 const G = 9.81;
-const AIR = 1.2;
 const DRIVER_KG = 75;
 const MAX_TICKS = 60_000;
 
@@ -93,8 +93,11 @@ export class Run {
   private t200: number | null = null;
   private tFinish: number | null = null;
   private trap = 0;
+  /** Холодне густе повітря додає сил, спека забирає */
+  private readonly power: number;
 
-  constructor(readonly car: CarSpec, public launch: Launch = 0) {
+  constructor(readonly car: CarSpec, public launch: Launch = 0, readonly weather: Weather = 'clear') {
+    this.power = powerIn(weather, car.engine);
     this.shiftPoints = optimalShiftPoints(car);
     this.state.rpm = this.launchRpm();
   }
@@ -130,7 +133,7 @@ export class Run {
     const holdRpm = s.gear === 0 ? this.launchRpm() : 0;
     s.rpm = wheelRpm > holdRpm ? wheelRpm : holdRpm;
 
-    let torque = s.rpm > engine.redline ? 0 : torqueAt(engine.curve, s.rpm);
+    let torque = s.rpm > engine.redline ? 0 : torqueAt(engine.curve, s.rpm) * this.power;
     const t = s.tick * TICK;
     const engage = MODEL.engageTime[gearbox.kind];
     if (t < engage) torque *= t / engage;
@@ -141,6 +144,7 @@ export class Run {
       s.shiftLeft -= TICK;
     }
 
+    const { air, rolling: resistance } = CONDITIONS[this.weather];
     const mass = car.massKg + DRIVER_KG;
     const efficiency = engine.fuel === 'electric' ? MODEL.electricEfficiency : MODEL.efficiency[car.drivetrain];
     let drive = (torque * ratio * efficiency) / car.wheelRadiusM;
@@ -151,8 +155,8 @@ export class Run {
     if (t < LAUNCH_TIME) drive *= LAUNCH_DRIVE[this.launch];
     if (s.v * 3.6 >= car.topSpeedKmh) drive = 0;
 
-    const drag = 0.5 * AIR * car.cd * car.frontalAreaM2 * s.v * s.v;
-    const rolling = mass * G * (0.011 + 0.00006 * s.v);
+    const drag = 0.5 * air * car.cd * car.frontalAreaM2 * s.v * s.v;
+    const rolling = mass * G * (resistance + 0.00006 * s.v);
     // Обертові маси: колеса + двигун, приведений через передачу. В електромотора ротор легкий.
     const inertia = engine.fuel === 'electric' ? 1.06 : 1.04 + MODEL.rotatingInertia * ratio * ratio;
     s.a = (drive - drag - rolling) / (mass * (s.wheelspin ? 1.04 : inertia));
@@ -176,7 +180,8 @@ export class Run {
   /** Межа зчеплення з перерозподілом маси від поточного прискорення. */
   private tractionLimit(mass: number) {
     const { car, state } = this;
-    const mu = MODEL.grip[car.tyre] * MODEL.gripUse[car.drivetrain];
+    const { grip, winterGrip } = CONDITIONS[this.weather];
+    const mu = (winterGrip ?? MODEL.grip[car.tyre] * grip[car.tyre]) * MODEL.gripUse[car.drivetrain];
     if (car.drivetrain === 'AWD') return mu * mass * G;
     const transfer = mass * state.a * car.cgHeightRatio;
     const load =
@@ -219,10 +224,11 @@ export interface SimulateOptions {
   /** Їхати далі фінішу, доки не набере 200 км/год (для перевірки 0-200). */
   until200?: boolean;
   launch?: Launch;
+  weather?: Weather;
 }
 
-export function simulate(car: CarSpec, { shiftTicks, until200, launch }: SimulateOptions = {}): RunResult {
-  const run = new Run(car, launch);
+export function simulate(car: CarSpec, { shiftTicks, until200, launch, weather }: SimulateOptions = {}): RunResult {
+  const run = new Run(car, launch, weather);
   let next = 0;
   while (run.state.tick < MAX_TICKS) {
     if (run.finished && (!until200 || run.state.v >= 200 / 3.6)) break;

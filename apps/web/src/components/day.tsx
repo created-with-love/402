@@ -1,10 +1,11 @@
 "use client";
 
-import type { CatalogCar } from "@402/core";
+import type { CatalogCar, Weather } from "@402/core";
 import { useEffect, useState } from "react";
 import { hp, title } from "@/lib/car";
 import { carPhoto } from "@/lib/photos";
 import { currentStreak, days, finishDay } from "@/lib/streak";
+import { SKIES, skyLabel } from "@/lib/weather";
 import { Race } from "./race";
 import { Share } from "./share";
 
@@ -37,7 +38,7 @@ function load(date: string, pair: CatalogCar[]): Saved | null {
 }
 
 /** Заїзд дня: спершу вгадай швидше авто, далі три спроби на ньому. */
-export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; ideal: number[] }) {
+export function Day({ date, weather, pair, ideal }: { date: string; weather: Weather; pair: CatalogCar[]; ideal: number[] }) {
   // undefined, поки браузер не прочитав сховище
   const [saved, setSaved] = useState<Saved | null | undefined>(undefined);
   useEffect(() => setSaved(load(date, pair)), [date, pair]);
@@ -57,7 +58,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
 
   const heading = (
     <div>
-      <p className="text-sm font-semibold text-accent">{when}{streak > 0 && ` · 🔥 серія ${days(streak)}`}</p>
+      <p className="text-sm font-semibold text-accent">{when} · {skyLabel(weather)}{streak > 0 && ` · 🔥 серія ${days(streak)}`}</p>
       <h1 className="display text-4xl sm:text-5xl">Заїзд дня</h1>
     </div>
   );
@@ -66,7 +67,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
     return (
       <div className="space-y-5">
         {heading}
-        <p className="text-muted">Одна пара для всіх, нова щодня. Хто швидший на 402 м? На обраному авто поїдеш, у тебе три спроби. Фальстарт теж спроба.</p>
+        <p className="text-muted">Одна пара для всіх, нова щодня. Хто швидший на 402 м? На обраному авто поїдеш, у тебе три спроби. Фальстарт теж спроба. Погода {SKIES[weather].name.toLowerCase()}: {SKIES[weather].note}.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           {pair.map((car, i) => {
             const { src, credit } = carPhoto(car);
@@ -132,6 +133,7 @@ export function Day({ date, pair, ideal }: { date: string; pair: CatalogCar[]; i
         mine={pair[mine].slug}
         rival={pair[rival].slug}
         locked
+        weather={weather}
         rivalReaction={RIVAL_REACTION}
         extra={over && card}
         onGreen={() => {

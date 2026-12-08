@@ -4,6 +4,7 @@ import { createCanvas, GlobalFonts, Path2D } from "@napi-rs/canvas";
 import { canvases } from "@/components/draw-car";
 import { drawShowroom } from "@/components/showroom";
 import { getCars } from "@/lib/api";
+import { SKIES } from "@/lib/weather";
 import { hp, title } from "@/lib/car";
 import { decodeLook, plainLook } from "@/lib/look";
 
@@ -41,7 +42,7 @@ export async function GET(request: Request) {
     g.textAlign = align;
     g.fillText(value, x, y, max);
   };
-  const details = `${title(car)} ${car.generation}, ${hp(car)} к.с.${look.stage ? `, Stage ${look.stage}` : ""}`;
+  const details = `${title(car)} ${car.generation}, ${hp(car)} к.с.${look.stage ? `, Stage ${look.stage}` : ""}${duel?.weather && duel.weather !== "clear" ? `, ${SKIES[duel.weather].name.toLowerCase()}` : ""}`;
   text(duel ? `Побий ${duel.total.toFixed(2)} с` : look.name || title(car), 56, 104, "78px Exo402", duel ? "#ff5a1f" : "#f3f4f8");
   text(duel && look.name ? `${look.name}, ${details}` : details, 58, 152, "30px Manrope", "#c5cad6");
   text("402м", 56, 598, "44px Exo402", "#ff5a1f");

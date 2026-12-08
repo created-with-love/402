@@ -1,8 +1,9 @@
-import { type CatalogCar, type Duel, type Ghost, type Stage, decodeDuel, encodeDuel, simulate, tune } from "@402/core";
+import { type CatalogCar, type Duel, type Ghost, type Stage, type Weather, WEATHERS, decodeDuel, encodeDuel, simulate, tune } from "@402/core";
 
-/** Особисті рекорди цього браузера: авто й Stage → код заїзду, той самий, що у викликах. */
+/** Особисті рекорди цього браузера: авто, Stage й погода → код заїзду, той самий, що у викликах. */
 const KEY = "best";
-const id = (slug: string, stage: Stage) => `${slug}~${stage}`;
+/** Ясна погода без позначки: так записані старі рекорди */
+const id = (slug: string, stage: Stage, weather: Weather = "clear") => `${slug}~${stage}${weather === "clear" ? "" : `~${weather}`}`;
 
 function book(): Record<string, string> {
   try {
@@ -14,14 +15,14 @@ function book(): Record<string, string> {
 }
 
 /** Після зміни фізики старий рекорд не відкриється: decodeDuel перевіряє час. */
-export function loadBest(car: CatalogCar, stage: Stage): Duel | null {
-  const code = book()[id(car.slug, stage)];
+export function loadBest(car: CatalogCar, stage: Stage, weather: Weather): Duel | null {
+  const code = book()[id(car.slug, stage, weather)];
   return typeof code === "string" ? decodeDuel(code, [car]) : null;
 }
 
 export function saveBest(ghost: Ghost, quarterMile: number) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...book(), [id(ghost.slug, ghost.stage)]: encodeDuel(ghost, quarterMile) }));
+    localStorage.setItem(KEY, JSON.stringify({ ...book(), [id(ghost.slug, ghost.stage, ghost.weather)]: encodeDuel(ghost, quarterMile) }));
   } catch {
     // Сховище повне або закрите: рекорд живе до перезавантаження
   }
@@ -46,11 +47,12 @@ export function medals(cars: CatalogCar[]) {
   const found = new Map<string, string>();
   const losses = new Map<string, number>();
   for (const key of Object.keys(book())) {
-    const [slug, stage] = key.split("~");
+    const [slug, stage, sky = "clear"] = key.split("~");
     const car = cars.find((c) => c.slug === slug);
-    const best = car && loadBest(car, Number(stage) as Stage);
+    const weather = WEATHERS.find((w) => w === sky);
+    const best = car && weather && loadBest(car, Number(stage) as Stage, weather);
     if (!best) continue;
-    const loss = best.total - simulate(tune(car, best.stage)).quarterMile;
+    const loss = best.total - simulate(tune(car, best.stage), { weather }).quarterMile;
     const { medal } = medalFor(loss);
     if (!medal || loss >= (losses.get(slug) ?? Infinity)) continue;
     losses.set(slug, loss);

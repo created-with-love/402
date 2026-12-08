@@ -68,9 +68,18 @@ Development reads the catalog through the API. **Production has no API or databa
 
 Some car parameters are estimates and are marked `estimated` in the data. Stage 1 and Stage 2 gains are approximate too.
 
+#### Weather
+
+`packages/core/src/weather.ts` defines five conditions: clear, cool, heat, rain and snow. Each changes air density (drag), engine power, tyre grip and rolling resistance, the same way for every car.
+
+- Clear is the calibrated baseline, so its results match runs recorded before weather existed.
+- Power follows the ISO 1585 temperature corrections. They are stored as precomputed constants, because `Math.pow` may differ between browsers.
+- Grip and rolling resistance outside clear weather are typical approximate values. In snow every car is on the same winter tyres.
+- Electric motors are treated as unaffected by temperature; battery limits in the cold are not modelled.
+
 ### Challenge links
 
-A link stores inputs, not a trusted result: car, stage, reaction, launch and shift ticks, plus the expected time. `decodeDuel` replays the run and rejects the link if the time differs. No storage or accounts are needed.
+A link stores inputs, not a trusted result: car, stage, reaction, launch, shift ticks and weather, plus the expected time. `decodeDuel` replays the run and rejects the link if the time differs. No storage or accounts are needed.
 
 Two trade-offs:
 
@@ -81,10 +90,10 @@ Two trade-offs:
 
 - **Race loop:** `components/race.tsx` advances the simulation with `requestAnimationFrame`; physics stays at 1 ms whatever the frame rate.
 - **Graphics:** `components/scene.ts` draws the track and `draw-car.ts` the cars, from parameters in `lib/car-models.ts`. Bodies are cached as sprites to aim for 60 fps on phones.
-- **Sound:** an AudioWorklet plays real engine recordings cut into engine cycles, choosing cycles close to the current rpm.
+- **Sound:** an AudioWorklet plays real engine recordings cut into engine cycles, choosing cycles close to the current rpm. A random house track gets louder and clearer as the car rolls up to the stage after the finish. The radio is off while a race is open.
 - **Finish video:** the finish is replayed and recorded with `MediaRecorder` after the race, so recording never slows the game.
 - **Link previews:** `/og` draws the player's car on the server with the same canvas code, through `@napi-rs/canvas`.
-- **State:** records, the garage and settings live in `localStorage`. The daily pair is computed from the Kyiv date, so everyone gets the same one.
+- **State:** records, the garage and settings live in `localStorage`. The daily pair and weather are computed from the Kyiv date, so everyone gets the same ones.
 
 ### Backend
 
@@ -128,4 +137,4 @@ Adding or removing cars can change today's daily pair.
 
 ## Credits
 
-Car specs and some records come from Wikipedia (CC BY-SA 4.0), photos from Wikimedia Commons. Engine recordings are CC BY 3.0, music is by Kevin MacLeod (CC BY 4.0). All authors are listed on [/credits](https://drag-402.vercel.app/credits).
+Car specs and some records come from Wikipedia (CC BY-SA 4.0), photos from Wikimedia Commons. Engine recordings are CC BY 3.0. Radio music is by Kevin MacLeod (CC BY 4.0); the house tracks at the finish are CC BY 3.0 and CC BY-SA 3.0. All authors are listed on [/credits](https://drag-402.vercel.app/credits).

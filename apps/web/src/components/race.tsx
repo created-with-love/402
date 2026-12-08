@@ -1,6 +1,6 @@
 "use client";
 
-import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, type Stage, TICK, tune } from "@402/core";
+import { type CatalogCar, type Duel, encodeDuel, QUARTER_MILE, Run, simulate, type Stage, TICK, tune, type Weather } from "@402/core";
 import Link from "next/link";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { challengeCode, isMine, rememberSent } from "@/lib/challenge";
@@ -8,22 +8,24 @@ import { type Drive, DRIVERS, planDrive, stepDriver } from "@/lib/rivals";
 import { loadBest, medalFor, saveBest } from "@/lib/best";
 import { title } from "@/lib/car";
 import { loadSide, saveSide } from "@/lib/choice";
-import { beep, CrowdSound, EngineSound, Mixer } from "@/lib/engine-sound";
+import { beep, CrowdSound, EngineSound, Mixer, PartyMusic } from "@/lib/engine-sound";
 import { CarCard } from "./car-card";
 import { Garage } from "./garage";
 import { Gauge, RevBar, ShiftLights } from "./gauge";
 import { FULL_REV, LAUNCH_NOTE, launchOf, revZone } from "@/lib/launch";
-import { coast, nearCrowd, PARTY, pace } from "@/lib/coast";
+import { coast, nearCrowd, nearStage, PARTY, pace } from "@/lib/coast";
 import { carThumb } from "@/lib/photos";
 import { loudness, type Look, loadMine, lookParam } from "@/lib/look";
+import { loadSky, rollWeather, saveSky, type SkyChoice, SKIES, skyLabel } from "@/lib/weather";
 import { FinishVideo } from "./finish-video";
 import { Intro } from "./intro";
 import { type Mode, StartDialog } from "./start-dialog";
 import { Summary } from "./summary";
-import { duckRadio } from "./radio";
+import { holdRadio } from "./radio";
 import { Share } from "./share";
 import { SpeedChart } from "./speed-chart";
 import { Track } from "./track";
+import { WeatherPicker } from "./weather-picker";
 
 const COLORS = ["var(--car-a)", "var(--car-b)"] as const;
 const LIGHTS = 3;
@@ -128,6 +130,8 @@ interface Props {
   /** Суперник повторює записаний заїзд */
   duel?: Duel;
   rivalReaction?: number;
+  /** Погода дня; у дуелі вона записана у виклику, у вільному заїзді її обирають */
+  weather?: Weather;
   /** total: реакція разом із 402 м, null на фальстарті */
   onResult?: (total: number | null, won: boolean) => void;
   /** Зелений: від цієї миті спроба рахується, навіть якщо закрити сторінку */
@@ -142,11 +146,14 @@ interface Props {
   extra?: ReactNode;
 }
 
-export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, challenge = false, looks: given, extra }: Props) {
+export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, weather: fixedSky = duel?.weather, onResult, onGreen, bracket: startBracket = false, challenge = false, looks: given, extra }: Props) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
   const [a, setA] = useState(() => pick(mine, DEFAULTS[0]));
   const [other, setB] = useState(() => pick(rival, DEFAULTS[1]));
   const b = challenge ? a : other;
+  const [choice, setChoice] = useState<SkyChoice>(fixedSky ?? "clear");
+  /** Погода останнього або наступного заїзду: для «Випадкової» вже те, що випало */
+  const [weather, setWeather] = useState<Weather>(fixedSky ?? "clear");
   const [mode, setMode] = useState<Mode>("manual");
   const [sound, setSound] = useState(true);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -163,14 +170,16 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   useEffect(() => {
     if (!duel) return setOwn(false);
     const code = encodeDuel(duel, duel.result.quarterMile);
-    const record = loadBest(a, duel.stage);
+    const record = loadBest(a, duel.stage, duel.weather ?? "clear");
     setOwn(isMine(code) || Boolean(record && encodeDuel(record, record.result.quarterMile) === code));
     // Лише під час відкриття: новий рекорд не робить привида чужим
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [duel]);
   const [best, setBest] = useState<Duel | null>(null);
+  const latest = best;
   const session = useRef<Session | null>(null);
   const audio = useRef<Mixer | null>(null);
+  const party = useRef<PartyMusic | null>(null);
   const arena = useRef<HTMLElement>(null);
   const starting = useRef(false);
   /** Кнопка або клавіша газу зараз натиснута */
@@ -198,17 +207,17 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   useEffect(() => {
     report.current = { onResult, onGreen };
   });
-  useEffect(() => setBest(loadBest(a, stages[0])), [a, stages]);
-  const ideal = useMemo(() => simulate(pair[0]).quarterMile, [pair]);
+  useEffect(() => setBest(loadBest(a, stages[0], weather)), [a, stages, weather]);
+  const ideal = useMemo(() => simulate(pair[0], { weather }).quarterMile, [pair, weather]);
   const [bracketOn, setBracketOn] = useState(startBracket);
   /** null: щоразу інший водій */
   const [driver, setDriver] = useState<string | null>(null);
   const [drive, setDrive] = useState<Drive | null>(null);
   const [named, setNamed] = useState<number | null>(null);
-  useEffect(() => setNamed(null), [pair]);
+  useEffect(() => setNamed(null), [pair, weather]);
   const bracket = bracketOn && manual && !locked && !challenge;
   // Суперник перемикає ідеально, тож називає трохи зухвалий час: ця десята лишається гравцеві на помилки
-  const rivalDial = useMemo(() => Math.round((simulate(pair[1]).quarterMile - 0.1) * 100) / 100, [pair]);
+  const rivalDial = useMemo(() => Math.round((simulate(pair[1], { weather }).quarterMile - 0.1) * 100) / 100, [pair, weather]);
   // Підказка: власний рекорд на 402 м, а без нього ідеал моделі
   const dial = named ?? Math.floor((best ? best.result.quarterMile : ideal) * 20) / 20;
   /** На скільки секунд суперник стартує пізніше за гравця; менше нуля, якщо раніше */
@@ -224,7 +233,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     if (next === "foul" || next === "dnf") s.crowd?.shout("foul", 0.9);
     s.crowd?.stop(next === "done" ? 6 : next === "foul" || next === "dnf" ? 4 : 0.3);
     session.current = null;
-    duckRadio(false);
+    // Доїхали до вечірки: музика грає далі
+    if (next !== "done") party.current?.stop();
     setPhase(next);
   }, []);
 
@@ -239,7 +249,6 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     () => () => {
       const s = session.current;
       if (s) {
-        duckRadio(false);
         cancelAnimationFrame(s.raf);
         s.sounds.forEach((x) => x.stop());
         s.crowd?.stop(0.1);
@@ -250,6 +259,27 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     },
     [],
   );
+
+  useEffect(() => {
+    holdRadio(true);
+    return () => holdRadio(false);
+  }, []);
+
+  // Ролик фінішу має свій звук
+  useEffect(() => party.current?.update(video ? 0 : 1, 0.3), [video]);
+
+  useEffect(() => {
+    if (locked) return;
+    const saved = loadSky();
+    setChoice(saved);
+    setWeather(saved === "random" ? rollWeather() : saved);
+  }, [locked]);
+
+  function pickSky(next: SkyChoice) {
+    setChoice(next);
+    setWeather(next === "random" ? rollWeather() : next);
+    saveSky(next);
+  }
 
   useEffect(() => {
     if (audio.current) audio.current.master.gain.value = sound ? VOLUME : 0;
@@ -277,6 +307,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
   function reset() {
     end("idle");
+    party.current?.stop();
+    party.current = null;
     setPhase("idle");
     setFrame(null);
     setFinish(null);
@@ -318,7 +350,12 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   }
 
   /** З гаража спершу питаємо, як їдемо; у виклику й дні режим один. */
-  const launch = () => (fixedRide ? void start() : setAsk(true));
+  const launch = () => {
+    if (fixedRide) return void start();
+    // Тренування їде за ясної погоди, а вікно має показати обрану
+    setWeather(choice === "random" ? rollWeather() : choice);
+    setAsk(true);
+  };
 
   async function start(train = false) {
     const chosen: Mode = train ? "manual" : mode;
@@ -327,6 +364,9 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     const dialed = bracket && !train;
     const lead = dialed ? head : 0;
     if (train) setBracketOn(false);
+    // Названий час рахувався для погоди, що вже випала
+    const sky = fixedSky ?? (train ? "clear" : choice !== "random" ? choice : dialed ? weather : rollWeather());
+    const best = sky === weather ? latest : loadBest(a, stages[0], sky);
     setAsk(false);
     setMode(chosen);
     if (!fixedRide) localStorage.setItem("mode", chosen);
@@ -334,7 +374,6 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     const coach = chosen === "manual" && !dialed && (train || !localStorage.getItem("coached"));
     setCoaching(coach);
     starting.current = true;
-    duckRadio(true);
     if (!noAudio) {
       try {
         audio.current ??= await Mixer.create(sound ? VOLUME : 0);
@@ -350,6 +389,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     void mixer?.ctx.resume();
 
     reset();
+    setWeather(sky);
+    party.current = mixer && new PartyMusic(mixer);
     // Реванш їде з тим самим названим часом, навіть якщо рекорд змінився
     if (dialed) setNamed(dial);
     const begin = performance.now();
@@ -360,7 +401,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     setDrive(plan);
     const s: Session = {
       drive: plan,
-      runs: pair.map((c, i) => new Run(c, i && chosen === "manual" ? (plan?.launch ?? duel?.launch) : 0)),
+      runs: pair.map((c, i) => new Run(c, i && chosen === "manual" ? (plan?.launch ?? duel?.launch) : 0, sky)),
       // Суперник далі від мікрофона, щоб власний мотор було добре чути
       sounds: mixer ? pair.map((c, i) => new EngineSound(mixer, c.engine, i ? 0.6 : -0.1, i ? 0.2 : 1, loudness(looks[i], stages[i]))) : [],
       crowd: mixer && new CrowdSound(mixer),
@@ -375,7 +416,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       reaction: chosen === "manual" ? null : 0,
       held: null,
       raf: 0,
-      ghost: chosen === "manual" && best ? new Run(pair[0], best.launch) : null,
+      ghost: chosen === "manual" && best ? new Run(pair[0], best.launch, sky) : null,
       done: false,
       coach,
       jitter: Math.random() * COACH_JITTER_MS,
@@ -449,6 +490,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       setFrame(next);
       const { x } = next.cars[0];
       s.crowd?.update(nearCrowd(x));
+      if (x > QUARTER_MILE - 15) party.current?.update(nearStage(x));
       if (s.cheered === 0 && x > 0.5) {
         s.cheered = 1;
         s.crowd?.shout("go", 0.65);
@@ -465,13 +507,12 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         if (chosen === "manual") localStorage.setItem("coached", "1");
         if (chosen === "manual" && (!best || my < best.total)) {
           const result = own.result();
-          const ghost = { slug: a.slug, stage: stages[0], reaction: s.reaction ?? 0, shiftTicks: result.shiftTicks, launch: own.launch };
+          const ghost = { slug: a.slug, stage: stages[0], reaction: s.reaction ?? 0, shiftTicks: result.shiftTicks, launch: own.launch, weather: sky };
           saveBest(ghost, result.quarterMile);
           setBest({ ...ghost, result, total: my });
         }
         report.current.onResult?.(my, my < their);
         setPhase("done");
-        duckRadio(false);
       }
       if (s.done && next.cars.every((c) => c.kmh <= 0)) end("done");
       else s.raf = requestAnimationFrame(loop);
@@ -530,7 +571,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     }
     // Рівно мілісекунди: так само реакція записується у виклик
     s.reaction = Math.round(now - s.green) / 1000;
-    const launch = launchOf(s.runs[0].car as CatalogCar, (now - s.held) / 1000);
+    const launch = launchOf(s.runs[0].car as CatalogCar, (now - s.held) / 1000, s.runs[0].weather);
     s.runs[0].launch = launch;
     setNote(LAUNCH_NOTE[launch]);
     if (launch === 2) celebrate(s, "Ідеальний старт");
@@ -582,18 +623,19 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const gap = totals ? Math.abs(totals[0] - totals[1]) : 0;
 
   // Старт на обертах рахується до старту, а не до передач
-  const launched = useMemo(() => (finish ? simulate(pair[0], { launch: finish.runs[0].launch }).quarterMile : ideal), [finish, pair, ideal]);
+  const launched = useMemo(() => (finish ? simulate(pair[0], { launch: finish.runs[0].launch, weather }).quarterMile : ideal), [finish, pair, ideal, weather]);
   // Перевірка проганяє фізику, тож не на кожен кадр
   const code = useMemo(() => (challenge && best?.slug === a.slug ? challengeCode(best, best.result.quarterMile, a) : null), [challenge, best, a]);
   // Друг побачить твою машину такою, як у гаражі
   const withLook = myLook ? `&l=${lookParam({ ...myLook, stage: stages[0] })}` : "";
+  const inSky = weather === "clear" ? "" : `, ${SKIES[weather].name.toLowerCase()}`;
   const send = challenge && best && (
     code ? (
       <Share
         key={code}
         big
         path={`/race?d=${code}${withLook}`}
-        label={`Надіслати виклик: ${best.total.toFixed(2)} с`}
+        label={`Надіслати виклик: ${best.total.toFixed(2)} с${inSky}`}
         copied="Скопійовано. Встав у чат другові"
         onShared={() => rememberSent(code)}
       />
@@ -602,7 +644,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     )
   );
   const award = finish && totals ? medalFor(totals[0] - ideal) : null;
-  const runCode = finish && results ? encodeDuel({ slug: a.slug, stage: stages[0], reaction: finish.reaction, shiftTicks: results[0].shiftTicks, launch: finish.runs[0].launch }, results[0].quarterMile) : "";
+  const runCode = finish && results ? encodeDuel({ slug: a.slug, stage: stages[0], reaction: finish.reaction, shiftTicks: results[0].shiftTicks, launch: finish.runs[0].launch, weather }, results[0].quarterMile) : "";
   const held = best && medalFor(best.total - ideal);
   const racing = phase !== "idle";
   // Відповідь має сенс, лише коли виклик побито
@@ -624,7 +666,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
   return (
     <>
-    <div className="space-y-5">
+    <div data-race className="space-y-5">
       <div className={`flex flex-wrap items-center gap-2 phone:gap-1.5 ${racing ? "phone:hidden" : ""}`}>
         <button aria-pressed={sound && !noAudio} disabled={noAudio} onClick={() => setSound(!sound)} className="chip">
           {noAudio ? "Звук недоступний" : sound ? <>Звук<span className="phone:hidden"> заїзду</span></> : <><span className="phone:hidden">Заїзд без звуку</span><span className="hidden phone:inline">Без звуку</span></>}
@@ -638,6 +680,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           <p className="mx-auto mt-2 max-w-xl text-balance text-muted">
             Обери авто й проїдь 402&nbsp;м якнайкраще. Друг отримає посилання й поїде на такому самому авто проти запису твого найкращого заїзду.
           </p>
+          <div className="mt-4"><WeatherPicker value={choice} onChange={pickSky} /></div>
           <button onClick={launch} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
           {best && <div className="mt-4">{send}</div>}
         </div>
@@ -648,7 +691,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           <h1 className="display text-3xl sm:text-5xl">{own ? "Твій привид:" : rivalLook?.name ? `${rivalLook.name} кидає виклик: побий` : "Виклик: побий"} {duel.total.toFixed(2)}&nbsp;с</h1>
           {own && <p className="mt-2 font-semibold">Поруч їде запис твого заїзду. Обжени себе, а посилання можна надіслати другові.</p>}
           <p className="mt-2 text-balance text-muted">
-            Авто однакові, тож вирішують старт і передачі. У записі: реакція {duel.reaction.toFixed(2)}&nbsp;с, 402 м за {duel.result.quarterMile.toFixed(2)}&nbsp;с.
+            Авто однакові, тож вирішують старт і передачі. У записі: реакція {duel.reaction.toFixed(2)}&nbsp;с, 402 м за {duel.result.quarterMile.toFixed(2)}&nbsp;с. Погода: {skyLabel(weather)}.
           </p>
           <button onClick={launch} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
         </div>
@@ -664,7 +707,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           </div>
           {best && held && manual && !challenge && (
             <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm tabular-nums">
-              <span>Твій рекорд: <b>{best.total.toFixed(2)}&nbsp;с</b> {held.medal?.icon}{held.next && <span className="text-muted"> до {held.next.goal} {held.next.gap.toFixed(2)}&nbsp;с</span>}</span>
+              <span>Твій рекорд{inSky}: <b>{best.total.toFixed(2)}&nbsp;с</b> {held.medal?.icon}{held.next && <span className="text-muted"> до {held.next.goal} {held.next.gap.toFixed(2)}&nbsp;с</span>}</span>
               {!locked && <Link href={`/race?d=${encodeDuel(best, best.result.quarterMile)}`} className="chip">Проти свого привида</Link>}
             </p>
           )}
@@ -676,7 +719,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       {racing && (
         <section ref={arena} className="overflow-hidden rounded-2xl bg-panel">
           <div className="relative">
-            <Track cars={pair} state={shown.cars} stages={stages} looks={looks} perfect={hit?.n ?? 0} colors={COLORS} confetti={Boolean(finish) && (won || !manual)} />
+            <Track cars={pair} state={shown.cars} stages={stages} looks={looks} weather={weather} perfect={hit?.n ?? 0} colors={COLORS} confetti={Boolean(finish) && (won || !manual)} />
             {cue && (
               <p aria-live="polite" className={`display pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[92%] text-balance rounded-xl px-5 py-2 text-center text-2xl leading-tight sm:text-4xl flat:top-2 flat:text-xl ${hot ? "cue-hot bg-accent text-[#140500]" : "bg-black/75 text-white"}`}>
                 {cue}
@@ -717,7 +760,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           </div>
 
           <div className="space-y-4 p-4 sm:p-5 phone:space-y-2 phone:py-3 flat:py-2">
-            {manual && busy && shown.cars[0].x === 0 ? <RevBar held={shown.held ?? 0} zone={revZone(a)} /> : manual && <ShiftLights rpm={shown.cars[0].rpm} shiftAt={shiftPoints[shown.cars[0].gear - 1] ?? Infinity} moving={phase === "running" && shown.cars[0].kmh > 0} />}
+            {manual && busy && shown.cars[0].x === 0 ? <RevBar held={shown.held ?? 0} zone={revZone(a, weather)} /> : manual && <ShiftLights rpm={shown.cars[0].rpm} shiftAt={shiftPoints[shown.cars[0].gear - 1] ?? Infinity} moving={phase === "running" && shown.cars[0].kmh > 0} />}
             <div className="grid grid-cols-2 items-center gap-4 md:grid-cols-[1fr_1.3fr_1fr] phone:gap-y-2 flat:grid-cols-[1fr_1.3fr_1fr]">
               {pair.map((car, i) => (
                 <div key={i} className={`min-w-0 text-center ${i ? "md:order-3 flat:order-3" : ""}`}>
@@ -746,7 +789,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                   {phase === "foul" && "Фальстарт! Дочекайся зеленого."}
                   {phase === "dnf" && "Не доїхали. Наступного разу пощастить!"}
                   {phase === "lights" && lights === 0 && head < 0 && "Суперник повільніший і рушає першим. Чекай на свій світлофор"}
-                  {busy && note}
+                  {busy && (note || (phase === "lights" && (lights > 0 || head >= 0) && skyLabel(weather)))}
                   {phase === "done" &&
                     totals &&
                     (breakout && finish && results ? `Зашвидко! Названо ${finish.dial!.toFixed(2)}, проїхано ${results[0].quarterMile.toFixed(2)} с` : gap < 0.005 ? "Нічия!" : duel ? `${own ? (won ? "Себе обігнано" : "Привид швидший") : won ? "Виклик побито" : "Запис швидший"}: ${totals[0].toFixed(2)} проти ${totals[1].toFixed(2)} с` : `${won ? "Перемога" : manual ? "Поразка" : "Перемога суперника"}: ${fullTitle(won ? a : b)}, відрив ${gap.toFixed(2)} с`)}
@@ -760,7 +803,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                   <div className="flex flex-wrap items-center justify-center gap-3 phone:hidden">
                     <button onClick={() => start()} className="cta px-10 py-3 text-xl">Ще раз</button>
                     {locked ? <Link href="/race" className="chip">Вільний заїзд</Link> : <button onClick={reset} className="chip">Змінити авто</button>}
-                    {!fixedRide && <button onClick={() => { reset(); setAsk(true); }} className="chip">Змінити режим</button>}
+                    {!fixedRide && <button onClick={() => { reset(); launch(); }} className="chip">Змінити режим або погоду</button>}
                   </div>
                 )}
                 {phase === "done" && manual && results && totals && finish && (
@@ -796,7 +839,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
       {phase === "done" && results && finish && (
         <section className="grid gap-6 rounded-2xl bg-panel p-4 sm:p-5 md:grid-cols-2">
-          <SpeedChart cars={pair} shifts={results.map((r) => r.shiftTicks)} launches={finish.runs.map((r) => r.launch)} colors={COLORS} names={pair.map(fullTitle)} />
+          <SpeedChart cars={pair} shifts={results.map((r) => r.shiftTicks)} launches={finish.runs.map((r) => r.launch)} weather={weather} colors={COLORS} names={pair.map(fullTitle)} />
           <table className="w-full self-start text-sm">
             <thead>
               <tr className="text-left text-muted">
@@ -807,6 +850,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
               </tr>
             </thead>
             <tbody className="tabular-nums [&_td]:border-t [&_td]:border-line [&_td]:py-2 [&_td]:pr-2">
+              <tr><td>Погода</td><td colSpan={2}>{skyLabel(weather)}</td></tr>
               <tr className="font-bold"><td>402 м</td>{results.map((r, i) => <td key={i}>{sec(r.quarterMile)}</td>)}</tr>
               {manual && <tr><td>Реакція</td><td>{sec(finish.reaction)}</td><td>{sec(finish.rival - finish.head)}</td></tr>}
               {manual && totals && <tr><td>Разом із реакцією</td>{totals.map((t, i) => <td key={i}>{sec(i ? t - finish.head : t)}</td>)}</tr>}
@@ -863,6 +907,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
             </p>
             <button onClick={swap} className="chip shrink-0">Поміняти</button>
           </div>
+          <div className="mb-4 phone:mb-3"><WeatherPicker value={choice} onChange={pickSky} reveal={bracket ? skyLabel(weather) : undefined} /></div>
       {bracket && (
         <div className="space-y-2 rounded-2xl bg-panel p-4 text-center phone:p-3">
           <div className="flex items-center justify-center gap-4">

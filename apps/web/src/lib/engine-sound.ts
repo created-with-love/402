@@ -1,3 +1,4 @@
+import { party } from "./audio-credits";
 import type { EngineSpec, RunState, Stage } from "@402/core";
 
 type BankName = "r4" | "r5" | "r6";
@@ -215,6 +216,51 @@ export class CrowdSound {
     const now = this.out.context.currentTime;
     this.out.gain.setTargetAtTime(0, now, fade / 4);
     this.loop?.stop(now + fade * 2);
+    setTimeout(() => this.out.disconnect(), fade * 2000);
+  }
+}
+
+let lastTrack = "";
+
+/** Діджей на вечірці: випадковий house, здалеку глухий і тихий, біля сцени на повну. */
+export class PartyMusic {
+  private readonly out: GainNode;
+  private readonly tone: BiquadFilterNode;
+  private source: AudioBufferSourceNode | null = null;
+  private stopped = false;
+
+  constructor(private readonly mixer: Mixer) {
+    const { ctx, master } = mixer;
+    this.out = new GainNode(ctx, { gain: 0 });
+    this.tone = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 300, Q: 0.5 });
+    // Знімаємо басову полицю мікшера: вона для моторів, а трек уже зведений
+    this.tone.connect(new BiquadFilterNode(ctx, { type: "lowshelf", frequency: 160, gain: -7 })).connect(this.out).connect(master);
+    const fresh = party.filter((t) => t.file !== lastTrack);
+    lastTrack = fresh[Math.floor(Math.random() * fresh.length)].file;
+    // Вантажиться під час заїзду, до фінішу встигає
+    decode(ctx, lastTrack, "/party", "m4a").then((buffer) => {
+      if (this.stopped) return;
+      this.source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
+      this.source.connect(this.tone);
+      this.source.start();
+    }, () => {});
+  }
+
+  /** near від 0 до 1: наскільки близько сцена */
+  update(near: number, smooth = 0.12) {
+    if (this.stopped) return;
+    const now = this.mixer.ctx.currentTime;
+    this.out.gain.setTargetAtTime(near ** 1.6, now, smooth);
+    this.tone.frequency.setTargetAtTime(300 * 60 ** near, now, smooth);
+  }
+
+  stop(fade = 0.25) {
+    if (this.stopped) return;
+    this.stopped = true;
+    const now = this.mixer.ctx.currentTime;
+    this.out.gain.cancelScheduledValues(now);
+    this.out.gain.setTargetAtTime(0, now, fade / 3);
+    this.source?.stop(now + fade * 2);
     setTimeout(() => this.out.disconnect(), fade * 2000);
   }
 }

@@ -39,7 +39,7 @@ export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets
   const [state, setState] = useState<"rec" | "done" | "failed">("rec");
   const [take, setTake] = useState(0);
   // Батько перемальовується, а ролик знімає те, що було під час відкриття
-  const [shot] = useState({ cars, stages, looks, colors, offsets, headline, won, volume, runs: runs.map((r) => ({ launch: r.launch as Launch, result: r.result() })) });
+  const [shot] = useState({ cars, stages, looks, colors, offsets, headline, won, volume, runs: runs.map((r) => ({ launch: r.launch as Launch, weather: r.weather, result: r.result() })) });
 
   useEffect(() => dialog.current?.showModal(), []);
   useEffect(() => () => void (file && URL.revokeObjectURL(file.url)), [file]);
@@ -52,7 +52,7 @@ export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets
     const display = style.getPropertyValue("--font-exo") || "system-ui";
     const body = style.getPropertyValue("--font-manrope") || "system-ui";
     const totals = shot.runs.map((r, i) => r.result.quarterMile + shot.offsets[i]);
-    const replay = shot.runs.map((r, i) => new Run(shot.cars[i], r.launch));
+    const replay = shot.runs.map((r, i) => new Run(shot.cars[i], r.launch, r.weather));
     const stageCanvas = document.createElement("canvas");
     const scene = new Scene(stageCanvas, matchMedia("(prefers-reduced-motion: reduce)").matches, { w: W, h: SCENE.h });
     let stopped = false;
@@ -99,7 +99,7 @@ export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets
     };
 
     const paint = (cars: TrackCar[], over: boolean, now: number) => {
-      scene.draw({ cars: shot.cars, stages: shot.stages, looks: shot.looks, state: cars, demo: true, confetti: shot.won, colors: palette }, now);
+      scene.draw({ cars: shot.cars, stages: shot.stages, looks: shot.looks, weather: shot.runs[0].weather, state: cars, demo: true, confetti: shot.won, colors: palette }, now);
       g.fillStyle = "#08090c";
       g.fillRect(0, 0, W, H);
       g.drawImage(stageCanvas, 0, SCENE.y);

@@ -15,7 +15,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const duel = d === undefined ? null : decodeDuel(String(d), cars);
   const car = duel && cars.find((c) => c.slug === duel.slug);
   if (!duel || !car) return { title: "Заїзд" };
-  return duelCard(String(d), duel.total, car, decodeLook(l, cars));
+  return duelCard(String(d), duel.total, duel.weather ?? "clear", car, decodeLook(l, cars));
 }
 
 export default async function RacePage({ searchParams }: { searchParams: Search }) {

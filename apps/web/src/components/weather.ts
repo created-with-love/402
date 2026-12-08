@@ -1,20 +1,14 @@
-import { hash, kyivDate } from "@/lib/day";
+import type { Weather } from "@402/core";
 import { drawPeople, limb, line } from "./crowd";
 
 type G = CanvasRenderingContext2D;
-export type Weather = "clear" | "rain" | "snow" | "fog";
-
-/** Погода дня, однакова для всіх. Лише картинка: на час вона не впливає. */
-export function todayWeather(date = kyivDate()): Weather {
-  const winter = [12, 1, 2].includes(Number(date.slice(5, 7)));
-  return (["clear", winter ? "snow" : "rain", "fog", winter ? "snow" : "rain"] as const)[(hash(`${date} weather`) >>> 9) % 4];
-}
 
 export const SKY: Record<Weather, [string, string, string]> = {
   clear: ["#060912", "#141a31", "#5a2416"],
   rain: ["#06080c", "#111a24", "#24343f"],
   snow: ["#0a0d16", "#1a2136", "#4a4560"],
-  fog: ["#0c0d12", "#22242c", "#4b443f"],
+  cool: ["#040a16", "#0d2342", "#2c5a78"],
+  heat: ["#1b0a1c", "#5a1c2c", "#d9601f"],
 };
 
 const frac = (n: number) => n - Math.floor(n);
@@ -58,19 +52,46 @@ export function drawRoadside(g: G, sx: (m: number) => number, road: number, scal
   for (const people of GROUPS) drawPeople(g, people, sx, road + 8, scale, w, time, 0.8);
 }
 
-/** Опади й туман поверх траси. travel: пройдені метри, щоб краплі летіли назустріч. */
-export function drawWeather(g: G, weather: Weather, w: number, h: number, time: number, travel: number, kmh: number, mist: HTMLCanvasElement) {
-  if (weather === "clear") return;
-  if (weather === "fog") {
-    g.globalAlpha = 0.13;
-    for (let k = 0; k < 7; k++) {
-      const size = w * 0.55;
-      const x = frac(k * 0.37 - time * 0.006 - travel * 0.0012) * (w + size) - size;
-      g.drawImage(mist, x, h * (0.28 + (k % 3) * 0.12), size, h * 0.42);
-    }
-    g.globalAlpha = 1;
-    return;
+/** Велике призахідне сонце за містом. */
+export function drawSun(g: G, w: number, road: number) {
+  const [x, y, r] = [w * 0.66, road * 0.62, road * 0.3];
+  const glow = g.createRadialGradient(x, y, r * 0.5, x, y, r * 2.6);
+  glow.addColorStop(0, "rgb(255 170 70 / 0.55)");
+  glow.addColorStop(1, "rgb(255 120 40 / 0)");
+  g.fillStyle = glow;
+  g.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2);
+  g.fillStyle = "#ffb454";
+  g.beginPath();
+  g.arc(x, y, r, 0, 7);
+  g.fill();
+}
+
+/** Сніг на узбіччі й між смугами; колії накатані до асфальту. */
+export function drawSnowRoad(g: G, w: number, h: number, road: number, lanes: number[]) {
+  g.fillStyle = "#8f9bb3";
+  g.fillRect(-8, road - 4, w + 16, h - road + 12);
+  g.fillStyle = "rgb(225 234 250 / 0.5)";
+  g.fillRect(-8, road - 4, w + 16, 9);
+  g.fillRect(-8, h * 0.735, w + 16, 10);
+  g.fillStyle = "rgb(38 43 58 / 0.6)";
+  for (const y of lanes) g.fillRect(-8, y - 9, w + 16, 13);
+}
+
+/** Гаряче повітря тремтить над асфальтом. */
+function drawHaze(g: G, w: number, h: number, time: number) {
+  g.lineWidth = 5;
+  for (let k = 0; k < 5; k++) {
+    g.strokeStyle = `rgb(255 190 120 / ${0.09 - k * 0.013})`;
+    g.beginPath();
+    for (let x = -10; x <= w + 20; x += 18) g.lineTo(x, h * (0.57 + k * 0.035) + Math.sin(x * 0.035 + time * (3 + k * 0.6) + k * 2) * 3.5);
+    g.stroke();
   }
+}
+
+/** Опади й марево поверх траси. travel: пройдені метри, щоб краплі летіли назустріч. */
+export function drawWeather(g: G, weather: Weather, w: number, h: number, time: number, travel: number, kmh: number) {
+  if (weather === "heat") return drawHaze(g, w, h, time);
+  if (weather !== "rain" && weather !== "snow") return;
   const rain = weather === "rain";
   const count = Math.min(90, Math.round(w / 9));
   // Що швидше авто, то похиліше летить

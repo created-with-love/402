@@ -50,7 +50,7 @@ export function StartDialog({ ride, onRide, onStart, onClose, children }: { ride
           ))}
         </div>
         {children}
-        <button ref={go} onClick={onStart} className="cta mt-5 w-full py-4 text-2xl phone:mt-3 phone:py-3">На старт</button>
+        <button ref={go} onClick={onStart} className="cta sticky bottom-3 z-10 mt-5 w-full py-4 text-2xl phone:mt-3 phone:py-3">На старт</button>
       </div>
     </dialog>
   );

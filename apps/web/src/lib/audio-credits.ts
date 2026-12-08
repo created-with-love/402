@@ -20,6 +20,15 @@ export const crowd = [
   { title: "Slow starting applause", author: "stephan", license: "Public domain", page: yt("Slow_starting_applause.ogg") },
 ];
 
+/** House біля сцени на фініші. Вирізано по 32 такти, вирівняно гучність; файли в public/party. */
+export const party = [
+  { file: "deep", title: "Deep", author: "Lukas", license: "CC BY 3.0", page: yt("Lukas_-_Deep.ogg") },
+  { file: "keys", title: "Lukas Keys", author: "Lukas", license: "CC BY 3.0", page: yt("Lukas_-_Lukas_Keys.mp3") },
+  { file: "instrumental", title: "House Music Instrumental", author: "Antti Luode", license: "CC BY 3.0", page: yt("House_Music_Instrumental_(Antti_Luode).mp3") },
+  { file: "waking-up", title: "Waking Up", author: "Audial", license: "CC BY-SA 3.0", page: yt("Audial_-_Waking_Up.ogg") },
+  { file: "fly-high", title: "Fly High", author: "Casey", license: "CC BY-SA 3.0", page: yt("Casey_-_Fly_High.ogg") },
+];
+
 /** Адреса тексту ліцензії; CC0 і Public domain її не потребують. */
 export const licenseUrl = (name: string) => {
   const [, kind, version] = /^CC (BY(?:-SA)?) ([\d.]+)$/.exec(name) ?? [];

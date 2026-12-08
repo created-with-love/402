@@ -1,6 +1,6 @@
 "use client";
 
-import { type CatalogCar, Run, TICK } from "@402/core";
+import { type CatalogCar, Run, TICK, type Weather } from "@402/core";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { coast, pace } from "@/lib/coast";
@@ -10,6 +10,8 @@ const COLORS = ["var(--car-a)", "var(--car-b)"] as const;
 /** Скільки авто стоять серед глядачів і скільки чекаємо після фінішу, с */
 const STAGE = 2.5;
 const AFTER = 15;
+/** Погода по колу. Без снігу: там їдуть задовго для першого екрана */
+const SKIES: Weather[] = ["clear", "rain", "cool", "heat"];
 
 const cars = (runs: Run[], t = 0): TrackCar[] =>
   runs.map((run) => {
@@ -21,12 +23,13 @@ const cars = (runs: Run[], t = 0): TrackCar[] =>
 export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number }) {
   const [round, setRound] = useState(0);
   const pair = pairs[round % pairs.length];
+  const weather = SKIES[round % SKIES.length];
   const still = useMemo(() => ({ t: 0, cars: cars(pair.map((c) => new Run(c))) }), [pair]);
   const [frame, setFrame] = useState<{ pair: CatalogCar[]; t: number; cars: TrackCar[] } | null>(null);
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const runs = pair.map((c) => new Run(c));
+    const runs = pair.map((c) => new Run(c, 0, weather));
     let raf = 0;
     let t = -STAGE;
     let last = performance.now();
@@ -45,7 +48,7 @@ export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number })
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [pair, round]);
+  }, [pair, round, weather]);
 
   const shown = frame?.pair === pair ? frame : still;
   return (
@@ -63,7 +66,7 @@ export function Hero({ pairs, count }: { pairs: CatalogCar[][]; count: number })
           </p>
         </div>
       </div>
-      <Track cars={pair} state={shown.cars} colors={COLORS} demo />
+      <Track cars={pair} state={shown.cars} weather={weather} colors={COLORS} demo />
     </section>
   );
 }

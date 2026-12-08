@@ -1,11 +1,11 @@
-import { type CatalogCar, QUARTER_MILE, type Stage } from "@402/core";
+import { type CatalogCar, QUARTER_MILE, type Stage, type Weather } from "@402/core";
 import { title } from "@/lib/car";
 import { modelOf, paints } from "@/lib/car-models";
 import { type Look, loudness, poseOf } from "@/lib/look";
 import { PARTY } from "@/lib/coast";
 import { drawPeople, STARTERS } from "./crowd";
 import { drawModel } from "./draw-car";
-import { drawRoadside, drawStars, drawWeather, SKY, todayWeather } from "./weather";
+import { drawRoadside, drawSnowRoad, drawStars, drawSun, drawWeather, SKY } from "./weather";
 import { drawConfetti, drawFinish, drawParty, drawSigns } from "./party";
 
 export interface TrackCar {
@@ -24,6 +24,7 @@ export interface View {
   /** Власний вигляд авто, якщо він є */
   looks?: readonly (Look | null | undefined)[];
   state: TrackCar[];
+  weather: Weather;
   /** Показ на головній: підписи без «Ти» і «Суперник» */
   demo: boolean;
   confetti?: boolean;
@@ -90,9 +91,9 @@ export class Scene {
   private readonly g: CanvasRenderingContext2D;
   private readonly smoke = blob("205 210 222");
   private readonly lamp = blob("255 190 110");
-  private readonly weather = todayWeather();
+  private weather: Weather = "clear";
   /** На мокрому відбиття яскравіші й з-під коліс летить вода або сніг */
-  private readonly wet = this.weather === "rain" || this.weather === "snow" ? 1 : 0;
+  private wet = 0;
   private puffs: Puff[] = [];
   private sparks: Spark[] = [];
   private skids: { lane: number; from: number; to: number }[] = [];
@@ -116,8 +117,10 @@ export class Scene {
     this.g = el.getContext("2d")!;
   }
 
-  draw({ cars, stages = [0, 0], looks = [], state, demo, confetti, perfect = 0, colors }: View, now: number) {
+  draw({ cars, stages = [0, 0], looks = [], state, weather, demo, confetti, perfect = 0, colors }: View, now: number) {
     const { el, g } = this;
+    this.weather = weather;
+    this.wet = weather === "rain" || weather === "snow" ? 1 : 0;
     const w = this.fixed?.w ?? el.clientWidth;
     const h = this.fixed?.h ?? el.clientHeight;
     if (!w || !h) return;
@@ -177,7 +180,7 @@ export class Scene {
     g.save();
     if (shake > 0.05) g.translate(Math.sin(now * 83) * shake, Math.sin(now * 97) * shake * 0.6);
 
-    this.backdrop(w, h, road, camera, sx, time);
+    this.backdrop(w, h, road, lanes, camera, sx, time);
     const joyGoal = me.x > PARTY - 45 || rival.x > PARTY - 25 ? 1 : 0;
     this.joy += (joyGoal - this.joy) * Math.min(1, dt * 2.5);
     const startHype = me.burnout ? 0.6 : me.x < 60 && now - this.launched < 4 ? 1 : 0.1;
@@ -233,12 +236,12 @@ export class Scene {
         g.globalAlpha = 1;
       }
     }
-    drawWeather(g, this.weather, w, h, time, this.calm ? 0 : me.x, me.kmh, this.smoke);
+    drawWeather(g, this.weather, w, h, time, this.calm ? 0 : me.x, me.kmh);
     this.speedLines(w, h, me, scale);
     g.restore();
 
     if (!this.calm && confetti) drawConfetti(g, w, h, now, this.joy);
-    this.labels({ cars, looks, state, demo, colors }, w, h, lanes, scale, sx);
+    this.labels({ cars, looks, state, weather, demo, colors }, w, h, lanes, scale, sx);
   }
 
   /** Ударна хвиля від ідеальної передачі */
@@ -281,7 +284,7 @@ export class Scene {
     else this.skids.push({ lane, from: wheel - 0.15, to: wheel + 0.15 });
   }
 
-  private backdrop(w: number, h: number, road: number, camera: number, sx: (m: number) => number, time: number) {
+  private backdrop(w: number, h: number, road: number, lanes: number[], camera: number, sx: (m: number) => number, time: number) {
     const { g } = this;
     const tones = SKY[this.weather];
     const sky = g.createLinearGradient(0, 0, 0, road);
@@ -291,7 +294,8 @@ export class Scene {
     g.fillStyle = sky;
     g.fillRect(-8, -8, w + 16, road + 8);
 
-    if (this.weather === "clear") drawStars(g, w, road, time);
+    if (this.weather === "clear" || this.weather === "cool") drawStars(g, w, road, time);
+    if (this.weather === "heat") drawSun(g, w, road);
 
     // Місто двома шарами паралакса
     for (const [depth, base, tone, lit] of [[0.35, 0.34, "#150f19", 0.12], [1, 0.2, "#0b0a10", 0.4]] as const) {
@@ -315,6 +319,7 @@ export class Scene {
     asphalt.addColorStop(1, "#252731");
     g.fillStyle = asphalt;
     g.fillRect(-8, road, w + 16, h - road + 8);
+    if (this.weather === "snow") drawSnowRoad(g, w, h, road, lanes);
     g.fillStyle = "#3b3f4e";
     g.fillRect(-8, road - 9, w + 16, 5);
 

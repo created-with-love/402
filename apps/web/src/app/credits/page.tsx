@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { crowd, licenseUrl, recordings } from "@/lib/audio-credits";
+import { crowd, licenseUrl, party, recordings } from "@/lib/audio-credits";
 import { type Photo, photos } from "@/lib/photos";
 import { tracks } from "@/lib/tracks";
 
@@ -36,6 +36,12 @@ export default function Credits() {
           {tracks.map((t) => t.title).join(", ")}: Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noreferrer" className={link}>incompetech.com</a>),{" "}
           <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={link}>CC BY 4.0</a>. Перекодовано в AAC, у Chill Wave додано плавний вступ і зменшено гучність.
         </p>
+        <p className="mt-4 max-w-2xl text-muted">House біля сцени на фініші, з Wikimedia Commons. Ми вирізали фрагменти, вирівняли гучність і приглушуємо їх здалеку; фрагменти лишаються під ліцензією оригіналу.</p>
+        <ul className="mt-3 space-y-1 text-sm">
+          {party.map((r) => (
+            <li key={r.page}><a href={r.page} target="_blank" rel="noreferrer" className={link}>{r.title}</a> <span className="text-muted">{r.author}, {licenseUrl(r.license) ? <a href={licenseUrl(r.license)} target="_blank" rel="noreferrer" className={link}>{r.license}</a> : r.license}</span></li>
+          ))}
+        </ul>
       </section>
 
       <section>

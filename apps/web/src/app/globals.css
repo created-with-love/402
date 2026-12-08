@@ -202,3 +202,6 @@ html:has(dialog[open]) {
 @media (prefers-reduced-motion: reduce) {
   .perfect { animation: perfect-calm 1s; }
 }
+
+/* На сторінці заїзду грає діджей, а не радіо */
+body:has([data-race]) [data-radio] { display: none; }
