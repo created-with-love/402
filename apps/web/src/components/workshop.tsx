@@ -1,0 +1,157 @@
+"use client";
+
+import { type CatalogCar, type Stage, tunable } from "@402/core";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { publishCar, removeCar } from "@/app/people/actions";
+import { title } from "@/lib/car";
+import { cleanName, encodeLook, loadMine, type Look, lookParam, type Part, PARTS, plainLook, saveMine } from "@/lib/look";
+import { CarPreview } from "./car-preview";
+import { Garage } from "./garage";
+import { Share } from "./share";
+
+const GROUPS: readonly (readonly [Part, string])[] = [["paint", "Фарба"], ["rim", "Диски"], ["rimColor", "Колір дисків"], ["stripe", "Смуга"], ["roof", "Дах"], ["wing", "Крило"], ["low", "Посадка"], ["glow", "Підсвітка"]];
+const TOKEN = "my-car-token";
+
+/** Майстерня: авто з каталогу, власний вигляд та ім'я. Чужа машина з посилання спершу лише показується. */
+export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; shared: Look | null; canPublish: boolean }) {
+  const [look, setLook] = useState<Look>(() => shared ?? plainLook(cars.find((c) => c.slug === "bmw-3-series-e46-330i")?.slug ?? cars[0].slug));
+  const [visiting, setVisiting] = useState(Boolean(shared));
+  const [picking, setPicking] = useState(false);
+  const [story, setStory] = useState("");
+  const [owner, setOwner] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
+  const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    const mine = loadMine(cars);
+    if (mine && shared && encodeLook(mine) === encodeLook(shared)) setVisiting(false);
+    else if (mine && !shared) setLook(mine);
+    setToken(localStorage.getItem(TOKEN));
+  }, [cars, shared]);
+
+  const car = cars.find((c) => c.slug === look.slug)!;
+  /** Кожна зміна одразу зберігається: окремої кнопки немає, тож нічого не загубиться. */
+  const change = (next: Partial<Look>) => {
+    const made = { ...look, ...next };
+    setLook(made);
+    saveMine(made);
+  };
+
+  async function publish() {
+    setSending(true);
+    const answer = await publishCar(encodeLook(look), story, owner).catch(() => ({ ok: false as const, error: "Немає зв'язку. Спробуй ще раз." }));
+    setSending(false);
+    if (!answer.ok) return setStatus(answer.error);
+    localStorage.setItem(TOKEN, answer.token);
+    setToken(answer.token);
+    setStatus("Надіслано! Машина з'явиться на сторінці після перевірки.");
+  }
+
+  async function remove() {
+    setSending(true);
+    const done = await removeCar(token).catch(() => false);
+    setSending(false);
+    if (!done) return setStatus("Не вдалося прибрати. Спробуй ще раз.");
+    localStorage.removeItem(TOKEN);
+    setToken(null);
+    setStatus("Машину прибрано зі сторінки гравців.");
+  }
+
+  if (visiting)
+    return (
+      <div className="mx-auto max-w-3xl space-y-5 text-center">
+        <h1 className="display text-4xl sm:text-6xl">{look.name || "Машина друга"}</h1>
+        <CarPreview car={car} look={look} className="h-64 rounded-2xl sm:h-96" />
+        <p className="text-lg text-muted">{title(car)} {car.generation}{look.stage ? `, Stage ${look.stage}` : ""}</p>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link href={`/race?vs=${lookParam(look)}`} className="cta px-10 py-4 text-2xl">Викликати на 402 м</Link>
+          <Link href="/garage" className="chip px-6 py-3 text-base text-ink">Зібрати свою</Link>
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="display text-4xl sm:text-6xl">Мій гараж</h1>
+          <p className="mt-1 text-muted">Збери свою машину. Вона їхатиме трасою саме такою, і друзі побачать її у виклику.</p>
+        </div>
+        <Link href={`/race?my=${lookParam(look)}`} className="cta px-10 py-3 text-xl">На заїзд</Link>
+      </div>
+      <div className="grid items-start gap-5 lg:grid-cols-[1.35fr_1fr]">
+        {/* На телефоні машина лишається на екрані, поки гортаєш деталі */}
+        <div className="contents lg:sticky lg:top-4 lg:block lg:space-y-4">
+          <div className="sticky top-0 z-10 overflow-hidden rounded-2xl shadow-2xl lg:static">
+            <CarPreview car={car} look={look} className="h-52 sm:h-96" />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-panel p-4">
+            <div>
+              <p className="display text-2xl">{title(car)}</p>
+              <p className="text-sm text-muted">{car.generation} · {car.engine.name}</p>
+            </div>
+            <button onClick={() => setPicking(true)} className="chip border-accent px-5 py-2 text-ink">Змінити авто</button>
+          </div>
+          <div className="rounded-2xl bg-panel p-4">
+            <Share path={`/garage?car=${lookParam(look)}`} text={`Глянь на мою машину: ${look.name.trim() || title(car)}`} label="Показати другові" />
+          </div>
+        </div>
+        <div className="space-y-5 rounded-2xl bg-panel p-4 sm:p-5">
+          <label className="block">
+            <span className="font-bold">Ім&apos;я машини або твій нік</span>
+            <input value={look.name} onChange={(e) => change({ name: cleanName(e.target.value) })} placeholder="Чорна пантера" className="mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-base placeholder:text-muted" />
+          </label>
+          <div role="group" aria-label="Тюнінг мотора">
+            <p className="mb-2 font-bold">Мотор</p>
+            <div className="flex flex-wrap gap-2">
+              {(["Сток", "Stage 1", "Stage 2"] as const).map((name, i) => (
+                <button key={name} disabled={i > 0 && !tunable(car)} aria-pressed={look.stage === i} onClick={() => change({ stage: i as Stage })} className="chip disabled:opacity-40">{name}</button>
+              ))}
+            </div>
+          </div>
+          {GROUPS.map(([part, label]) => (
+            <div key={part} role="group" aria-label={label}>
+              <p className="mb-2 font-bold">{label}{part === "paint" && <span className="font-normal text-muted">: {PARTS.paint[look.paint][0]}</span>}</p>
+              <div className="flex flex-wrap gap-2">
+                {PARTS[part].map(([name, value], i) =>
+                  part === "paint" ? (
+                    <button key={name} aria-pressed={look.paint === i} aria-label={name} title={name} onClick={() => change({ paint: i })} style={{ background: value! }} className="size-11 rounded-full border-2 border-line aria-pressed:outline-3 aria-pressed:outline-offset-2 aria-pressed:outline-accent" />
+                  ) : (
+                    <button key={name} aria-pressed={look[part] === i} onClick={() => change({ [part]: i })} className="chip inline-flex items-center gap-2">
+                      {value?.startsWith("#") && <span aria-hidden className="size-3.5 rounded-full border border-muted" style={{ background: value }} />}
+                      {name}
+                    </button>
+                  ),
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {canPublish && (
+        <section className="space-y-4 rounded-2xl border border-accent/60 bg-panel p-4 sm:p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <h2 className="display text-3xl">Показати всім</h2>
+            <Link href="/people" className="underline hover:text-accent">Авто гравців</Link>
+          </div>
+          {token ? (
+            <button disabled={sending} onClick={remove} className="chip disabled:opacity-50">Прибрати мою машину зі сторінки</button>
+          ) : (
+            <>
+              <label className="block">
+                <span className="text-sm text-muted">Коротка історія, її побачать усі. Без прізвищ, телефонів і справжніх номерів</span>
+                <textarea value={story} maxLength={140} rows={2} onChange={(e) => setStory(e.target.value)} placeholder="Брали для роботи, а вийшло як завжди" className="mt-2 w-full rounded-xl border border-line bg-bg px-4 py-3 text-base placeholder:text-muted" />
+              </label>
+              <label className="flex items-center gap-3 py-1"><input type="checkbox" checked={owner} onChange={(e) => setOwner(e.target.checked)} className="size-5 accent-accent" /> Їжджу на такій насправді</label>
+              <button disabled={sending} onClick={publish} className="cta px-8 py-3 text-xl disabled:opacity-50">{sending ? "Надсилаю…" : "Надіслати на сторінку"}</button>
+            </>
+          )}
+          <p role="status" className="min-h-6 text-sm font-semibold">{status}</p>
+        </section>
+      )}
+      {picking && <Garage cars={cars} heading="З чого збираємо?" selected={car} onPick={(c) => change({ slug: c.slug, stage: tunable(c) ? look.stage : 0 })} onClose={() => setPicking(false)} />}
+    </div>
+  );
+}

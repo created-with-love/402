@@ -50,6 +50,15 @@ export default async function Home() {
         <Link href="/race?a=daewoo-lanos-t100-lanos-1-5&b=nissan-gt-r-r35-gt-r&t=1" className="cta px-10 py-3 text-xl">Отримати фору</Link>
       </section>
 
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-panel p-5 sm:p-7">
+        <div>
+          <h2 className="display text-3xl sm:text-4xl">Мій гараж</h2>
+          <p className="mt-2 text-lg">Збери свою машину й дай їй ім&apos;я</p>
+          <p className="text-muted">Фарба, диски, смуга, крило, посадка. На трасі вона буде саме такою.</p>
+        </div>
+        <Link href="/garage" className="cta px-10 py-3 text-xl">Збирати</Link>
+      </section>
+
       <section>
         <h2 className="display mb-5 text-3xl sm:text-4xl">Хто кого?</h2>
         <ul className="grid gap-4 sm:grid-cols-2">

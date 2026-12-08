@@ -1,6 +1,7 @@
 import { type CatalogCar, QUARTER_MILE, type Stage } from "@402/core";
 import { title } from "@/lib/car";
 import { modelOf, paints } from "@/lib/car-models";
+import { GLOWS, type Look, LOWS } from "@/lib/look";
 import { PARTY } from "@/lib/coast";
 import { drawPeople, STARTERS } from "./crowd";
 import { drawModel } from "./draw-car";
@@ -20,10 +21,14 @@ export interface TrackCar {
 export interface View {
   cars: CatalogCar[];
   stages?: readonly Stage[];
+  /** Власний вигляд авто, якщо він є */
+  looks?: readonly (Look | null | undefined)[];
   state: TrackCar[];
   /** Показ на головній: підписи без «Ти» і «Суперник» */
   demo: boolean;
   confetti?: boolean;
+  /** Змінюється на кожній ідеальній передачі: вогонь, іскри, ударна хвиля */
+  perfect?: number;
   colors: string[];
 }
 
@@ -96,6 +101,8 @@ export class Scene {
   private cars: CatalogCar[] | null = null;
   private lastX = 0;
   private launched = -9;
+  private perfect = 0;
+  private boosted = -9;
   private joy = 0;
   private last = 0;
 
@@ -103,16 +110,18 @@ export class Scene {
     private readonly el: HTMLCanvasElement,
     /** Без тряски, диму й конфеті */
     private readonly calm: boolean,
+    /** Полотно поза сторінкою, для відео: розмір не береться з розкладки */
+    private readonly fixed?: { w: number; h: number },
   ) {
     this.g = el.getContext("2d")!;
   }
 
-  draw({ cars, stages = [0, 0], state, demo, confetti, colors }: View, now: number) {
+  draw({ cars, stages = [0, 0], looks = [], state, demo, confetti, perfect = 0, colors }: View, now: number) {
     const { el, g } = this;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
+    const w = this.fixed?.w ?? el.clientWidth;
+    const h = this.fixed?.h ?? el.clientHeight;
     if (!w || !h) return;
-    const dpr = Math.min(2, window.devicePixelRatio);
+    const dpr = this.fixed ? 1 : Math.min(2, window.devicePixelRatio);
     const [pw, ph] = [Math.round(w * dpr), Math.round(h * dpr)];
     if (el.width !== pw || el.height !== ph) {
       el.width = pw;
@@ -138,6 +147,15 @@ export class Scene {
     if (this.lastX <= 0.01 && me.x > 0.01) this.launched = now;
     this.lastX = me.x;
 
+    if (perfect !== this.perfect) {
+      this.perfect = perfect;
+      if (perfect && !this.calm) {
+        this.boosted = now;
+        for (let k = 0; k < 22; k++) this.sparks.push({ lane: 0, x: me.x + 0.1, y: 0.25, born: now, vx: me.kmh / 3.6 - 3 - Math.random() * 12, vy: Math.random() * 4 });
+      }
+    }
+    const boost = clamp(1 - (now - this.boosted) / 0.7);
+
     const goal = frameFor(me, rival, w, h);
     const ease = this.calm || !this.view ? 1 : 1 - Math.exp(-dt / 0.28);
     const view = (this.view = { scale: mix(this.view?.scale ?? 0, goal.scale, ease), at: mix(this.view?.at ?? 0, goal.at, ease) });
@@ -145,8 +163,8 @@ export class Scene {
     // Тряска на старті й короткий ривок на кожній передачі
     const sinceShift = now - (this.shifts[0]?.at ?? -9);
     const kick = this.calm ? 0 : Math.exp(-Math.max(0, sinceShift) * 9);
-    const shake = this.calm ? 0 : 3.5 * Math.exp(-(now - this.launched) * 2.6) + kick * 1.5;
-    const scale = view.scale * (1 + kick * 0.02);
+    const shake = this.calm ? 0 : 3.5 * Math.exp(-(now - this.launched) * 2.6) + kick * 1.5 + boost * boost * 3;
+    const scale = view.scale * (1 + kick * 0.02 + boost * boost * 0.07);
     const camera = me.x - (view.at * w) / scale;
     const sx = (metres: number) => (metres - camera) * scale;
     const road = h * 0.56;
@@ -179,12 +197,13 @@ export class Scene {
       if (sx(to) > 0 && sx(from) < w) g.fillRect(sx(from), lanes[lane] - 2, Math.max(2, sx(to) - sx(from)), 4);
     }
 
-    const paint = paints(cars);
+    const paint = paints(cars, looks);
     for (const i of [1, 0]) {
       const { kmh, x, braking = false, burnout } = state[i];
       const { engine, drivetrain } = cars[i];
       const size = scale * (i ? 0.94 : 1.06);
-      const model = modelOf(cars[i], stages[i]);
+      const look = looks[i];
+      const model = modelOf(cars[i], stages[i], look);
       const from = sx(x);
       if (from < w + 60 && from + (model.length + 9) * size > 0) {
         this.reflect(from, from + model.length * size, lanes[i], i ? 26 : 30, braking, colors[i]);
@@ -193,16 +212,18 @@ export class Scene {
         g.scale(size, -size);
         drawModel(g, model, {
           x, kmh, braking, res, drivetrain,
-          flame: engine.fuel === "petrol" && !braking && now - (this.shifts[i]?.at ?? -9) < 0.13 + stages[i] * 0.06,
-          fire: 1 + stages[i] * 0.45,
+          flame: engine.fuel === "petrol" && !braking && (now - (this.shifts[i]?.at ?? -9) < 0.13 + stages[i] * 0.06 || (!i && kmh > 1 && boost > 0.3)),
+          fire: 1 + stages[i] * 0.45 + (i ? 0 : boost * 2.4),
+          nitro: !i && boost > 0,
           paint: paint[i],
-          glow: colors[i],
+          glow: (look && GLOWS[look.glow][1]) ?? colors[i],
           caliper: i ? "#f2c21a" : "#e0262f",
           slip: burnout && !this.calm ? now * 22 : 0,
-          low: engine.fuel === "electric" ? 0 : stages[i] * 0.022,
+          low: engine.fuel === "electric" ? 0 : stages[i] * 0.022 + (look ? Number(LOWS[look.low][1]) : 0),
         });
         g.restore();
       }
+      if (!i && boost > 0) this.wave(from + (model.length * size) / 2, lanes[0] - model.height * size * 0.45, size, boost);
       this.particles(i, lanes[i], scale, sx, now);
       if (this.wet && !this.calm && kmh > 40) {
         // Шлейф із-під задніх коліс
@@ -219,7 +240,26 @@ export class Scene {
     g.restore();
 
     if (!this.calm && confetti) drawConfetti(g, w, h, now, this.joy);
-    this.labels({ cars, state, demo, colors }, w, h, lanes, scale, sx);
+    this.labels({ cars, looks, state, demo, colors }, w, h, lanes, scale, sx);
+  }
+
+  /** Ударна хвиля від ідеальної передачі */
+  private wave(x: number, y: number, size: number, boost: number) {
+    const { g } = this;
+    const age = 1 - boost;
+    g.save();
+    g.globalCompositeOperation = "lighter";
+    for (const [delay, color] of [[0, "#5fb4ff"], [0.15, "#ffffff"]] as const) {
+      const k = clamp((age - delay) / (1 - delay));
+      if (!k) continue;
+      g.globalAlpha = (1 - k) * 0.8;
+      g.strokeStyle = color;
+      g.lineWidth = 6 * (1 - k) + 1;
+      g.beginPath();
+      g.ellipse(x, y, (1.2 + k * 4) * size, (0.5 + k * 1.5) * size, 0, 0, 7);
+      g.stroke();
+    }
+    g.restore();
   }
 
   /** Передачі, дим, сліди й іскри одного авто. */
@@ -380,7 +420,7 @@ export class Scene {
   }
 
   /** Підписи поверх усього; коли авто за кадром, підпис лишається біля краю зі стрілкою. */
-  private labels({ cars, state, demo, colors }: View, w: number, h: number, lanes: number[], scale: number, sx: (m: number) => number) {
+  private labels({ cars, looks, state, demo, colors }: View, w: number, h: number, lanes: number[], scale: number, sx: (m: number) => number) {
     const { g } = this;
     g.font = "700 13px system-ui, sans-serif";
     g.textAlign = "center";
@@ -392,8 +432,8 @@ export class Scene {
       const { length, height } = modelOf(car);
       const from = sx(state[i].x);
       const to = from + length * scale;
-      const full = `${title(car)} ${car.generation}`;
-      const short = w < 480 ? title(car) : full;
+      const full = looks?.[i]?.name ? `${looks[i].name}, ${title(car)}` : `${title(car)} ${car.generation}`;
+      const short = w < 480 ? looks?.[i]?.name || title(car) : full;
       const name = demo || (w < 480 && i) ? short : `${i ? "Суперник" : "Ти"}: ${short}`;
       const label = to < 0 ? `← ${name}` : from > w ? `${name} →` : name;
       const wide = Math.min(w - 12, g.measureText(label).width + 20);

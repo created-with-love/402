@@ -14,8 +14,8 @@ export function Radio() {
   const [list, setList] = useState<RadioTrack[]>(tracks);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const wanted = useRef(true);
-  /** Телефон: підказка з назвою треку під кнопкою, 0 це схована */
+  const wanted = useRef(false);
+  /** Підказка з назвою треку під кнопкою, 0 це схована */
   const [tip, setTip] = useState(0);
   useEffect(() => {
     if (!tip) return;
@@ -24,11 +24,11 @@ export function Radio() {
   }, [tip]);
   const track = list[index];
 
-  // Браузер дозволяє звук лише після першої дії користувача
+  // Музика грає сама, лише якщо її колись увімкнули; браузер дозволяє звук після першої дії
   useEffect(() => {
     const el = audio.current!;
     el.volume = FULL;
-    wanted.current = localStorage.getItem("radio") !== "off";
+    wanted.current = localStorage.getItem("radio") === "on";
     const first = (e: Event) => {
       if (e.target instanceof Element && e.target.closest("[data-radio]")) return;
       if (wanted.current && el.paused) void el.play().catch(() => {});
@@ -67,6 +67,7 @@ export function Radio() {
 
   const skip = (by: number) => {
     wanted.current = true;
+    localStorage.setItem("radio", "on");
     setIndex((i) => (i + by + list.length) % list.length);
   };
 
@@ -96,20 +97,8 @@ export function Radio() {
     <section data-radio aria-label="Радіо">
       <audio ref={audio} src={track.src} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => skip(1)} />
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-panel/95 backdrop-blur phone:hidden">
-        <div className="mx-auto flex max-w-6xl items-center gap-1 px-4 py-2">
-          <button className={button} onClick={() => skip(-1)} aria-label="Попередній трек">{icon("M6 5h2.5v14H6zM19 5v14L9.5 12z")}</button>
-          <button className={`${button} bg-accent text-black hover:bg-accent`} onClick={toggle} aria-label={playing ? "Пауза" : "Грати"}>{icon(PLAY)}</button>
-          <button className={button} onClick={() => skip(1)} aria-label="Наступний трек">{icon(NEXT)}</button>
-          <p className="ml-2 min-w-0 flex-1 truncate text-sm">
-            <b>{track.title}</b> <span className="text-muted">{track.artist}</span>
-          </p>
-          <label className="chip shrink-0 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-accent">Свої треки{file}</label>
-        </div>
-      </div>
-
-      {/* Телефон: одна кнопка в шапці, низ екрана лишається грі */}
-      <div className="absolute right-4 top-2 z-20 hidden phone:block">
+      {/* Одна кнопка в шапці: низ екрана лишається грі */}
+      <div className="absolute right-[max(1rem,calc(50%-35rem))] top-5 z-20 phone:right-4 phone:top-2">
         <button
           className={`${button} border border-line bg-panel`}
           onClick={() => {

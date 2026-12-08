@@ -18,6 +18,7 @@ const GEARBOX_NM: Record<string, number> = {
   mt82: 650, fa10: 800, ff6: 520, fi6: 320, gm8: 900, c8dct: 850, pdk7: 650, pdk8: 800,
   p6: 520, mct7: 900, mct9: 1000, mb4: 600, amg8: 560, rs6mt: 450, psa5: 230, hy6: 450,
   hy8: 650, gr6mt: 480, t50: 220, at8t: 450, dw5: 190,
+  tr6060: 900, tr6060c: 900, tr9070: 950,
 };
 const GEARBOX_MARGIN = [1, 1.1, 1.25] as const;
 const GRIPPIER: Record<Tyre, Tyre> = { touring: 'sport', sport: 'performance', performance: 'performance' };

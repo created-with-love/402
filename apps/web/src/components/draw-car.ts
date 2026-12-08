@@ -12,6 +12,8 @@ export interface Pose {
   flame: boolean;
   /** Розмір полум'я, 1 сток */
   fire?: number;
+  /** Синє полум'я ідеальної передачі */
+  nitro?: boolean;
   paint: string;
   /** Колір доріжки для підсвітки під авто */
   glow: string;
@@ -152,7 +154,7 @@ function headlamp(g: G, kind: Lamp, nose: number, y: number) {
   const warm = "#ffe2ad";
   const size: Record<Lamp, [number, number]> = {
     round: [0.36, 0.17], twin: [0.4, 0.14], angel: [0.5, 0.15], hook: [0.52, 0.115], led: [0.54, 0.15], matrix: [0.56, 0.12],
-    lines: [0.58, 0.11], hidden: [0.5, 0.1], eye: [0.27, 0.25], supra: [0.56, 0.12], triple: [0.56, 0.17], popup: [0.3, 0.07], wedge: [0.56, 0.13], plain: [0.5, 0.16],
+    lines: [0.58, 0.11], hidden: [0.5, 0.1], eye: [0.27, 0.25], supra: [0.56, 0.12], triple: [0.56, 0.17], popup: [0.3, 0.07], wedge: [0.56, 0.13], plain: [0.5, 0.16], oval: [0.46, 0.2],
   };
   const [w, h] = size[kind];
   const boxy = kind === "round" || kind === "twin" || kind === "popup";
@@ -168,6 +170,25 @@ function headlamp(g: G, kind: Lamp, nose: number, y: number) {
     dot(g, 0, 0, 0.045, white);
     g.shadowBlur = 0;
     ring(g, 0, 0, 0.115, "#c3cad4", 0.016);
+    return g.restore();
+  }
+  if (kind === "oval") {
+    // Lanos: велика скляна крапля, що лягає на крило
+    g.save();
+    g.translate(nose - 0.2, y + 0.005);
+    g.rotate(-0.3);
+    g.beginPath();
+    g.ellipse(0, 0, 0.225, 0.088, 0, 0, 7);
+    g.fillStyle = "#8d98a8";
+    g.fill();
+    g.strokeStyle = "#e3e9f2";
+    g.lineWidth = 0.012;
+    g.stroke();
+    g.shadowBlur = 14;
+    g.shadowColor = warm;
+    dot(g, 0.06, 0, 0.056, warm);
+    g.shadowBlur = 0;
+    dot(g, -0.13, 0.005, 0.034, "#ff9a2b");
     return g.restore();
   }
   g.save();
@@ -258,6 +279,18 @@ function taillamp(g: G, kind: Tail, y: number, braking: boolean) {
   g.save();
   g.translate(0.02, y);
   g.lineCap = "round";
+  if (kind === "drop") {
+    // Овальний ліхтар Lanos
+    g.shadowColor = "#ff1d25";
+    g.shadowBlur = braking ? 42 : 12;
+    g.fillStyle = red;
+    g.beginPath();
+    g.ellipse(0.12, -0.02, 0.14, 0.068, 0.2, 0, 7);
+    g.fill();
+    g.shadowBlur = 0;
+    dot(g, 0.17, -0.01, 0.03, "#ff9a2b");
+    return g.restore();
+  }
   const housing = smooth([[0.01, -0.07, 0.03], [0, 0.07, 0.03], [0.36, 0.075, 0.06], [0.3, -0.04, 0.05]]);
   g.fillStyle = "#4b0a10";
   g.fill(housing);
@@ -319,7 +352,7 @@ function spokes(g: G, rim: Rim, r: number) {
 
 const RIM_COLORS: Record<Rim, string> = { mesh: "#d8b25a", star: "#d9dde4", double: "#c6ccd6", multi: "#aeb6c2", y: "#8f98a6", blade: "#b9c1cd", aero: "#59606c" };
 
-export function drawWheel(g: G, at: number, r: number, rim: Rim, pose: Pose) {
+export function drawWheel(g: G, at: number, r: number, rim: Rim, pose: Pose, tint?: string) {
   const disc = r * 0.8;
   g.save();
   g.translate(at, r);
@@ -336,7 +369,7 @@ export function drawWheel(g: G, at: number, r: number, rim: Rim, pose: Pose) {
   dot(g, 0, 0, disc * 0.34, "#22252c");
   ring(g, 0, 0, disc * 0.62, pose.caliper, disc * 0.24, 2.5, 3.8);
 
-  const color = RIM_COLORS[rim];
+  const color = tint ?? RIM_COLORS[rim];
   const turn = -pose.x / r;
   // Що швидше, то довший слід спиць: інакше на екрані диск наче крутиться назад
   const blur = Math.min(1, pose.kmh / 130);
@@ -388,8 +421,8 @@ export function drawBeam(g: G, length: number, lamp: number, pose: Pose) {
   if (!pose.flame) return;
   g.save();
   g.shadowBlur = 24;
-  g.shadowColor = "#ff7a1c";
-  for (const [color, length, h] of [["#ff7a1c", 0.34, 0.075], ["#ffd27a", 0.2, 0.045], ["#cfe3ff", 0.1, 0.028]] as const) {
+  g.shadowColor = pose.nitro ? "#2f8bff" : "#ff7a1c";
+  for (const [color, length, h] of pose.nitro ? ([["#1f6bff", 0.34, 0.085], ["#6fc3ff", 0.22, 0.055], ["#ffffff", 0.12, 0.03]] as const) : ([["#ff7a1c", 0.34, 0.075], ["#ffd27a", 0.2, 0.045], ["#cfe3ff", 0.1, 0.028]] as const)) {
     const w = length * (pose.fire ?? 1);
     g.fillStyle = color;
     g.beginPath();
@@ -460,6 +493,11 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
   if (m.roof) {
     g.fillStyle = m.roof;
     g.fillRect(s.glass - 0.02, s.long ? s.belt + 0.03 : s.deck + 0.035, s.cowl - s.glass - 0.2, H);
+  }
+  if (m.stripe) {
+    g.fillStyle = m.stripe;
+    g.fillRect(-0.1, s.sill + 0.12, L + 0.2, 0.075);
+    g.fillRect(-0.1, s.sill + 0.215, L + 0.2, 0.02);
   }
   // Металік: небо на плечах, темний горизонт посередині, відблиск асфальту внизу
   const metal = g.createLinearGradient(0, H, 0, s.sill);
@@ -587,7 +625,7 @@ export function drawModel(g: G, m: CarModel, pose: Pose) {
     g.fill();
     if (m.wide) ring(g, at, s.tyre + 0.015, arch + 0.03, pose.paint, 0.05, 0.12, Math.PI - 0.12);
     ring(g, at, s.tyre + 0.015, arch + (m.wide ? 0.055 : 0.01), `rgb(255 255 255 / ${m.wide ? 0.32 : 0.2})`, 0.014, 0.25, Math.PI - 0.25);
-    drawWheel(g, at, s.tyre, m.rim, turn);
+    drawWheel(g, at, s.tyre, m.rim, turn, m.rimColor);
   }
   drawBeam(g, L, s.lip, pose);
 }

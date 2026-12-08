@@ -1,10 +1,11 @@
 import type { CatalogCar, Stage } from "@402/core";
 import { carKey } from "./photos";
+import { type Look, PAINTS as CUSTOM, RIM_COLORS, RIMS, ROOFS, STRIPES, WINGS } from "./look";
 import silhouettes from "./silhouettes.json";
 
 export type Shape = "sedan" | "coupe" | "fastback" | "wagon" | "hatch" | "suv";
-export type Lamp = "round" | "angel" | "hook" | "led" | "matrix" | "lines" | "twin" | "supra" | "triple" | "popup" | "wedge" | "plain" | "hidden" | "eye";
-export type Tail = "block" | "l" | "bar" | "rounds" | "hook";
+export type Lamp = "round" | "angel" | "hook" | "led" | "matrix" | "lines" | "twin" | "supra" | "triple" | "popup" | "wedge" | "plain" | "oval" | "hidden" | "eye";
+export type Tail = "block" | "l" | "bar" | "rounds" | "hook" | "drop";
 export type Rim = "mesh" | "star" | "double" | "blade" | "multi" | "y" | "aero";
 
 export interface CarModel {
@@ -27,6 +28,9 @@ export interface CarModel {
   wide?: boolean;
   /** Дах іншого кольору: тканина родстера, білий у MINI */
   roof?: string;
+  /** Своя машина: колір дисків і смуга вздовж боку */
+  rimColor?: string;
+  stripe?: string;
   /** Компресор, що стирчить із капота */
   blower?: boolean;
   /** Верхній контур, знятий з бокового фото: 41 точка від заднього бампера, тисячні частки висоти */
@@ -120,6 +124,13 @@ ford-focus-mk3 | hatch | 4.39 1.47 2.65 .90 | wedge | l | multi | .4 | 4 | wing
 ford-fiesta-mk7 | hatch | 3.975 1.455 2.49 .83 | wedge | l | star | .3 | 2
 chevrolet-camaro-gen6 | coupe | 4.785 1.35 2.81 .88 | hook | l | star | .9 | 2
 chevrolet-corvette-c8 | coupe | 4.63 1.235 2.725 1.05 | wedge | l | star | .6 | 2 | wing
+ford-mustang-s197 | coupe | 4.78 1.40 2.72 .86 | plain | block | star | .8 | 2
+chevrolet-camaro-gen5 | coupe | 4.84 1.377 2.852 .92 | round | block | star | .9 | 2
+chevrolet-corvette-c6 | coupe | 4.435 1.246 2.686 .86 | wedge | rounds | star | .1 | 2
+chevrolet-corvette-c7 | coupe | 4.493 1.239 2.71 .88 | hook | l | y | .6 | 2
+dodge-charger-ld | sedan | 5.04 1.48 3.052 .92 | hook | bar | star | .6 | 4
+dodge-viper-vx | coupe | 4.463 1.246 2.51 .85 | wedge | hook | y | .2 | 2
+jeep-grand-cherokee-wk2 | suv | 4.85 1.75 2.915 .87 | led | bar | star | .7 | 4
 dodge-challenger-lc | coupe | 5.02 1.45 2.95 .95 | eye | bar | star | .9 | 2
 porsche-911-997 | coupe | 4.435 1.30 2.35 .95 | eye | l | double | 0 | 2
 porsche-911-991 | coupe | 4.49 1.295 2.45 .98 | eye | bar | double | 0 | 2
@@ -140,7 +151,7 @@ kia-stinger-ck | fastback | 4.83 1.40 2.905 .84 | led | bar | y | .3 | 4
 toyota-gr-yaris-xp21 | hatch | 3.995 1.455 2.56 .84 | wedge | l | multi | .4 | 2
 toyota-corolla-ae86 | coupe | 4.18 1.335 2.40 .83 | popup | block | star | 1 | 2
 toyota-camry-xv70 | sedan | 4.885 1.445 2.825 .97 | wedge | l | double | .4 | 4
-daewoo-lanos-t100 | sedan | 4.235 1.43 2.52 .83 | plain | block | star | .3 | 4
+daewoo-lanos-t100 | sedan | 4.235 1.43 2.52 .83 | oval | drop | multi | 0 | 4
 tesla-model-y-2020 | suv | 4.75 1.625 2.89 .87 | wedge | hook | aero | .1 | 4
 chrysler-200-uf | fastback | 4.885 1.49 2.74 .98 | wedge | bar | star | .15 | 4
 `;
@@ -190,7 +201,6 @@ const OUTLINE: Record<string, keyof typeof silhouettes> = {
   "mercedes-benz-c-class-w204": "mercedes-benz-c-class-w205",
   "alfa-romeo-giulia-952": "mercedes-benz-c-class-w205",
   "toyota-camry-xv70": "mercedes-benz-e-class-w213",
-  "daewoo-lanos-t100": "bmw-3-series-e90",
   "peugeot-205-gti": "volkswagen-golf-mk2",
   "mini-cooper-r56": "mini-cooper-r53",
   "mini-cooper-f56": "mini-cooper-r53",
@@ -229,6 +239,15 @@ const SKETCHED: Record<string, number[]> = {
   "nissan-gt-r-r35": outline([[0, 600], [0.02, 790], [0.05, 805], [0.12, 800], [0.3, 950], [0.42, 1000], [0.52, 970], [0.66, 760], [0.85, 690], [0.96, 590], [1, 430]]),
   "nissan-silvia-s15": outline([[0, 560], [0.02, 735], [0.05, 755], [0.2, 770], [0.34, 960], [0.42, 1000], [0.5, 985], [0.63, 745], [0.85, 660], [0.96, 560], [1, 440]]),
   "ford-mustang-s550": outline([[0, 590], [0.02, 765], [0.05, 785], [0.12, 790], [0.32, 950], [0.44, 1000], [0.53, 975], [0.67, 765], [0.9, 690], [0.98, 600], [1, 450]]),
+  // Краплеподібний Lanos: низький ніс, висока округла корма, дах однією дугою
+  "daewoo-lanos-t100": outline([[0, 500], [0.015, 640], [0.04, 705], [0.09, 735], [0.15, 752], [0.21, 810], [0.29, 925], [0.37, 985], [0.45, 1000], [0.53, 975], [0.6, 900], [0.68, 775], [0.74, 705], [0.84, 655], [0.92, 590], [0.97, 510], [1, 380]]),
+  "ford-mustang-s197": outline([[0, 600], [0.02, 755], [0.05, 785], [0.15, 790], [0.31, 955], [0.42, 1000], [0.51, 975], [0.64, 760], [0.9, 715], [0.98, 660], [1, 520]]),
+  "chevrolet-camaro-gen5": outline([[0, 600], [0.02, 770], [0.05, 800], [0.15, 800], [0.31, 965], [0.42, 1000], [0.51, 980], [0.65, 775], [0.9, 715], [0.98, 650], [1, 500]]),
+  "chevrolet-corvette-c6": outline([[0, 640], [0.02, 790], [0.06, 810], [0.16, 865], [0.31, 980], [0.39, 1000], [0.46, 975], [0.59, 760], [0.75, 715], [0.9, 600], [0.97, 490], [1, 390]]),
+  "chevrolet-corvette-c7": outline([[0, 650], [0.02, 800], [0.06, 815], [0.16, 875], [0.31, 980], [0.39, 1000], [0.46, 970], [0.59, 765], [0.75, 725], [0.9, 615], [0.97, 500], [1, 390]]),
+  "dodge-viper-vx": outline([[0, 620], [0.02, 775], [0.05, 800], [0.14, 820], [0.25, 960], [0.33, 1000], [0.4, 970], [0.52, 765], [0.7, 735], [0.88, 625], [0.97, 490], [1, 380]]),
+  "dodge-charger-ld": outline([[0, 580], [0.02, 745], [0.05, 775], [0.13, 790], [0.28, 950], [0.4, 1000], [0.53, 980], [0.7, 755], [0.9, 690], [0.98, 620], [1, 470]]),
+  "jeep-grand-cherokee-wk2": outline([[0, 480], [0.02, 680], [0.05, 830], [0.09, 950], [0.15, 980], [0.35, 1000], [0.52, 980], [0.6, 920], [0.71, 715], [0.9, 675], [0.98, 610], [1, 450]]),
   "tesla-model-y-2020": outline([[0, 520], [0.02, 700], [0.06, 760], [0.15, 880], [0.3, 975], [0.45, 1000], [0.55, 975], [0.75, 720], [0.9, 630], [0.97, 540], [1, 400]]),
 };
 
@@ -241,7 +260,7 @@ const MODELS = new Map<string, CarModel>(
   ROWS.trim().split("\n").map((row) => {
     const [key, shape, size, lamp, tail, rim, boxy, doors, wing] = row.split("|").map((c) => c.trim());
     const [length, height, base, nose] = size.split(" ").map(Number);
-    return [key, { shape, length, height, base, nose, lamp, tail, rim, boxy: Number(boxy), doors: Number(doors), wing: wing === "wing", grille: grille(key), roof: roof(key), wide: /^bmw-m\d|evo|impreza|wrx|gt-r|r34|focus|fk8|gr-yaris/.test(key), outline: SKETCHED[key] ?? silhouettes[OUTLINE[key] ?? (key as keyof typeof silhouettes)] } as CarModel];
+    return [key, { shape, length, height, base, nose, lamp, tail, rim, boxy: Number(boxy), doors: Number(doors), wing: wing === "wing", grille: grille(key), roof: roof(key), wide: /^bmw-m\d|evo|impreza|wrx|gt-r|r34|focus|fk8|gr-yaris|viper|corvette-c[67]/.test(key), outline: SKETCHED[key] ?? silhouettes[OUTLINE[key] ?? (key as keyof typeof silhouettes)] } as CarModel];
   }),
 );
 
@@ -251,8 +270,30 @@ const PLAIN: CarModel = { shape: "sedan", length: 4.7, height: 1.45, base: 2.8, 
 /** Stage 2 стоїть на інших дисках. */
 const SPORT_RIM: Record<Rim, Rim> = { mesh: "star", star: "y", double: "mesh", blade: "mesh", multi: "y", y: "mesh", aero: "blade" };
 const variants = new Map<string, CarModel>();
+const custom = new Map<string, CarModel>();
 
-export function modelOf(car: CatalogCar, stage: Stage = 0): CarModel {
+export function modelOf(car: CatalogCar, stage: Stage = 0, look?: Look | null): CarModel {
+  const base = factoryModel(car, stage);
+  if (!look) return base;
+  const { rim, rimColor, stripe, roof, wing } = look;
+  const id = `${carKey(car)} ${/Avant/.test(car.name)} ${/^RS/i.test(car.name)} ${stage} ${[rim, rimColor, stripe, roof, wing]}`;
+  let model = custom.get(id);
+  if (!model) {
+    model = {
+      ...base,
+      rim: RIMS[rim][1] ?? base.rim,
+      rimColor: RIM_COLORS[rimColor][1] ?? undefined,
+      stripe: STRIPES[stripe][1] ?? undefined,
+      roof: ROOFS[roof][1] ?? base.roof,
+      wing: wing ? WINGS[wing][1] === "on" : base.wing,
+    };
+    if (custom.size > 200) custom.clear();
+    custom.set(id, model);
+  }
+  return model;
+}
+
+function factoryModel(car: CatalogCar, stage: Stage): CarModel {
   const key = carKey(car);
   const base = MODELS.get(key) ?? PLAIN;
   const avant = /Avant/.test(car.name);
@@ -284,8 +325,8 @@ const PAINTS = ["#3a414b", "#101218", "#73030f", "#081736"];
 const hash = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /** Колір сталий для авто, але двоє на старті ніколи не однакові. */
-export function paints(cars: CatalogCar[]) {
+export function paints(cars: CatalogCar[], looks: readonly (Look | null | undefined)[] = []) {
   const mine = hash(cars[0].slug) % PAINTS.length;
   const rival = hash(cars[1].slug) % PAINTS.length;
-  return [PAINTS[mine], PAINTS[rival === mine ? (rival + 1) % PAINTS.length : rival]];
+  return [PAINTS[mine], PAINTS[rival === mine ? (rival + 1) % PAINTS.length : rival]].map((paint, i) => (looks[i] ? CUSTOM[looks[i].paint][1]! : paint));
 }

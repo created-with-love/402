@@ -14,7 +14,11 @@ import { Gauge, RevBar, ShiftLights } from "./gauge";
 import { FULL_REV, LAUNCH_NOTE, launchOf, revZone } from "@/lib/launch";
 import { coast, nearCrowd, PARTY, pace } from "@/lib/coast";
 import { carThumb } from "@/lib/photos";
-import { Intro, type Mode } from "./intro";
+import { type Look, loadMine, lookParam } from "@/lib/look";
+import { FinishVideo } from "./finish-video";
+import { Intro } from "./intro";
+import { type Mode, StartDialog } from "./start-dialog";
+import { Summary } from "./summary";
 import { duckRadio } from "./radio";
 import { Share } from "./share";
 import { SpeedChart } from "./speed-chart";
@@ -29,6 +33,11 @@ const MAX_PAUSE_MS = 1200;
 /** Скільки після фінішу пробіл ще не запускає реванш: гравець міг тиснути передачу */
 const REMATCH_MS = 800;
 const DOUBLE_TAP_MS = 400;
+/** Заїзд із підказками чекає на третьому жовтому, доки гравець не затисне газ, а тоді ще стільки до зеленого */
+const COACH_HOLD_MS = 1300;
+const COACH_JITTER_MS = 350;
+/** Стрічка ламп уся червона від цієї частки обертів перемикання, як у ShiftLights */
+const ALL_RED = 0.97;
 /** Без газу після зеленого або далеко позаду суперника заїзд закінчується сам, с */
 const NO_GAS = 6;
 const LEFT_BEHIND = 15;
@@ -79,6 +88,13 @@ interface Session {
   ghost: Run | null;
   /** Обидва перетнули фініш і гальмують */
   done: boolean;
+  /** Перший заїзд: світлофор чекає на гравця, а зарано відпущений газ не фальстарт */
+  coach: boolean;
+  /** Щоб зелений у заїзді з підказками не можна було вивчити, мс */
+  jitter: number;
+  /** Ідеальні старт і передачі поспіль та ідеальні передачі всього */
+  combo: number;
+  perfect: number;
 }
 
 /** offsets: затримка старту кожного авто, щоб знати, скільки минуло після його фінішу */
@@ -91,10 +107,12 @@ const snapshot = (runs: Run[], t: number, offsets = [0, 0]): Frame => ({
   }),
 });
 
+const PERFECT = "Ідеально";
+
 function shiftNote(rpm: number, ideal: number, redline: number) {
   if (rpm > redline - 40) return "Пізно: відсічка";
   const diff = rpm - ideal;
-  if (Math.abs(diff) <= redline * 0.035) return "Ідеально!";
+  if (Math.abs(diff) <= redline * 0.035) return PERFECT;
   return diff < 0 ? "Зарано" : "Запізно";
 }
 
@@ -115,11 +133,13 @@ interface Props {
   bracket?: boolean;
   /** Виклик другу: обираєш лише своє авто, поруч їде таке саме, надсилається твій рекорд */
   challenge?: boolean;
+  /** Власний вигляд мого авто й авто суперника, з посилання */
+  looks?: readonly [Look | null, Look | null];
   /** Ще одна дія поруч із результатом */
   extra?: ReactNode;
 }
 
-export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, challenge = false, extra }: Props) {
+export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, challenge = false, looks: given, extra }: Props) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
   const [a, setA] = useState(() => pick(mine, "bmw-3-series-f30-340i"));
   const [other, setB] = useState(() => pick(rival, "bmw-m3-e46-m3"));
@@ -130,22 +150,42 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const [lights, setLights] = useState(0);
   const [frame, setFrame] = useState<Frame | null>(null);
   const [note, setNote] = useState("");
-  const [finish, setFinish] = useState<{ reaction: number; rival: number; runs: Run[]; head: number; dial: number | null; before: number | null } | null>(null);
+  const [finish, setFinish] = useState<{ reaction: number; rival: number; runs: Run[]; head: number; dial: number | null; before: number | null; perfect: number } | null>(null);
+  /** Останнє влучання: n міняється щоразу, щоб анімація почалася знову */
+  const [hit, setHit] = useState<{ n: number; combo: number; text: string } | null>(null);
+  const [coaching, setCoaching] = useState(false);
+  const [ask, setAsk] = useState(false);
+  const [video, setVideo] = useState(false);
   const [own, setOwn] = useState(false);
-  useEffect(() => setOwn(Boolean(duel && isMine(encodeDuel(duel, duel.result.quarterMile)))), [duel]);
+  useEffect(() => {
+    if (!duel) return setOwn(false);
+    const code = encodeDuel(duel, duel.result.quarterMile);
+    const record = loadBest(a, duel.stage);
+    setOwn(isMine(code) || Boolean(record && encodeDuel(record, record.result.quarterMile) === code));
+    // Лише під час відкриття: новий рекорд не робить привида чужим
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [duel]);
   const [best, setBest] = useState<Duel | null>(null);
   const session = useRef<Session | null>(null);
   const audio = useRef<Mixer | null>(null);
   const arena = useRef<HTMLElement>(null);
   const starting = useRef(false);
+  /** Кнопка або клавіша газу зараз натиснута */
+  const down = useRef(false);
   /** Коли скінчився заїзд, мс */
   const ended = useRef(0);
   const [garage, setGarage] = useState<0 | 1 | null>(null);
   const [intro, setIntro] = useState(false);
   const [noAudio, setNoAudio] = useState(false);
 
-  const [tuning, setStages] = useState<readonly [Stage, Stage]>(duel ? [duel.stage, duel.stage] : [0, 0]);
+  const [tuning, setStages] = useState<readonly [Stage, Stage]>(duel ? [duel.stage, duel.stage] : [given?.[0]?.stage ?? 0, given?.[1]?.stage ?? 0]);
+  // Збережена машина впізнається за авто, навіть якщо обрана зі звичайного списку
+  const [saved, setSaved] = useState<Look | null>(null);
+  useEffect(() => setSaved(loadMine(cars)), [cars]);
   const stages = useMemo(() => (challenge ? ([tuning[0], tuning[0]] as const) : tuning), [challenge, tuning]);
+  const myLook = [given?.[0], saved].find((l) => l?.slug === a.slug) ?? null;
+  const rivalLook = given?.[1]?.slug === b.slug ? given[1] : null;
+  const looks = useMemo(() => [myLook, rivalLook], [myLook, rivalLook]);
   const stock = useMemo(() => [a, b], [a, b]);
   const pair = useMemo(() => stock.map((c, i) => tune(c, stages[i])), [stock, stages]);
   const shown = useMemo(() => frame ?? snapshot(pair.map((c) => new Run(c)), 0), [frame, pair]);
@@ -238,17 +278,29 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     setFrame(null);
     setFinish(null);
     setNote("");
+    setHit(null);
+    setVideo(false);
     setLights(0);
   }
 
-  function choose(next: Mode) {
-    localStorage.setItem("mode", next);
-    setMode(next);
-  }
+  const fixedRide = locked || challenge;
 
-  async function start(chosen: Mode = mode) {
+  /** З гаража спершу питаємо, як їдемо; у виклику й дні режим один. */
+  const launch = () => (fixedRide ? void start() : setAsk(true));
+
+  async function start(train = false) {
+    const chosen: Mode = train ? "manual" : mode;
     if ((session.current && !session.current.done) || starting.current) return;
-    if (!localStorage.getItem("mode")) return setIntro(true);
+    // Заїзд із підказками завжди звичайний
+    const dialed = bracket && !train;
+    const lead = dialed ? head : 0;
+    if (train) setBracketOn(false);
+    setAsk(false);
+    setMode(chosen);
+    if (!fixedRide) localStorage.setItem("mode", chosen);
+    // Світлофор «Вгадай свій час» зсунутий для суперника, чекати там не можна
+    const coach = chosen === "manual" && !dialed && (train || !localStorage.getItem("coached"));
+    setCoaching(coach);
     starting.current = true;
     duckRadio(true);
     if (!noAudio) {
@@ -267,11 +319,11 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
     reset();
     // Реванш їде з тим самим названим часом, навіть якщо рекорд змінився
-    if (bracket) setNamed(dial);
+    if (dialed) setNamed(dial);
     const begin = performance.now();
-    const tree = begin + Math.max(0, -head) * 1000;
+    const tree = begin + Math.max(0, -lead) * 1000;
     // У виклику, дні й «Вгадай свій час» суперник без характеру: там усе має бути передбачувано
-    const plan = chosen === "manual" && !locked && !bracket ? planDrive(driver, pair[1].gearbox.ratios.length) : null;
+    const plan = chosen === "manual" && !locked && !dialed ? planDrive(driver, pair[1].gearbox.ratios.length) : null;
     const ready = { gear: -1, tick: 0 };
     setDrive(plan);
     const s: Session = {
@@ -286,15 +338,20 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       tree,
       green: tree + LIGHTS * LIGHT_MS + Math.random() * MAX_PAUSE_MS,
       // На автоматі ніхто не реагує: порівнюємо самі авто
-      rival: chosen === "auto" ? 0 : (duel?.reaction ?? rivalReaction ?? plan?.reaction ?? humanReaction()) + (chosen === "manual" ? head : 0),
+      rival: chosen === "auto" ? 0 : (duel?.reaction ?? rivalReaction ?? plan?.reaction ?? humanReaction()) + (chosen === "manual" ? lead : 0),
       lightsOn: 0,
       reaction: chosen === "manual" ? null : 0,
       held: null,
       raf: 0,
       ghost: chosen === "manual" && best ? new Run(pair[0], best.launch) : null,
       done: false,
+      coach,
+      jitter: Math.random() * COACH_JITTER_MS,
+      combo: 0,
+      perfect: 0,
     };
     session.current = s;
+    down.current = false;
     setPhase("lights");
 
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -304,6 +361,10 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       // Сповільнення біля фінішу: старт відсувається вперед, тож годинник заїзду йде повільніше
       s.green += Math.max(0, now - last) * (1 - rate);
       last = now;
+      const third = s.tree + (LIGHTS - 1) * LIGHT_MS;
+      // Газ затиснуто ще до того, як його почали рахувати: палець уже на кнопці, тож рахуємо звідси
+      if (down.current && s.held === null && s.reaction === null && now < s.green && now - s.begin >= DOUBLE_TAP_MS && (!s.coach || now >= third)) s.held = now;
+      if (s.coach && s.held === null && s.reaction === null && now < s.green && now >= third) s.green = now + COACH_HOLD_MS + s.jitter;
       const t = (now - s.green) / 1000;
       const on = t >= 0 ? LIGHTS + 1 : Math.max(0, Math.min(LIGHTS, Math.floor((now - s.tree) / LIGHT_MS) + 1));
       if (on !== s.lightsOn) {
@@ -350,7 +411,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       s.runs.forEach((run, i) => run.finished && s.sounds[i]?.update({ rpm: next.cars[i].rpm, shiftLeft: 0 }, false));
       if (!calm) {
         rate = pace(next.cars[0].x, next.cars[1].x);
-        if (t < -0.9) next.cars.forEach((c, i) => (c.burnout = c.x === 0 && pair[i].engine.fuel !== "electric"));
+        // У заїзді з підказками світлофор може чекати довго, а дим має розійтися
+        if (t < -0.9 && now - s.begin < 2500) next.cars.forEach((c, i) => (c.burnout = c.x === 0 && pair[i].engine.fuel !== "electric"));
       }
       setFrame(next);
       const { x } = next.cars[0];
@@ -367,7 +429,8 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         s.done = true;
         const [my, their] = [s.reaction ?? 0, s.rival].map((r, i) => r + s.runs[i].result().quarterMile);
         ended.current = now;
-        setFinish({ reaction: s.reaction ?? 0, rival: s.rival, runs: s.runs, head: chosen === "manual" ? head : 0, dial: bracket && chosen === "manual" ? dial : null, before: best?.total ?? null });
+        setFinish({ reaction: s.reaction ?? 0, rival: s.rival, runs: s.runs, head: chosen === "manual" ? lead : 0, dial: dialed && chosen === "manual" ? dial : null, before: best?.total ?? null, perfect: s.perfect });
+        if (chosen === "manual") localStorage.setItem("coached", "1");
         if (chosen === "manual" && (!best || my < best.total)) {
           const result = own.result();
           const ghost = { slug: a.slug, stage: stages[0], reaction: s.reaction ?? 0, shiftTicks: result.shiftTicks, launch: own.launch };
@@ -384,10 +447,19 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     s.raf = requestAnimationFrame(loop);
   }
 
+  const celebrate = useCallback((s: Session, text: string) => {
+    s.combo++;
+    setHit({ n: performance.now(), combo: s.combo, text });
+    // На довгій серії озивається натовп
+    if (s.combo === 3 || s.combo === 5) s.crowd?.shout("go", 0.6);
+    buzz(40);
+  }, []);
+
   /** Одна кнопка: до зеленого тримаєш газ, відпускаєш і їдеш, далі передачі. Короткий дотик після зеленого теж старт. */
   const act = useCallback(() => {
     const s = session.current;
     if (!s || s.done || !manual) return;
+    down.current = true;
     // «Газ» з'являється під тим самим пальцем, що й «Старт»: подвійний дотик не фальстарт
     if (performance.now() - s.begin < DOUBLE_TAP_MS) return;
     if (s.reaction === null) {
@@ -395,28 +467,43 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       const now = performance.now();
       // Після зеленого тримати вже нема чого: старт одразу
       if (now >= s.green) s.reaction = Math.round(now - s.green) / 1000;
+      else if (s.coach && now < s.tree + (LIGHTS - 1) * LIGHT_MS) return;
       else s.held = now;
+      setNote("");
       return;
     }
     const run = s.runs[0];
     if (run.finished || run.state.shiftLeft > 0 || run.state.gear >= run.car.gearbox.ratios.length - 1) return;
-    setNote(shiftNote(run.state.rpm, run.shiftPoints[run.state.gear], run.car.engine.redline));
+    const grade = shiftNote(run.state.rpm, run.shiftPoints[run.state.gear], run.car.engine.redline);
+    setNote(grade);
     run.shiftUp();
-    buzz(18);
-  }, [manual]);
+    if (grade !== PERFECT) {
+      s.combo = 0;
+      setHit(null);
+      return buzz(18);
+    }
+    s.perfect++;
+    celebrate(s, PERFECT);
+  }, [manual, celebrate]);
 
   const release = useCallback(() => {
+    down.current = false;
     const s = session.current;
     if (!s || s.held === null || s.reaction !== null) return;
     const now = performance.now();
-    if (now < s.green) return quit("foul");
+    if (now < s.green) {
+      if (!s.coach) return quit("foul");
+      s.held = null;
+      return setNote("Зарано! Затисни ще раз і тримай до зеленого");
+    }
     // Рівно мілісекунди: так само реакція записується у виклик
     s.reaction = Math.round(now - s.green) / 1000;
     const launch = launchOf(s.runs[0].car as CatalogCar, (now - s.held) / 1000);
     s.runs[0].launch = launch;
     setNote(LAUNCH_NOTE[launch]);
-    buzz(launch === 2 ? 40 : 18);
-  }, [quit]);
+    if (launch === 2) celebrate(s, "Ідеальний старт");
+    else buzz(18);
+  }, [quit, celebrate]);
 
   useEffect(() => {
     if (!busy || !manual) return;
@@ -467,12 +554,14 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const dare = (time: number) => `Побий мої ${time.toFixed(2)} с на ${title(a)} ${a.generation}${stages[0] ? ` Stage ${stages[0]}` : ""}:`;
   // Перевірка проганяє фізику, тож не на кожен кадр
   const code = useMemo(() => (challenge && best?.slug === a.slug ? challengeCode(best, best.result.quarterMile, a) : null), [challenge, best, a]);
+  // Друг побачить твою машину такою, як у гаражі
+  const withLook = myLook ? `&l=${lookParam({ ...myLook, stage: stages[0] })}` : "";
   const send = challenge && best && (
     code ? (
       <Share
         key={code}
         big
-        path={`/race?d=${code}`}
+        path={`/race?d=${code}${withLook}`}
         text={dare(best.total)}
         label={`Надіслати виклик: ${best.total.toFixed(2)} с`}
         copied="Скопійовано. Встав у чат другові"
@@ -490,7 +579,15 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   const answer = !duel || (totals && totals[0] < totals[1]);
   // В електромобіля одна передача: після старту лишається тільки тримати газ
   const idlePedal = shown.cars[0].kmh > 0 && pair[0].gearbox.ratios.length === 1;
-  const pedal = idlePedal ? "Газ до підлоги" : shown.cars[0].kmh > 0 ? "Передача ↑" : shown.held !== undefined ? (lights > LIGHTS ? "Відпускай!" : "Тримай…") : lights > LIGHTS ? "Газ!" : "Тримай газ";
+  const pedal = idlePedal ? "Газ до підлоги" : shown.cars[0].kmh > 0 ? "Передача ↑" : shown.held !== undefined ? (lights > LIGHTS ? "Відпускай!" : "Тримай…") : lights > LIGHTS ? "Газ!" : lights < LIGHTS ? "Готуйся" : "Тисни й тримай";
+  // Велика підказка на трасі: до старту завжди, про передачі лише в першому заїзді
+  const standing = shown.cars[0].x === 0 && shown.cars[0].kmh === 0;
+  const shiftNow = shown.cars[0].rpm >= ALL_RED * (shiftPoints[shown.cars[0].gear - 1] ?? Infinity);
+  const cue = !manual || !busy ? null
+    : standing ? (shown.held !== undefined ? (lights > LIGHTS ? "Відпускай!" : "Тримай до зеленого") : lights > LIGHTS ? "Газ!" : lights < LIGHTS ? "Готуйся" : "Затисни газ і тримай")
+    : !coaching || finish ? null
+    : idlePedal ? "Одна передача: далі їде саме" : shown.cars[0].gear >= pair[0].gearbox.ratios.length ? "Остання передача, до фінішу!" : shiftNow ? "Перемикай!" : "Чекай, доки всі лампи стануть червоними";
+  const hot = cue === "Затисни газ і тримай" || cue === "Відпускай!" || cue === "Перемикай!" || cue === "Газ!";
   // Проїхати швидше за названий час не можна: інакше всі називали б повільніший
   const breakout = Boolean(finish && results && finish.dial !== null && results[0].quarterMile < finish.dial - 0.0005);
   const won = totals && totals[0] < totals[1] && !breakout;
@@ -499,41 +596,11 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
     <>
     <div className="space-y-5">
       <div className={`flex flex-wrap items-center gap-2 phone:gap-1.5 ${racing ? "phone:hidden" : ""}`}>
-        {!locked && !challenge && <div role="group" aria-label="Коробка" className="flex gap-2 phone:gap-1.5">
-          {(["manual", "auto"] as const).map((m) => (
-            <button
-              key={m}
-              aria-pressed={mode === m}
-              disabled={busy}
-              onClick={() => {
-                choose(m);
-                reset();
-              }}
-              className="chip disabled:opacity-60"
-            >
-              {m === "manual" ? "Механіка" : "Автомат"}
-            </button>
-          ))}
-        </div>}
         <button aria-pressed={sound && !noAudio} disabled={noAudio} onClick={() => setSound(!sound)} className="chip">
           {noAudio ? "Звук недоступний" : sound ? <>Звук<span className="phone:hidden"> заїзду</span></> : <><span className="phone:hidden">Заїзд без звуку</span><span className="hidden phone:inline">Без звуку</span></>}
         </button>
-        {!locked && !challenge && manual && !racing && <button aria-pressed={bracketOn} onClick={() => setBracketOn(!bracketOn)} className="chip">Вгадай свій час</button>}
         <button disabled={busy} onClick={() => setIntro(true)} aria-label="Як грати" className="chip disabled:opacity-60"><span className="phone:hidden">Як грати</span><span aria-hidden className="hidden font-bold phone:inline">?</span></button>
       </div>
-
-      {!racing && bracket && (
-        <div className="mx-auto w-full max-w-xl space-y-2 rounded-2xl bg-panel p-4 text-center phone:p-3">
-          <div className="flex items-center justify-center gap-4">
-            <button aria-label="Менше на 0.05 с" disabled={dial < ideal - 0.2} onClick={() => setNamed(Math.round((dial - 0.05) * 100) / 100)} className="chip size-11 text-xl disabled:opacity-40">−</button>
-            <output className="display text-4xl tabular-nums">{dial.toFixed(2)}&nbsp;с</output>
-            <button aria-label="Більше на 0.05 с" disabled={dial > ideal + 3} onClick={() => setNamed(Math.round((dial + 0.05) * 100) / 100)} className="chip size-11 text-xl disabled:opacity-40">+</button>
-          </div>
-          <p className="text-balance text-sm text-muted">
-            За скільки проїдеш 402 м без реакції? Суперник назвав {rivalDial.toFixed(2)}&nbsp;с, тож {Math.abs(head) < 0.005 ? "стартуєте разом" : head > 0 ? `у тебе фора ${head.toFixed(2)} с` : `у нього фора ${(-head).toFixed(2)} с`}. Проїдеш швидше за названий час, програєш.
-          </p>
-        </div>
-      )}
 
       {!racing && challenge && (
         <div className="rounded-2xl border border-accent/60 bg-panel p-4 text-center sm:p-6">
@@ -541,19 +608,19 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           <p className="mx-auto mt-2 max-w-xl text-balance text-muted">
             Обери авто й проїдь 402&nbsp;м якнайкраще. Друг отримає посилання й поїде на такому самому авто проти запису твого найкращого заїзду.
           </p>
-          <button onClick={() => start()} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
+          <button onClick={launch} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
           {best && <div className="mt-4">{send}</div>}
         </div>
       )}
 
       {!racing && duel && (
         <div className="rounded-2xl border border-accent/60 bg-panel p-4 text-center sm:p-6">
-          <h1 className="display text-3xl sm:text-5xl">{own ? "Твій виклик" : "Виклик: побий"} {duel.total.toFixed(2)}&nbsp;с</h1>
-          {own && <p className="mt-2 font-semibold">Це посилання для друга. Але можна й спробувати побити власний час.</p>}
+          <h1 className="display text-3xl sm:text-5xl">{own ? "Твій привид:" : rivalLook?.name ? `${rivalLook.name} кидає виклик: побий` : "Виклик: побий"} {duel.total.toFixed(2)}&nbsp;с</h1>
+          {own && <p className="mt-2 font-semibold">Поруч їде запис твого заїзду. Обжени себе, а посилання можна надіслати другові.</p>}
           <p className="mt-2 text-balance text-muted">
             Авто однакові, тож вирішують старт і передачі. У записі: реакція {duel.reaction.toFixed(2)}&nbsp;с, 402 м за {duel.result.quarterMile.toFixed(2)}&nbsp;с.
           </p>
-          <button onClick={() => start()} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
+          <button onClick={launch} className="cta mt-4 px-16 py-4 text-2xl phone:hidden">Старт</button>
         </div>
       )}
 
@@ -571,28 +638,27 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
               {!locked && <Link href={`/race?d=${encodeDuel(best, best.result.quarterMile)}`} className="chip">Проти свого привида</Link>}
             </p>
           )}
-          {!locked && !challenge && manual && !bracket && (
-            <div className="space-y-2 text-center">
-              <div role="group" aria-label="Хто за кермом суперника" className="flex flex-wrap items-center justify-center gap-2">
-                <span className="text-sm text-muted phone:w-full">За кермом суперника:</span>
-                {[null, ...DRIVERS].map((d) => (
-                  <button key={d?.id ?? "any"} aria-pressed={driver === (d?.id ?? null)} onClick={() => setDriver(d?.id ?? null)} className="chip">{d?.name ?? "Хтось"}</button>
-                ))}
-              </div>
-              <p className="text-sm text-muted">{DRIVERS.find((d) => d.id === driver)?.about ?? "щоразу інший водій"}</p>
-            </div>
-          )}
-          <div className="flex flex-col items-center gap-3 pt-2 phone:hidden">
-            {!duel && !challenge && <button onClick={() => start()} className="cta px-16 py-4 text-2xl">Старт</button>}
-            {manual && <p className="text-center text-sm text-muted pointer-coarse:hidden">Пробіл, ↑ або велика кнопка: газ на зелений, далі передачі</p>}
-          </div>
+          {/* Липне до низу: на невисокому екрані кнопку видно без гортання */}
+          {!duel && !challenge && <div className="sticky bottom-4 z-10 flex justify-center pt-1 phone:hidden"><button onClick={launch} className="cta px-20 py-4 text-2xl">Старт</button></div>}
         </>
       )}
 
       {racing && (
         <section ref={arena} className="overflow-hidden rounded-2xl bg-panel">
           <div className="relative">
-            <Track cars={pair} state={shown.cars} stages={stages} colors={COLORS} confetti={Boolean(finish) && (won || !manual)} />
+            <Track cars={pair} state={shown.cars} stages={stages} looks={looks} perfect={hit?.n ?? 0} colors={COLORS} confetti={Boolean(finish) && (won || !manual)} />
+            {cue && (
+              <p aria-live="polite" className={`display pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[92%] text-balance rounded-xl px-5 py-2 text-center text-2xl leading-tight sm:text-4xl flat:top-2 flat:text-xl ${hot ? "cue-hot bg-accent text-[#140500]" : "bg-black/75 text-white"}`}>
+                {cue}
+                {cue === "Затисни газ і тримай" && <span className="mt-0.5 block font-sans text-sm font-semibold not-italic pointer-coarse:hidden">пробіл, ↑ або велика кнопка</span>}
+              </p>
+            )}
+            {hit && phase === "running" && (
+              <p key={hit.n} aria-hidden className={`display perfect pointer-events-none absolute inset-x-0 text-center uppercase leading-none ${coaching ? "top-[52%]" : "top-[30%]"}`}>
+                <span className="perfect-text inline-block text-4xl sm:text-6xl flat:text-3xl">{hit.text}!</span>
+                {hit.combo > 1 && <span className="block text-3xl text-white drop-shadow-[0_2px_8px_#000] sm:text-5xl flat:text-2xl">комбо ×{hit.combo}</span>}
+              </p>
+            )}
             {phase === "done" && totals && gap < PHOTO_FINISH && <span aria-hidden className="photo-flash pointer-events-none absolute inset-0 bg-white" />}
             {phase === "done" && totals && (
               <p aria-hidden className="display verdict-in pointer-events-none absolute right-4 top-14 text-right text-4xl uppercase leading-none drop-shadow-[0_3px_12px_#000] sm:right-6 sm:text-6xl flat:top-3 flat:text-4xl">
@@ -650,10 +716,10 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                   {phase === "foul" && "Фальстарт! Дочекайся зеленого."}
                   {phase === "dnf" && "Не доїхали. Наступного разу пощастить!"}
                   {phase === "lights" && lights === 0 && head < 0 && "Суперник повільніший і рушає першим. Чекай на свій світлофор"}
-                  {phase === "running" && note}
+                  {busy && note}
                   {phase === "done" &&
                     totals &&
-                    (breakout && finish && results ? `Зашвидко! Названо ${finish.dial!.toFixed(2)}, проїхано ${results[0].quarterMile.toFixed(2)} с` : gap < 0.005 ? "Нічия!" : duel ? `${won ? "Виклик побито" : "Запис швидший"}: ${totals[0].toFixed(2)} проти ${totals[1].toFixed(2)} с` : `${won ? "Перемога" : manual ? "Поразка" : "Перемога суперника"}: ${fullTitle(won ? a : b)}, відрив ${gap.toFixed(2)} с`)}
+                    (breakout && finish && results ? `Зашвидко! Названо ${finish.dial!.toFixed(2)}, проїхано ${results[0].quarterMile.toFixed(2)} с` : gap < 0.005 ? "Нічия!" : duel ? `${own ? (won ? "Себе обігнано" : "Привид швидший") : won ? "Виклик побито" : "Запис швидший"}: ${totals[0].toFixed(2)} проти ${totals[1].toFixed(2)} с` : `${won ? "Перемога" : manual ? "Поразка" : "Перемога суперника"}: ${fullTitle(won ? a : b)}, відрив ${gap.toFixed(2)} с`)}
                 </span>
                 {busy && manual && (
                   <button onPointerDown={act} className="cta w-full max-w-80 touch-manipulation select-none py-5 text-2xl aria-disabled:opacity-50 phone:hidden" aria-disabled={idlePedal}>
@@ -664,36 +730,39 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                   <div className="flex flex-wrap items-center justify-center gap-3 phone:hidden">
                     <button onClick={() => start()} className="cta px-10 py-3 text-xl">Ще раз</button>
                     {locked ? <Link href="/race" className="chip">Вільний заїзд</Link> : <button onClick={reset} className="chip">Змінити авто</button>}
+                    {!fixedRide && <button onClick={() => { reset(); setAsk(true); }} className="chip">Змінити режим</button>}
                   </div>
                 )}
                 {phase === "done" && manual && results && totals && finish && (
                   <>
-                    <p className="text-sm tabular-nums text-muted">
-                      402 м за {results[0].quarterMile.toFixed(2)}&nbsp;с. Втрачено: старт {Math.max(0, finish.reaction + launched - ideal).toFixed(2)}&nbsp;с, передачі {Math.max(0, results[0].quarterMile - launched).toFixed(2)}&nbsp;с
-                    </p>
                     <p role="status" className="text-sm font-semibold tabular-nums">
-                      {finish.before === null ? "Перший рекорд на цьому авто" : totals[0] < finish.before ? `Новий рекорд! Було ${finish.before.toFixed(2)} с` : `Твій рекорд: ${finish.before.toFixed(2)} с`}
-                      {`. ${award?.medal ? `${award.medal.icon} ${award.medal.name}` : "Без медалі"}${award?.next ? `, до ${award.next.goal} ${award.next.gap.toFixed(2)} с` : ""}`}
+                      {finish.before === null ? "Перший рекорд на цьому авто" : totals[0] < finish.before ? `${won ? "Новий" : "Зате новий"} особистий рекорд! Було ${finish.before.toFixed(2)} с` : `Твій рекорд: ${finish.before.toFixed(2)} с`}
+                      {award?.medal && ` ${award.medal.icon}`}
                     </p>
                     {challenge ? send : answer ? (
                       <Share
                         key={totals[0]}
-                        path={`/race?d=${runCode}`}
+                        path={`/race?d=${runCode}${withLook}`}
                         text={dare(totals[0])}
-                        label={duel ? "Відповісти на виклик" : "Кинути виклик"}
+                        label={duel && !own ? "Відповісти на виклик" : "Кинути виклик"}
                         onShared={() => rememberSent(runCode)}
                       />
                     ) : (
-                      <p className="text-sm text-muted">Побий {duel!.total.toFixed(2)}&nbsp;с, щоб відповісти на виклик</p>
+                      <p className="text-sm text-muted">{own ? <>Твій рекорд {duel!.total.toFixed(2)}&nbsp;с ще тримається</> : <>Побий {duel!.total.toFixed(2)}&nbsp;с, щоб відповісти на виклик</>}</p>
                     )}
                   </>
                 )}
+                {phase === "done" && <button onClick={() => { end("done"); setVideo(true); }} className="chip border-accent text-ink">🎬 Відео фінішу</button>}
                 {!busy && extra}
                 {!busy && <p className="hidden text-xs text-muted sm:block pointer-coarse:hidden">Пробіл: реванш</p>}
               </div>
             </div>
           </div>
         </section>
+      )}
+
+      {phase === "done" && manual && results && totals && finish && (
+        <Summary total={totals[0]} result={results[0]} reaction={finish.reaction} ideal={ideal} launched={launched} perfect={finish.perfect} shifts={results[0].shiftTicks.length} medal={award?.medal} next={award?.next} />
       )}
 
       {phase === "done" && results && finish && (
@@ -713,10 +782,10 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
               {manual && <tr><td>Реакція</td><td>{sec(finish.reaction)}</td><td>{sec(finish.rival - finish.head)}</td></tr>}
               {manual && totals && <tr><td>Разом із реакцією</td>{totals.map((t, i) => <td key={i}>{sec(i ? t - finish.head : t)}</td>)}</tr>}
               {finish.dial !== null && <tr><td>Названий час</td><td>{sec(finish.dial)}</td><td>{sec(rivalDial)}</td></tr>}
-              {manual && <tr><td>Ідеальні перемикання</td><td>{sec(ideal)}</td><td /></tr>}
+              {manual && <tr><td>Комп&apos;ютер, звичайний старт</td><td>{sec(ideal)}</td><td /></tr>}
               <tr><td>На фініші, км/год</td>{results.map((r, i) => <td key={i}>{r.trapKmh.toFixed(0)}</td>)}</tr>
               <tr><td>0-100 у заїзді</td>{results.map((r, i) => <td key={i}>{sec(r.zeroTo100)}</td>)}</tr>
-              <tr><td>0-100, паспорт стоку</td>{pair.map((c, i) => <td key={i}>{c.factory.zeroTo100.toFixed(1)} с</td>)}</tr>
+              <tr><td>0-100 за паспортом</td>{pair.map((c, i) => <td key={i}>{c.factory.zeroTo100.toFixed(1)} с</td>)}</tr>
             </tbody>
           </table>
         </section>
@@ -726,7 +795,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
       {(!busy || manual) && (
         <div data-bar className="hidden phone:bottom-bar">
-          {!racing && <button onClick={() => start()} className="cta h-full flex-1 text-2xl">Старт</button>}
+          {!racing && <button onClick={launch} className="cta h-full flex-1 text-2xl">Старт</button>}
           {busy && <button onPointerDown={act} className="cta h-full flex-1 touch-manipulation select-none text-2xl aria-disabled:opacity-50" aria-disabled={idlePedal}>{pedal}</button>}
           {racing && !busy && (
             <>
@@ -739,13 +808,64 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
       {intro && (
         <Intro
-          manualOnly={locked || challenge}
           onClose={() => setIntro(false)}
-          onChoose={(m) => {
-            choose(m);
+          // У «Заїзді дня» тренування витратило б спробу
+          onTrain={onResult ? undefined : () => {
             setIntro(false);
-            void start(m);
+            void start(true);
           }}
+        />
+      )}
+
+      {ask && (
+        <StartDialog
+          ride={bracket ? "bracket" : mode}
+          onRide={(ride) => {
+            setMode(ride === "auto" ? "auto" : "manual");
+            setBracketOn(ride === "bracket");
+          }}
+          onStart={() => start()}
+          onClose={() => setAsk(false)}
+        >
+      {bracket && (
+        <div className="space-y-2 rounded-2xl bg-panel p-4 text-center phone:p-3">
+          <div className="flex items-center justify-center gap-4">
+            <button aria-label="Менше на 0.05 с" disabled={dial < ideal - 0.2} onClick={() => setNamed(Math.round((dial - 0.05) * 100) / 100)} className="chip size-11 text-xl disabled:opacity-40">−</button>
+            <output className="display text-4xl tabular-nums">{dial.toFixed(2)}&nbsp;с</output>
+            <button aria-label="Більше на 0.05 с" disabled={dial > ideal + 3} onClick={() => setNamed(Math.round((dial + 0.05) * 100) / 100)} className="chip size-11 text-xl disabled:opacity-40">+</button>
+          </div>
+          <p className="text-balance text-sm text-muted">
+            За скільки проїдеш 402 м без реакції? Суперник назвав {rivalDial.toFixed(2)}&nbsp;с, тож {Math.abs(head) < 0.005 ? "стартуєте разом" : head > 0 ? `у тебе фора ${head.toFixed(2)} с` : `у нього фора ${(-head).toFixed(2)} с`}. Їдь якнайближче до названого часу, але не швидше: за це поразка.
+          </p>
+        </div>
+      )}
+
+          {manual && !bracket && (
+            <div className="space-y-2 text-center">
+              <div role="group" aria-label="Хто за кермом суперника" className="flex flex-wrap items-center justify-center gap-2">
+                <span className="text-sm text-muted phone:w-full">За кермом суперника:</span>
+                {[null, ...DRIVERS].map((d) => (
+                  <button key={d?.id ?? "any"} aria-pressed={driver === (d?.id ?? null)} onClick={() => setDriver(d?.id ?? null)} className="chip">{d?.name ?? "Хтось"}</button>
+                ))}
+              </div>
+              <p className="text-sm text-muted">{DRIVERS.find((d) => d.id === driver)?.about ?? "щоразу інший водій"}</p>
+            </div>
+          )}
+        </StartDialog>
+      )}
+
+      {video && finish && totals && (
+        <FinishVideo
+          volume={sound && !noAudio ? VOLUME : 0}
+          cars={pair}
+          stages={stages}
+          looks={looks}
+          colors={COLORS}
+          runs={finish.runs}
+          offsets={[finish.reaction, finish.rival]}
+          headline={breakout ? "Зашвидко" : gap < 0.005 ? "Нічия" : gap < PHOTO_FINISH ? "Фотофініш" : won ? "Перемога" : manual ? "Реванш буде" : "Фініш"}
+          won={Boolean(won)}
+          onClose={() => setVideo(false)}
         />
       )}
 
@@ -755,6 +875,14 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           heading={garage ? "Обери суперника" : "Обери своє авто"}
           selected={pair[garage]}
           onPick={garage ? setB : setA}
+          onMine={
+            garage
+              ? undefined
+              : (look) => {
+                  setA(pick(look.slug));
+                  setStages([look.stage, stages[1]]);
+                }
+          }
           onClose={() => setGarage(null)}
         />
       )}

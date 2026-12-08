@@ -5,11 +5,13 @@
   "scripts": {
     "dev": "next dev --turbopack -p 3402",
     "build": "pnpm --filter @402/core build && next build --turbopack",
-    "start": "next start -p 3402"
+    "start": "next start -p 3402",
+    "people": "node --env-file=.env.local scripts/people.mjs"
   },
   "dependencies": {
     "@402/core": "workspace:*",
     "next": "15.5.29",
+    "postgres": "3.4.7",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1"

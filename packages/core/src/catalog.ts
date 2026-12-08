@@ -90,7 +90,7 @@ function buildCatalog(): CatalogCar[] {
     const [name, year, engine, drive, drivetrain, mass, times, tyre = bodyTyre] = row;
     const [box, finalDrive] = drive.split(':');
     const [zeroTo100, zeroTo200] = times.split('/').map((s) => s.trim());
-    const isSuv = /^([XQ]\d|Model Y)/.test(model);
+    const isSuv = /^([XQ]\d|Model Y|Grand Cherokee)/.test(model);
     const approx = ['передатні числа', 'аеродинаміка', 'форма кривої моменту'];
     if (mass.startsWith('~')) approx.unshift('маса');
     if (zeroTo100.startsWith('~')) approx.unshift('паспортний 0-100');

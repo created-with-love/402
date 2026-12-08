@@ -32,6 +32,8 @@ export class Mixer {
     readonly master: GainNode,
     private readonly marks: Marks,
     readonly clips: { lift: AudioBuffer; shift: AudioBuffer },
+    /** Увесь звук цього мікшера: звідси його бере відео фінішу */
+    readonly out: AudioNode,
   ) {
     void this.loadCrowd();
   }
@@ -60,7 +62,7 @@ export class Mixer {
       const bass = new BiquadFilterNode(ctx, { type: "lowshelf", frequency: 160, gain: 7 });
       const limiter = new DynamicsCompressorNode(ctx, { threshold: -8, knee: 6, ratio: 10, attack: 0.003, release: 0.1 });
       master.connect(bass).connect(limiter).connect(ctx.destination);
-      return new Mixer(ctx, master, marks, { lift, shift });
+      return new Mixer(ctx, master, marks, { lift, shift }, limiter);
     } catch (error) {
       void ctx.close();
       throw error;

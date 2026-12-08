@@ -4,6 +4,8 @@ import type { CatalogCar } from "@402/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { medals } from "@/lib/best";
 import { hp, title } from "@/lib/car";
+import { type Look, loadMine } from "@/lib/look";
+import { matcher } from "@/lib/search";
 import { carThumb } from "@/lib/photos";
 
 const FUELS = { petrol: "Бензин", diesel: "Дизель", electric: "Електро" } as const;
@@ -14,10 +16,12 @@ interface Props {
   heading: string;
   selected: CatalogCar;
   onPick: (car: CatalogCar) => void;
+  /** Лише для свого авто: взяти машину з «Мого гаража» */
+  onMine?: (look: Look) => void;
   onClose: () => void;
 }
 
-export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
+export function Garage({ cars, heading, selected, onPick, onMine, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
@@ -30,14 +34,14 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
     dialog.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: "center" });
   }, []);
 
+  const mine = useMemo(() => (onMine ? loadMine(cars) : null), [cars, onMine]);
   const won = useMemo(() => medals(cars), [cars]);
 
   const groups = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = matcher(query);
     const found = new Map<string, CatalogCar[]>();
     for (const c of cars) {
-      const text = `${c.make} ${c.model} ${c.generation} ${c.name} ${c.engine.name}`.toLowerCase();
-      if ((make && c.make !== make) || (fuel && c.engine.fuel !== fuel) || (awd && c.drivetrain !== "AWD") || !words.every((w) => text.includes(w))) continue;
+      if ((make && c.make !== make) || (fuel && c.engine.fuel !== fuel) || (awd && c.drivetrain !== "AWD") || !matches(c)) continue;
       const key = `${c.make} ${c.model} ${c.generation}`;
       found.set(key, [...(found.get(key) ?? []), c]);
     }
@@ -68,7 +72,7 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Пошук: f30 340, rs6, e46 m3"
+            placeholder="Пошук: ланос, е46 м3, челенджер"
             aria-label="Пошук авто"
             className="w-full rounded-xl border border-line bg-panel px-4 py-3 flat:py-2 text-base placeholder:text-muted"
           />
@@ -84,6 +88,18 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
           </div>
         </div>
         <div ref={list} className="grid min-h-0 flex-1 auto-rows-max content-start items-start gap-4 overflow-y-auto overscroll-contain p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+          {mine && !filtered && (
+            <button
+              onClick={() => {
+                onMine?.(mine);
+                dialog.current?.close();
+              }}
+              className="col-span-full flex items-center justify-between gap-4 rounded-xl border border-accent bg-panel px-4 py-3 text-left hover:bg-raised"
+            >
+              <span><b className="display block text-xl">{mine.name || "Моя машина"}</b><span className="text-sm text-muted">{title(cars.find((c) => c.slug === mine.slug)!)}, з «Мого гаража»</span></span>
+              <span className="font-semibold text-accent">Взяти</span>
+            </button>
+          )}
           {groups.map(([name, versions]) => {
             const src = carThumb(versions[0]);
             return (
@@ -114,7 +130,7 @@ export function Garage({ cars, heading, selected, onPick, onClose }: Props) {
               </section>
             );
           })}
-          {!groups.length && <p className="col-span-full text-muted">Нічого не знайшлося. Спробуй прибрати фільтр.</p>}
+          {!groups.length && <p className="col-span-full text-muted">Нічого не знайшлося. {make || fuel || awd ? "Спробуй прибрати фільтр." : "Спробуй іншу назву або лише марку."}</p>}
         </div>
       </div>
       <span className="sr-only">Обрано {title(selected)}</span>

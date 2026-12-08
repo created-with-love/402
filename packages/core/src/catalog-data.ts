@@ -178,6 +178,22 @@ eb16-182 | 1.6 R4 EcoBoost | 4 | petrol | T | 134 @ 5700 | 240 @ 1600-5000 | 650
 lt1-453 | 6.2 V8 (LT1) | 8 | petrol | N | 333 @ 5700 | 617 @ 4600 | 6600
 lt2-482 | 6.2 V8 (LT2) | 8 | petrol | N | 354 @ 6450 | 613 @ 4500 | 6600
 hellcat-717 | 6.2 V8 Kompressor (Hellcat) | 8 | petrol | N | 527 @ 6000 | 880 @ 4000 | 6200
+pentastar-309 | 3.6 V6 Pentastar | 6 | petrol | N | 227 @ 6350 | 363 @ 4800 | 6600
+hemi57-381 | 5.7 V8 HEMI | 8 | petrol | N | 280 @ 5200 | 556 @ 4250 | 5900
+hemi57-370 | 5.7 V8 HEMI | 8 | petrol | N | 271 @ 5250 | 535 @ 4200 | 5900
+hemi64-492 | 6.4 V8 HEMI 392 | 8 | petrol | N | 362 @ 6100 | 644 @ 4200 | 6400
+hemi64-468 | 6.4 V8 HEMI 392 | 8 | petrol | N | 344 @ 6250 | 624 @ 4100 | 6400
+hellcat-710 | 6.2 V8 Kompressor (Hellcat) | 8 | petrol | N | 522 @ 6000 | 868 @ 4000 | 6200
+redeye-808 | 6.2 V8 Kompressor (Redeye) | 8 | petrol | N | 594 @ 6300 | 959 @ 4500 | 6500
+coyote-417 | 5.0 V8 (Coyote) | 8 | petrol | N | 307 @ 6500 | 530 @ 4250 | 7000
+predator-771 | 5.2 V8 Kompressor (Predator) | 8 | petrol | N | 567 @ 7000 | 847 @ 5000 | 7500
+lgx-335 | 3.6 V6 (LGX) | 6 | petrol | N | 246 @ 6800 | 385 @ 5300 | 7200
+lt4-659 | 6.2 V8 Kompressor (LT4) | 8 | petrol | N | 485 @ 6400 | 881 @ 3600 | 6600
+ls3-432 | 6.2 V8 (LS3) | 8 | petrol | N | 318 @ 5900 | 570 @ 4600 | 6600
+ls3-436 | 6.2 V8 (LS3) | 8 | petrol | N | 321 @ 5900 | 575 @ 4600 | 6600
+ls7-512 | 7.0 V8 (LS7) | 8 | petrol | N | 377 @ 6300 | 637 @ 4800 | 7000
+lt1-466 | 6.2 V8 (LT1) | 8 | petrol | N | 343 @ 6000 | 630 @ 4600 | 6600
+viper-649 | 8.4 V10 | 10 | petrol | N | 477 @ 6200 | 814 @ 5000 | 6400
 m97-385 | 3.8 Boxer 6 (MA1) | 6 | petrol | N | 283 @ 6500 | 420 @ 4400 | 7500
 m97-435 | 3.8 Boxer 6 (Mezger) | 6 | petrol | N | 320 @ 7600 | 430 @ 6250 | 8500
 ma1-400 | 3.8 Boxer 6 (MA1) | 6 | petrol | N | 294 @ 7400 | 440 @ 5600 | 7800
@@ -258,6 +274,9 @@ ff6 | Ford 6MT | manual | 3.231 1.952 1.321 1.029 0.821 0.694
 fi6 | Ford 6MT (Fiesta) | manual | 3.727 2.048 1.357 1.032 0.821 0.69
 gm8 | GM 8L90 | automatic | 4.56 2.97 2.08 1.69 1.27 1 0.85 0.65
 c8dct | Tremec DCT 8 | dct | 2.905 1.759 1.22 0.878 0.653 0.508 0.397 0.329
+tr6060 | Tremec TR-6060 6MT | manual | 3.01 2.07 1.43 1 0.84 0.57
+tr6060c | Tremec TR-6060 6MT | manual | 2.66 1.78 1.3 1 0.74 0.5
+tr9070 | Tremec DCT 7 | dct | 3.14 2.05 1.43 1.1 0.86 0.68 0.56
 pdk7 | Porsche PDK 7 | dct | 3.91 2.29 1.65 1.3 1.08 0.88 0.62
 pdk8 | Porsche PDK 8 | dct | 4.89 3.17 2.15 1.56 1.18 0.94 0.76 0.61
 p6 | Porsche 6MT | manual | 3.31 1.95 1.41 1.13 0.95 0.81
@@ -626,6 +645,9 @@ Lancer Evolution X TC-SST | 2008 | 4b11-295 | sst6:4.062 | AWD | 1635 | 5.4
 Mustang 2.3 EcoBoost | 2015 | eb23-317 | mt82:3.55 | RWD | 1655 | 5.8
 Mustang GT | 2015 | coyote-421 | mt82:3.55 | RWD | ~1745 | 4.8
 Mustang GT (450) | 2018 | coyote-450 | fa10:3.55 | RWD | ~1831 | 4.3 | performance
+Mustang Shelby GT500 | 2019 | predator-771 | tr9070:3.73 | RWD | ~1965 | 3.5 | performance
+@ Ford | Mustang | S197 | Ford_Mustang | 0.37 | 2.3 | 0.342 | 0.54 | sport
+Mustang GT 5.0 | 2011 | coyote-417 | mt82:3.31 | RWD | ~1710 | ~4.9
 @ Ford | Focus | Mk3 | Ford_Focus | 0.35 | 2.25 | 0.32 | 0.6 | sport
 Focus ST | 2012 | eb20-250 | ff6:4.06 | FWD | 1437 | 6.5
 Focus RS | 2016 | eb23-350 | ff6:4.06 | AWD | ~1599 | 4.7 | performance
@@ -633,10 +655,33 @@ Focus RS | 2016 | eb23-350 | ff6:4.06 | AWD | ~1599 | 4.7 | performance
 Fiesta ST | 2013 | eb16-182 | fi6:3.82 | FWD | 1163 | 6.9
 @ Chevrolet | Camaro | Gen6 | Chevrolet_Camaro_(2015) | 0.35 | 2.2 | 0.345 | 0.53 | performance
 Camaro SS | 2016 | lt1-453 | gm8:2.77 | RWD | ~1760 | 4.4
+Camaro V6 | 2016 | lgx-335 | gm8:3.27 | RWD | ~1646 | 5.1
+Camaro ZL1 | 2017 | lt4-659 | fa10:2.85 | RWD | ~1838 | 3.6
+@ Chevrolet | Camaro | Gen5 | Chevrolet_Camaro_(2009) | 0.36 | 2.3 | 0.35 | 0.52 | sport
+Camaro SS | 2010 | ls3-432 | tr6060:3.45 | RWD | ~1825 | ~4.9
 @ Chevrolet | Corvette | C8 | Chevrolet_Corvette_C8 | 0.32 | 2.12 | 0.343 | 0.4 | performance
 Corvette Stingray | 2020 | lt2-482 | c8dct:5.17 | RWD | 1730 | 3.5
+@ Chevrolet | Corvette | C6 | Chevrolet_Corvette_C6 | 0.29 | 2.05 | 0.343 | 0.51 | performance
+Corvette | 2008 | ls3-436 | tr6060c:3.42 | RWD | ~1535 | 4.4
+Corvette Z06 | 2006 | ls7-512 | tr6060c:3.42 | RWD | ~1510 | 3.9
+@ Chevrolet | Corvette | C7 | Chevrolet_Corvette_C7 | 0.3 | 2.08 | 0.343 | 0.5 | performance
+Corvette Stingray | 2014 | lt1-466 | gm8:2.41 | RWD | ~1614 | 4.2
+Corvette Z06 | 2015 | lt4-659 | gm8:2.41 | RWD | ~1675 | 3.8
 @ Dodge | Challenger | LC | Dodge_Challenger_SRT_Hellcat | 0.38 | 2.42 | 0.35 | 0.57 | performance
 Challenger SRT Hellcat | 2015 | hellcat-717 | zf8:2.62 | RWD | 2090 | ~3.9
+Challenger SXT | 2015 | pentastar-309 | zf8:3.07 | RWD | ~1815 | ~6.6 | sport
+Challenger R/T | 2015 | hemi57-381 | zf8:3.07 | RWD | ~1925 | ~5.3 | sport
+Challenger R/T Scat Pack | 2015 | hemi64-492 | zf8:3.09 | RWD | ~1970 | ~4.5
+Challenger SRT Hellcat Redeye | 2019 | redeye-808 | zf8:2.62 | RWD | ~2115 | ~3.7
+@ Dodge | Charger | LD | Dodge_Charger_(LX/LD) | 0.33 | 2.4 | 0.35 | 0.54 | performance
+Charger R/T | 2015 | hemi57-370 | zf8:3.07 | RWD | ~2010 | ~5.4 | sport
+Charger R/T Scat Pack | 2015 | hemi64-492 | zf8:3.09 | RWD | ~2070 | ~4.5
+Charger SRT Hellcat | 2015 | hellcat-717 | zf8:2.62 | RWD | ~2150 | ~3.9
+@ Dodge | Viper | VX | Dodge_Viper | 0.37 | 2.05 | 0.35 | 0.49 | performance
+Viper GTS | 2013 | viper-649 | tr6060c:3.55 | RWD | ~1600 | 3.9
+@ Jeep | Grand Cherokee | WK2 | Jeep_Grand_Cherokee | 0.39 | 2.85 | 0.372 | 0.53 | performance
+Grand Cherokee SRT | 2013 | hemi64-468 | zf8:3.7 | AWD | ~2410 | 5.0
+Grand Cherokee Trackhawk | 2017 | hellcat-710 | zf8:3.7 | AWD | ~2510 | 3.7
 @ Porsche | 911 | 997 | Porsche_997 | 0.29 | 2.0 | 0.333 | 0.39 | performance
 911 Carrera S | 2008 | m97-385 | pdk7:3.44 | RWD | ~1530 | 4.5
 911 GT3 | 2009 | m97-435 | p6:3.89 | RWD | 1470 | 4.1

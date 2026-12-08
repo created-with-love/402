@@ -177,3 +177,28 @@ html:has(dialog[open]) {
   .page-in { animation: page-in 0.3s ease-out; }
   .verdict-in { animation: verdict-in 4.5s 1.6s ease-out both; }
 }
+
+/* Підказка, на яку треба реагувати зараз, і вибух ідеальної передачі */
+.perfect { opacity: 0; }
+.perfect-text {
+  background: linear-gradient(#fff 20%, #7cc7ff 55%, #2b7bff);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 10px #0b2a6b);
+  padding-inline: 0.15em;
+}
+@keyframes cue-hot { 50% { transform: scale(1.06); } }
+@keyframes perfect {
+  0% { opacity: 0; transform: scale(2.2) rotate(-6deg); }
+  14% { opacity: 1; transform: scale(0.94) rotate(-3deg); }
+  24%, 70% { opacity: 1; transform: scale(1) rotate(-3deg); }
+  100% { opacity: 0; transform: translateX(-18%) scale(1) rotate(-3deg); }
+}
+@keyframes perfect-calm { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .cue-hot { animation: cue-hot 0.5s ease-in-out infinite; }
+  .perfect { animation: perfect 1s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perfect { animation: perfect-calm 1s; }
+}

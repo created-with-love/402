@@ -2,6 +2,7 @@
 
 import type { CatalogCar, Stage } from "@402/core";
 import { useEffect, useRef } from "react";
+import type { Look } from "@/lib/look";
 import { Scene, type TrackCar } from "./scene";
 
 export type { TrackCar };
@@ -9,24 +10,27 @@ export type { TrackCar };
 interface Props {
   cars: CatalogCar[];
   stages?: readonly Stage[];
+  looks?: readonly (Look | null | undefined)[];
   state: TrackCar[];
   colors: readonly string[];
   /** Показ на головній: вищий кадр, підписи без «Ти» і «Суперник» */
   demo?: boolean;
+  /** Змінюється на кожній ідеальній передачі */
+  perfect?: number;
   /** Конфеті лише переможцю */
   confetti?: boolean;
 }
 
 /** Нічна траса збоку. Малює сама, раз на кадр, бо глядачі рухаються й тоді, коли авто стоять. */
-export function Track({ cars, stages, state, colors, demo = false, confetti = demo }: Props) {
+export function Track({ cars, stages, looks, perfect, state, colors, demo = false, confetti = demo }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const view = useRef({ cars, stages, state, demo, confetti });
+  const view = useRef({ cars, stages, looks, perfect, state, demo, confetti });
   const redraw = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    view.current = { cars, stages, state, demo, confetti };
+    view.current = { cars, stages, looks, perfect, state, demo, confetti };
     redraw.current?.();
-  }, [cars, stages, state, demo, confetti]);
+  }, [cars, stages, looks, perfect, state, demo, confetti]);
 
   useEffect(() => {
     const el = canvas.current!;

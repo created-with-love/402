@@ -163,3 +163,19 @@ model WorldRecord {
   @@unique([metric, class, car])
   @@index([metric, class, timeS])
 }
+
+/// Машина гравця для сторінки «Авто гравців». Читає й пише apps/web (src/lib/people.ts)
+model PlayerCar {
+  id        Int      @id @default(autoincrement())
+  /// Вигляд, авто та ім'я одним рядком, див. apps/web/src/lib/look.ts
+  code      String   @unique
+  story     String   @default("")
+  /// «Їжджу на такій насправді»
+  owner     Boolean  @default(false)
+  approved  Boolean  @default(false)
+  /// Ключ, яким автор прибирає машину
+  token     String   @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@index([approved, createdAt])
+}
