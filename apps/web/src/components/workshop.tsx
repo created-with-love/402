@@ -6,18 +6,23 @@ import { useEffect, useState } from "react";
 import { publishCar, removeCar } from "@/app/people/actions";
 import { title } from "@/lib/car";
 import { saveSide } from "@/lib/choice";
-import { cleanName, encodeLook, loadMine, type Look, lookParam, type Part, PARTS, plainLook, saveMine } from "@/lib/look";
+import { cleanName, encodeLook, kitName, loadMine, type Look, lookParam, type Part, PARTS, plainLook, saveMine } from "@/lib/look";
 import { CarPreview } from "./car-preview";
 import { Garage } from "./garage";
 import { Share } from "./share";
 
-const GROUPS: readonly (readonly [Part, string])[] = [["paint", "Фарба"], ["rim", "Диски"], ["rimColor", "Колір дисків"], ["stripe", "Смуга"], ["roof", "Дах"], ["wing", "Крило"], ["low", "Посадка"], ["glow", "Підсвітка"]];
+const TABS: readonly (readonly [string, readonly (readonly [Part, string])[]])[] = [
+  ["Фарба", [["paint", "Колір"], ["finish", "Покриття"], ["vinyl", "Вініл"], ["stripe", "Смуга"], ["roof", "Дах"]]],
+  ["Колеса", [["size", "Розмір диска"], ["rim", "Диски"], ["rimColor", "Колір дисків"], ["caliper", "Супорти"], ["low", "Посадка"]]],
+  ["Кузов", [["kit", "Пакет"], ["wing", "Крило"], ["tint", "Тонування"], ["exhaust", "Вихлоп"], ["glow", "Підсвітка"]]],
+];
 const TOKEN = "my-car-token";
 
 /** Майстерня: авто з каталогу, власний вигляд та ім'я. Чужа машина з посилання спершу лише показується. */
 export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; shared: Look | null; canPublish: boolean }) {
   const [look, setLook] = useState<Look>(() => shared ?? plainLook(cars.find((c) => c.slug === "bmw-3-series-e46-330i")?.slug ?? cars[0].slug));
   const [visiting, setVisiting] = useState(Boolean(shared));
+  const [tab, setTab] = useState(0);
   const [picking, setPicking] = useState(false);
   const [story, setStory] = useState("");
   const [owner, setOwner] = useState(false);
@@ -98,7 +103,7 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
             <button onClick={() => setPicking(true)} className="chip border-accent px-5 py-2 text-ink">Змінити авто</button>
           </div>
           <div className="rounded-2xl bg-panel p-4">
-            <Share path={`/garage?car=${lookParam(look)}`} text={`Глянь на мою машину: ${look.name.trim() || title(car)}`} label="Показати другові" />
+            <Share path={`/g/${encodeLook(look)}`} label="Показати другові" />
           </div>
         </div>
         <div className="space-y-5 rounded-2xl bg-panel p-4 sm:p-5">
@@ -114,7 +119,10 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
               ))}
             </div>
           </div>
-          {GROUPS.map(([part, label]) => (
+          <div role="group" aria-label="Розділ" className="grid grid-cols-3 gap-1 rounded-xl bg-bg p-1">
+            {TABS.map(([name], i) => <button key={name} aria-pressed={tab === i} onClick={() => setTab(i)} className="rounded-lg py-2.5 font-semibold text-muted hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg">{name}</button>)}
+          </div>
+          {TABS[tab][1].filter(([part]) => part !== "exhaust" || car.engine.fuel !== "electric").map(([part, label]) => (
             <div key={part} role="group" aria-label={label}>
               <p className="mb-2 font-bold">{label}{part === "paint" && <span className="font-normal text-muted">: {PARTS.paint[look.paint][0]}</span>}</p>
               <div className="flex flex-wrap gap-2">
@@ -124,7 +132,7 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
                   ) : (
                     <button key={name} aria-pressed={look[part] === i} onClick={() => change({ [part]: i })} className="chip inline-flex items-center gap-2">
                       {value?.startsWith("#") && <span aria-hidden className="size-3.5 rounded-full border border-muted" style={{ background: value }} />}
-                      {name}
+                      {part === "kit" ? kitName(car.make, i) : name}
                     </button>
                   ),
                 )}

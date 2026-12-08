@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@402/core": "workspace:*",
+    "@napi-rs/canvas": "^1.2.1",
     "next": "15.5.29",
     "postgres": "3.4.7",
     "react": "19.1.0",

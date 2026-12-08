@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { title } from "@/lib/car";
 import { coast, pace } from "@/lib/coast";
 import { EngineSound, Mixer } from "@/lib/engine-sound";
-import type { Look } from "@/lib/look";
+import { type Look, loudness } from "@/lib/look";
 import { Scene, type TrackCar } from "./scene";
 
 const W = 720;
@@ -139,7 +139,7 @@ export function FinishVideo({ volume, cars, stages, looks, colors, runs, offsets
         const tap = mixer.ctx.createMediaStreamDestination();
         mixer.out.connect(tap);
         stream.addTrack(tap.stream.getAudioTracks()[0]);
-        sounds = shot.cars.map((c, i) => new EngineSound(mixer!, c.engine, i ? 0.5 : -0.2, i ? 0.35 : 1, shot.stages[i]));
+        sounds = shot.cars.map((c, i) => new EngineSound(mixer!, c.engine, i ? 0.5 : -0.2, i ? 0.35 : 1, loudness(shot.looks[i], shot.stages[i])));
       }
       const chunks: Blob[] = [];
       recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4_000_000 });

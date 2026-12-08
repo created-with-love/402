@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Workshop } from "@/components/workshop";
 import { getCars } from "@/lib/api";
-import { title } from "@/lib/car";
 import { decodeLook } from "@/lib/look";
 import { peopleOpen } from "@/lib/people";
+import { carCard } from "@/lib/share-card";
 
 type Search = Promise<{ car?: string | string[] }>;
 
@@ -11,7 +11,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
   const cars = (await getCars()) ?? [];
   const look = decodeLook((await searchParams).car, cars);
   const car = look && cars.find((c) => c.slug === look.slug);
-  return car ? { title: `${look.name || "Машина друга"}: ${title(car)}`, description: "Подивись на машину й виклич її на 402 метри." } : { title: "Мій гараж" };
+  return car ? carCard(look, car) : { title: "Мій гараж" };
 }
 
 export default async function GaragePage({ searchParams }: { searchParams: Search }) {

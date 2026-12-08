@@ -12,5 +12,5 @@ const ids = rest.map(Number).filter(Number.isInteger);
 if (action && (!["ok", "del"].includes(action) || !ids.length)) console.log("Команди: ok <id…>, del <id…>");
 else if (action === "ok") console.log("Показано:", (await sql`update "PlayerCar" set approved = true where id in ${sql(ids)}`).count);
 else if (action === "del") console.log("Видалено:", (await sql`delete from "PlayerCar" where id in ${sql(ids)}`).count);
-else console.table((await sql`select id, code, story, owner from "PlayerCar" where not approved order by id`).map((r) => ({ ...r })));
+else console.table((await sql`select id, code, story, owner from "PlayerCar" where not approved order by id`).map(({ code, ...r }) => ({ ...r, name: Buffer.from(code.split("~")[4] ?? "", "base64url").toString(), code })));
 await sql.end();

@@ -1,6 +1,16 @@
 import type { CarModel, Lamp, Rim, Tail } from "@/lib/car-models";
 
 type G = CanvasRenderingContext2D;
+
+/** На сервері, для картинки посилання, полотно робить інша бібліотека. */
+export const canvases = {
+  create(width: number, height: number) {
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    return canvas;
+  },
+};
 /** x, y у метрах і радіус згладжування кута */
 type P = [x: number, y: number, r: number];
 
@@ -343,17 +353,37 @@ function spokes(g: G, rim: Rim, r: number) {
       }
     });
   else if (rim === "blade") each(7, (a) => ray(a, 0.16, 0.14, 0.95, 0.42));
-  else if (rim === "mesh") each(12, (a) => [-0.26, 0.26].forEach((d) => ray(a, 0.045, 0.2, 0.93, d)));
+  else if (rim === "six") each(6, (a) => ray(a, 0.2, 0.12, 0.96));
+  else if (rim === "deep") {
+    each(5, (a) => ray(a, 0.2, 0.1, 0.66));
+    ring(g, 0, 0, r * 0.7, g.strokeStyle as string, r * 0.07);
+    ring(g, 0, 0, r * 0.84, "rgb(225 231 240 / 0.75)", r * 0.2);
+  } else if (rim === "snow")
+    each(6, (a) => {
+      ray(a, 0.11, 0.1, 0.95);
+      for (const from of [0.42, 0.68]) for (const d of [-0.34, 0.34]) ray(a, 0.06, from, from + 0.24, d);
+    });
+  else if (rim === "vortex") each(16, (a) => ray(a, 0.085, 0.16, 0.95, 0.6));
+  else if (rim === "fan") {
+    // Турбофан вісімдесятих: суцільний диск із вузькими прорізами
+    dot(g, 0, 0, r * 0.94, g.strokeStyle as string);
+    g.strokeStyle = "#0a0b0e";
+    each(20, (a) => ray(a, 0.05, 0.56, 0.86, 0.12));
+  } else if (rim === "steel") {
+    dot(g, 0, 0, r * 0.94, g.strokeStyle as string);
+    each(10, (a) => dot(g, Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68, r * 0.1, "#0a0b0e"));
+    ring(g, 0, 0, r * 0.45, "rgb(0 0 0 / 0.35)", r * 0.05);
+  } else if (rim === "mesh") each(12, (a) => [-0.26, 0.26].forEach((d) => ray(a, 0.045, 0.2, 0.93, d)));
   else {
     // Tesla Aero: майже суцільний ковпак із прорізами
     each(10, (a) => ray(a, 0.36, 0.3, 0.9, 0.1));
   }
 }
 
-const RIM_COLORS: Record<Rim, string> = { mesh: "#d8b25a", star: "#d9dde4", double: "#c6ccd6", multi: "#aeb6c2", y: "#8f98a6", blade: "#b9c1cd", aero: "#59606c" };
+const RIM_COLORS: Record<Rim, string> = { mesh: "#d8b25a", star: "#d9dde4", double: "#c6ccd6", multi: "#aeb6c2", y: "#8f98a6", blade: "#b9c1cd", aero: "#59606c", six: "#c9a15a", deep: "#2a2d34", snow: "#dfe4ea", vortex: "#9aa3b0", fan: "#e4e8ee", steel: "#4a505b" };
 
-export function drawWheel(g: G, at: number, r: number, rim: Rim, pose: Pose, tint?: string) {
-  const disc = r * 0.8;
+export function drawWheel(g: G, at: number, r: number, rim: Rim, pose: Pose, tint?: string, share = 0.8) {
+  const disc = r * share;
   g.save();
   g.translate(at, r);
   const rubber = g.createRadialGradient(0, 0, disc, 0, 0, r);
@@ -407,7 +437,7 @@ export function drawGround(g: G, length: number, pose: Pose) {
   g.fill();
 }
 
-export function drawBeam(g: G, length: number, lamp: number, pose: Pose) {
+export function drawBeam(g: G, length: number, lamp: number, pose: Pose, [px, py] = [0.06, 0.27]) {
   const beam = g.createLinearGradient(length, 0, length + 8, 0);
   beam.addColorStop(0, "rgb(226 238 255 / 0.2)");
   beam.addColorStop(1, "rgb(226 238 255 / 0)");
@@ -426,7 +456,7 @@ export function drawBeam(g: G, length: number, lamp: number, pose: Pose) {
     const w = length * (pose.fire ?? 1);
     g.fillStyle = color;
     g.beginPath();
-    g.ellipse(0.06 - w, 0.27, w, h, 0, 0, 7);
+    g.ellipse(px - w, py, w, h, 0, 0, 7);
     g.fill();
   }
   g.restore();
@@ -447,15 +477,129 @@ function bodySprite(m: CarModel, pose: Pose): Sprite {
   // Старі заготовки не потрібні: на екрані щонайбільше чотири авто
   if (sprites.size > 24) sprites.clear();
   const pad = 0.6;
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.ceil((m.length + pad * 2) * res);
-  canvas.height = Math.ceil((m.height + pad * 2) * res);
+  const canvas = canvases.create(Math.ceil((m.length + pad * 2) * res), Math.ceil((m.height + pad * 2) * res));
   const g = canvas.getContext("2d")!;
   g.setTransform(res, 0, 0, -res, pad * res, canvas.height - pad * res);
   paintBody(g, m, pose);
   sprite = { canvas, pad };
   sprites.set(key, sprite);
   return sprite;
+}
+
+/** Скло з салоном за ним: що густіша плівка, то менше видно. */
+function glassware(g: G, m: CarModel, s: ReturnType<typeof build>) {
+  const H = m.height;
+  const fill = (stops: string[]) => {
+    const tone = g.createLinearGradient(s.glass, H, s.cowl, s.belt);
+    stops.forEach((c, k) => tone.addColorStop(k / (stops.length - 1), c));
+    g.fillStyle = tone;
+    g.fill(s.windows);
+  };
+  if (m.tint === "mirror") return fill(["#dfe8f2", "#7d8da1", "#f2f6fb", "#5f6e82", "#b9c7d6"]);
+  if (m.tint === "flip") return fill(["#5a1fc0", "#1c49d8", "#0aa39a", "#6a2be0"]);
+  fill(["#46566b", "#2a3543", "#5b6e85", "#2c3746"]);
+  g.save();
+  g.clip(s.windows);
+  g.fillStyle = "#0c0f15";
+  // Спинки з підголівниками й кермо
+  for (const x of m.doors === 4 ? [s.rear + 0.62, s.rear + 1.42] : [s.rear + 1.1]) {
+    g.fill(smooth([[x, s.belt - 0.1, 0.02], [x - 0.12, s.belt + 0.13, 0.06], [x + 0.06, s.belt + 0.15, 0.06], [x + 0.2, s.belt - 0.1, 0.02]]));
+    g.fill(smooth([[x - 0.14, s.belt + 0.16, 0.03], [x - 0.16, s.belt + 0.27, 0.04], [x - 0.05, s.belt + 0.28, 0.04], [x - 0.03, s.belt + 0.16, 0.03]]));
+  }
+  stroke(g, "#0c0f15", 0.03, [[s.cowl - 0.72, s.belt - 0.05], [s.cowl - 0.82, s.belt + 0.13]]);
+  g.restore();
+  if (m.tint) {
+    g.fillStyle = `rgb(5 7 11 / ${m.tint})`;
+    g.fill(s.windows);
+  }
+}
+
+function vinyl(g: G, kind: NonNullable<CarModel["vinyl"]>, color: string | undefined, rear: number, front: number, sill: number, belt: number, L: number) {
+  const mid = (rear + front) / 2;
+  const poly = (points: [number, number][]) => {
+    g.beginPath();
+    points.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.fill();
+  };
+  if (kind === "number") {
+    dot(g, mid, (sill + belt) / 2 + 0.06, 0.25, color ?? "#f2f4f8");
+    g.save();
+    g.translate(mid, (sill + belt) / 2 - 0.02);
+    g.scale(0.01, -0.01);
+    g.fillStyle = color === "#08090c" ? "#f2f4f8" : "#08090c";
+    g.font = "800 23px system-ui, Manrope, sans-serif";
+    g.textAlign = "center";
+    g.fillText("402", 0, 0);
+    g.restore();
+  } else if (kind === "flames") {
+    for (const [tone, k] of [[color ?? "#ff5a1f", 1], ["#ffc53d", 0.62]] as const) {
+      g.fillStyle = tone;
+      const y = (v: number) => sill + 0.3 + (v - 0.3) * k;
+      const x = (v: number) => L - v * k;
+      g.beginPath();
+      g.moveTo(L + 0.1, y(0));
+      g.lineTo(L + 0.1, y(0.62));
+      // Язики тягнуться від носа до задніх дверей
+      for (const [tip, high, low, back] of [[2.5, 0.56, 0.42, 1.2], [3.1, 0.36, 0.26, 1.35], [2.3, 0.12, 0.02, 0.9]]) {
+        g.quadraticCurveTo(x(back), y(high + 0.1), x(tip), y(high));
+        g.quadraticCurveTo(x(back + 0.5), y(low + 0.02), x(back), y(low));
+      }
+      g.fill();
+    }
+  } else if (kind === "bolt") {
+    g.fillStyle = color ?? "#ffd21f";
+    const y = sill + 0.2;
+    poly([[L - 0.75, y + 0.42], [mid - 0.1, y + 0.2], [mid + 0.12, y + 0.17], [rear - 0.2, y - 0.02], [mid - 0.3, y + 0.3], [mid - 0.5, y + 0.33], [L - 1.1, y + 0.5]]);
+  } else if (kind === "checker") {
+    g.fillStyle = color ?? "#f2f4f8";
+    const a = 0.11;
+    for (let i = 0; i < 22; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0 && i * 0.2 < 4.4 - j * 0.3) g.fillRect(i * a - 0.05, sill + 0.1 + j * a, a, a);
+  } else {
+    g.fillStyle = color ?? "#f2f4f8";
+    for (let k = 0; k < 4; k++) {
+      const x = mid - 0.55 + k * 0.24;
+      poly([[x + 0.34, belt + 0.02], [x + 0.2, belt - 0.22], [x - 0.12, sill + 0.14], [x + 0.1, belt - 0.2]]);
+    }
+  }
+}
+
+/** Губа, пороги й риски пакета; широкий кузов має ще накладки й гострішу губу. */
+function bodyKit(g: G, m: CarModel, paint: string, s: ReturnType<typeof build>) {
+  const L = m.length;
+  const wide = m.kit === "wide";
+  const dark = "#0b0c10";
+  const edge = "rgb(255 255 255 / 0.35)";
+  const lip = wide ? 0.07 : 0.03;
+  stroke(g, dark, wide ? 0.05 : 0.035, [[s.front + 0.4, s.sill + 0.015], [L + lip, s.sill + 0.025]]);
+  stroke(g, edge, 0.009, [[s.front + 0.4, s.sill + 0.04], [L + lip, s.sill + 0.05]]);
+  stroke(g, wide ? dark : paint, 0.06, [[s.rear + 0.4, s.sill + 0.02], [s.front - 0.4, s.sill + 0.02]]);
+  stroke(g, edge, 0.009, [[s.rear + 0.4, s.sill + 0.052], [s.front - 0.4, s.sill + 0.052]]);
+  stroke(g, dark, 0.045, [[-0.02, s.sill + 0.03], [s.rear - 0.4, s.sill + 0.015]]);
+  if (wide) for (const y of [0.4, 0.49]) stroke(g, dark, 0.022, [[L - 0.36, y + 0.05], [L - 0.03, y]]);
+  m.badge?.forEach((tone, k) => {
+    const x = s.front - 0.57 + k * 0.05;
+    stroke(g, tone, 0.034, [[x, s.belt - 0.24], [x - 0.035, s.belt - 0.32]]);
+  });
+}
+
+function exhaust(g: G, kind: NonNullable<CarModel["exhaust"]>, sill: number, rear: number) {
+  const pipe = (x: number, y: number, length: number, r: number, color = "#cfd5de") => {
+    stroke(g, color, r * 2, [[x, y], [x + length, y]]);
+    stroke(g, "rgb(255 255 255 / 0.6)", r * 0.4, [[x, y + r * 0.45], [x + length, y + r * 0.45]]);
+    stroke(g, "#0a0b0e", r * 1.3, [[x - 0.004, y], [x + 0.018, y]]);
+  };
+  const y = sill + 0.06;
+  if (kind === "can") pipe(-0.09, y, 0.36, 0.062);
+  else if (kind === "dual") [y - 0.025, y + 0.055].forEach((v) => pipe(-0.05, v, 0.24, 0.034));
+  else if (kind === "titan") {
+    pipe(-0.1, y, 0.36, 0.055, "#b9b2c4");
+    // Кольори перегріву
+    ["#2f6bff", "#8a3fe0", "#d98a2b"].forEach((c, k) => stroke(g, c, 0.11, [[-0.08 + k * 0.045, y], [-0.035 + k * 0.045, y]]));
+  } else if (kind === "side") [0, 0.13].forEach((d) => pipe(rear + 0.5 + d, sill - 0.01, 0.2, 0.04));
+  else for (const d of [0, 0.12]) {
+    stroke(g, "#cfd5de", 0.055, [[0.2 - d, y], [-0.02 - d, y + 0.05], [-0.2 - d * 0.6, 1.18 - d * 1.2]]);
+    stroke(g, "rgb(255 255 255 / 0.6)", 0.012, [[-0.02 - d, y + 0.06], [-0.195 - d * 0.6, 1.18 - d * 1.2]]);
+  }
 }
 
 function paintBody(g: G, m: CarModel, pose: Pose) {
@@ -499,15 +643,23 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
     g.fillRect(-0.1, s.sill + 0.12, L + 0.2, 0.075);
     g.fillRect(-0.1, s.sill + 0.215, L + 0.2, 0.02);
   }
+  if (m.finish === "flip" || m.finish === "pearl") {
+    const flip = g.createLinearGradient(0, s.sill, L, H);
+    const tones = m.finish === "flip" ? ["#7a1fe0", "#2146ff", "#00b6a8", "#8adf3a", "#e0a020"] : ["#ffffff", "#ffc9ec", "#c9e4ff", "#ffffff", "#d9c9ff"];
+    tones.forEach((tone, k) => flip.addColorStop(k / (tones.length - 1), tone));
+    g.globalAlpha = m.finish === "flip" ? 0.62 : 0.24;
+    g.fillStyle = flip;
+    g.fillRect(-0.1, 0, L + 0.2, H + 0.1);
+    g.globalAlpha = 1;
+  }
+  if (m.vinyl) vinyl(g, m.vinyl, m.stripe, s.rear, s.front, s.sill, s.belt, L);
   // Металік: небо на плечах, темний горизонт посередині, відблиск асфальту внизу
   const metal = g.createLinearGradient(0, H, 0, s.sill);
-  metal.addColorStop(0, "rgb(255 255 255 / 0.3)");
-  metal.addColorStop(0.14, "rgb(255 255 255 / 0.04)");
-  metal.addColorStop(0.4, "rgb(255 255 255 / 0.12)");
-  metal.addColorStop(0.46, "rgb(255 255 255 / 0.03)");
-  metal.addColorStop(0.58, "rgb(0 0 0 / 0.38)");
-  metal.addColorStop(0.74, "rgb(255 255 255 / 0.05)");
-  metal.addColorStop(1, "rgb(0 0 0 / 0.72)");
+  const shine: [number, string][] =
+    m.finish === "matte" ? [[0, "255 255 255 / 0.1"], [0.45, "255 255 255 / 0.05"], [0.75, "0 0 0 / 0.14"], [1, "0 0 0 / 0.6"]]
+    : m.finish === "chrome" ? [[0, "255 255 255 / 0.9"], [0.2, "255 255 255 / 0.35"], [0.36, "255 255 255 / 0.85"], [0.5, "255 255 255 / 0.6"], [0.54, "0 0 0 / 0.75"], [0.64, "0 0 0 / 0.3"], [0.78, "255 255 255 / 0.65"], [1, "0 0 0 / 0.6"]]
+    : [[0, "255 255 255 / 0.3"], [0.14, "255 255 255 / 0.04"], [0.4, "255 255 255 / 0.12"], [0.46, "255 255 255 / 0.03"], [0.58, "0 0 0 / 0.38"], [0.74, "255 255 255 / 0.05"], [1, "0 0 0 / 0.72"]];
+  for (const [at, tone] of shine) metal.addColorStop(at, `rgb(${tone})`);
   g.fillStyle = metal;
   g.fillRect(-0.1, 0, L + 0.2, H + 0.1);
   // Юбка, бампери
@@ -517,20 +669,20 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
   g.fillRect(-0.05, s.sill, 0.42, 0.11);
   g.fillStyle = "#07080b";
   g.fillRect(L - 0.13, 0.31, 0.2, 0.11);
+  if (m.kit) {
+    // Більші отвори в бампері й темний дифузор
+    g.fillRect(L - 0.22, 0.28, 0.3, 0.17);
+    g.fillRect(-0.05, s.sill, 0.3, 0.17);
+  }
   g.restore();
+  if (m.kit) bodyKit(g, m, pose.paint, s);
 
   // Плечова лінія з тінню під нею
   const shoulder = s.belt - 0.09;
   stroke(g, "rgb(255 255 255 / 0.3)", 0.011, [[0.3, shoulder + 0.015], [s.front - 0.35, shoulder - 0.015], [L - 0.5, s.lip + 0.05]]);
   stroke(g, "rgb(0 0 0 / 0.35)", 0.014, [[0.3, shoulder], [s.front - 0.35, shoulder - 0.03], [L - 0.5, s.lip + 0.035]]);
 
-  const tint = g.createLinearGradient(s.glass, H, s.cowl, s.belt);
-  tint.addColorStop(0, "#1b2431");
-  tint.addColorStop(0.5, "#090c12");
-  tint.addColorStop(0.75, "#2a3646");
-  tint.addColorStop(1, "#0b0f16");
-  g.fillStyle = tint;
-  g.fill(s.windows);
+  glassware(g, m, s);
   g.strokeStyle = m.lamp === "lines" || m.lamp === "plain" ? "#c9d0da" : "#05070a";
   g.lineWidth = 0.018;
   g.stroke(s.windows);
@@ -571,7 +723,8 @@ function paintBody(g: G, m: CarModel, pose: Pose) {
   }
   headlamp(g, m.lamp, L - 0.045, s.lip - 0.005);
   taillamp(g, m.tail, (s.long ? s.belt : s.deck) - 0.13, pose.braking);
-  if (m.rim !== "aero") {
+  if (m.exhaust && !m.electric) exhaust(g, m.exhaust, s.sill, s.rear);
+  else if (!m.electric) {
     // Дифузор і патрубки
     for (const k of [0, 1, 2]) stroke(g, "#23262e", 0.014, [[0.12 + k * 0.07, s.sill + 0.03], [0.09 + k * 0.07, s.sill + 0.1]]);
     for (const y of m.wide ? [s.sill + 0.06, s.sill + 0.11] : [s.sill + 0.08]) {
@@ -618,14 +771,16 @@ export function drawModel(g: G, m: CarModel, pose: Pose) {
   for (const at of [s.rear, s.front]) {
     const spins = pose.drivetrain === "AWD" || (at === s.rear) === (pose.drivetrain !== "FWD");
     const turn = pose.slip && spins ? { ...pose, x: pose.x + pose.slip, kmh: 120 } : pose;
-    const arch = s.tyre + 0.045 - (pose.low ?? 0) * 0.5;
+    // Арка опускається разом із кузовом, а колесо завжди того самого розміру
+    const arch = s.tyre + 0.045;
+    const mid = s.tyre + 0.015 - (pose.low ?? 0);
     g.fillStyle = "#040508";
     g.beginPath();
-    g.arc(at, s.tyre + 0.015, arch, 0, 7);
+    g.arc(at, mid, arch, -0.3, Math.PI + 0.3);
     g.fill();
-    if (m.wide) ring(g, at, s.tyre + 0.015, arch + 0.03, pose.paint, 0.05, 0.12, Math.PI - 0.12);
-    ring(g, at, s.tyre + 0.015, arch + (m.wide ? 0.055 : 0.01), `rgb(255 255 255 / ${m.wide ? 0.32 : 0.2})`, 0.014, 0.25, Math.PI - 0.25);
-    drawWheel(g, at, s.tyre, m.rim, turn, m.rimColor);
+    if (m.wide) ring(g, at, mid, arch + 0.03, m.kit === "wide" || m.finish === "flip" || m.finish === "chrome" ? "#15171c" : pose.paint, 0.05, 0.12, Math.PI - 0.12);
+    ring(g, at, mid, arch + (m.wide ? 0.055 : 0.01), `rgb(255 255 255 / ${m.wide ? 0.32 : 0.2})`, 0.014, 0.25, Math.PI - 0.25);
+    drawWheel(g, at, s.tyre, m.rim, turn, m.rimColor, m.rimSize);
   }
-  drawBeam(g, L, s.lip, pose);
+  drawBeam(g, L, s.lip, pose, m.exhaust === "side" ? [s.rear + 0.62, 0.17] : m.exhaust === "up" ? [-0.24, 1.18] : undefined);
 }

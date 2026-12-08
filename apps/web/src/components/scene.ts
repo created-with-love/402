@@ -1,7 +1,7 @@
 import { type CatalogCar, QUARTER_MILE, type Stage } from "@402/core";
 import { title } from "@/lib/car";
 import { modelOf, paints } from "@/lib/car-models";
-import { GLOWS, type Look, LOWS } from "@/lib/look";
+import { type Look, loudness, poseOf } from "@/lib/look";
 import { PARTY } from "@/lib/coast";
 import { drawPeople, STARTERS } from "./crowd";
 import { drawModel } from "./draw-car";
@@ -212,14 +212,12 @@ export class Scene {
         g.scale(size, -size);
         drawModel(g, model, {
           x, kmh, braking, res, drivetrain,
-          flame: engine.fuel === "petrol" && !braking && (now - (this.shifts[i]?.at ?? -9) < 0.13 + stages[i] * 0.06 || (!i && kmh > 1 && boost > 0.3)),
-          fire: 1 + stages[i] * 0.45 + (i ? 0 : boost * 2.4),
+          flame: engine.fuel === "petrol" && !braking && (now - (this.shifts[i]?.at ?? -9) < 0.13 + loudness(look, stages[i]) * 0.06 || (!i && kmh > 1 && boost > 0.3)),
+          fire: 1 + loudness(look, stages[i]) * 0.45 + (i ? 0 : boost * 2.4),
           nitro: !i && boost > 0,
           paint: paint[i],
-          glow: (look && GLOWS[look.glow][1]) ?? colors[i],
-          caliper: i ? "#f2c21a" : "#e0262f",
+          ...poseOf(look, stages[i], engine.fuel === "electric", { glow: colors[i], caliper: i ? "#f2c21a" : "#e0262f" }),
           slip: burnout && !this.calm ? now * 22 : 0,
-          low: engine.fuel === "electric" ? 0 : stages[i] * 0.022 + (look ? Number(LOWS[look.low][1]) : 0),
         });
         g.restore();
       }

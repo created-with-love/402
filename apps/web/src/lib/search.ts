@@ -12,7 +12,7 @@ const NAMES: Record<string, string> = {
   чарджер: "charger", вайпер: "viper", гадюка: "viper", хеллкет: "hellcat", хелкет: "hellcat", мустанг: "mustang", камаро: "camaro", корвет: "corvette", форд: "ford", фокус: "focus", фієста: "fiesta",
   крайслер: "chrysler", тесла: "tesla", пежо: "peugeot", рено: "renault", меган: "megane", кіа: "kia", стінгер: "stinger", хюндай: "hyundai", хундай: "hyundai", субару: "subaru", імпреза: "impreza",
   міцубісі: "mitsubishi", мітсубісі: "mitsubishi", лансер: "lancer", ево: "evo", пассат: "passat", пасат: "passat", гольф: "golf", артеон: "arteon", супра: "supra", ярис: "yaris", королла: "corolla", камрі: "camry",
-  авенсіс: "avensis", октавія: "octavia", альфа: "alfa", джулія: "giulia", тайкан: "taycan", кайман: "cayman", дизель: "diesel", електро: "electric",
+  авенсіс: "avensis", октавія: "octavia", альфа: "alfa", джулія: "giulia", тайкан: "taycan", кайман: "cayman", дизель: "diesel", серія: "series", серії: "series", серия: "series", клас: "class", електро: "electric",
 };
 /** Кирилична «е39» і «м5» на вигляд такі самі, як латинські. */
 const LOOKALIKE: Record<string, string> = { а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", х: "x", і: "i" };

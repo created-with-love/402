@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 /** На телефоні відкриває меню «Поділитися», на комп'ютері копіює посилання. */
-export function Share({ path, text, label, copied = "Посилання скопійовано", big = false, onShared }: { path: string; text: string; label: string; copied?: string; big?: boolean; onShared?: () => void }) {
+export function Share({ path, text, label, copied = "Посилання скопійовано", big = false, onShared }: { path: string; /** Без тексту надсилається саме посилання: решту покаже його картка */ text?: string; label: string; copied?: string; big?: boolean; onShared?: () => void }) {
   const [state, setState] = useState<"idle" | "copied" | "manual">("idle");
   const [url, setUrl] = useState("");
 
@@ -25,14 +25,14 @@ export function Share({ path, text, label, copied = "Посилання скоп
     setUrl(link);
     if (navigator.share && matchMedia("(pointer: coarse)").matches) {
       try {
-        await navigator.share({ text, url: link });
+        await navigator.share(text ? { text, url: link } : { url: link });
         return true;
       } catch (error) {
         if ((error as Error).name === "AbortError") return false;
       }
     }
     try {
-      await navigator.clipboard.writeText(`${text} ${link}`);
+      await navigator.clipboard.writeText(text ? `${text} ${link}` : link);
       setState("copied");
     } catch {
       // Без https буфер недоступний

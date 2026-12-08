@@ -3,18 +3,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Race } from "@/components/race";
 import { getCars } from "@/lib/api";
-import { title } from "@/lib/car";
 import { decodeLook } from "@/lib/look";
+import { duelCard } from "@/lib/share-card";
 
 type Search = Promise<{ my?: string | string[]; vs?: string | string[]; l?: string | string[]; d?: string | string[]; a?: string | string[]; b?: string | string[]; t?: string | string[]; c?: string | string[] }>;
 
 /** У месенджері виклик видно одразу: час і авто. */
 export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
-  const { d } = await searchParams;
-  const duel = d === undefined ? null : decodeDuel(String(d), (await getCars()) ?? []);
-  const car = duel && (await getCars())?.find((c) => c.slug === duel.slug);
+  const { d, l } = await searchParams;
+  const cars = (await getCars()) ?? [];
+  const duel = d === undefined ? null : decodeDuel(String(d), cars);
+  const car = duel && cars.find((c) => c.slug === duel.slug);
   if (!duel || !car) return { title: "Заїзд" };
-  return { title: `Побий ${duel.total.toFixed(2)} с на ${title(car)} ${car.generation}`, description: "Однакові авто. Вирішують старт і передачі." };
+  return duelCard(String(d), duel.total, car, decodeLook(l, cars));
 }
 
 export default async function RacePage({ searchParams }: { searchParams: Search }) {

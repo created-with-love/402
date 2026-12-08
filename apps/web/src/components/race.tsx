@@ -15,7 +15,7 @@ import { Gauge, RevBar, ShiftLights } from "./gauge";
 import { FULL_REV, LAUNCH_NOTE, launchOf, revZone } from "@/lib/launch";
 import { coast, nearCrowd, PARTY, pace } from "@/lib/coast";
 import { carThumb } from "@/lib/photos";
-import { type Look, loadMine, lookParam } from "@/lib/look";
+import { loudness, type Look, loadMine, lookParam } from "@/lib/look";
 import { FinishVideo } from "./finish-video";
 import { Intro } from "./intro";
 import { type Mode, StartDialog } from "./start-dialog";
@@ -263,7 +263,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   useEffect(() => {
     if (locked) return;
     const timer = setTimeout(() => {
-      for (const src of new Set(cars.map(carThumb))) if (src) new Image().src = src;
+      for (const src of new Map(cars.map((c) => [`${c.make} ${c.model}`, carThumb(c)])).values()) if (src) new Image().src = src;
     }, 800);
     return () => clearTimeout(timer);
   }, [cars, locked]);
@@ -362,7 +362,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
       drive: plan,
       runs: pair.map((c, i) => new Run(c, i && chosen === "manual" ? (plan?.launch ?? duel?.launch) : 0)),
       // Суперник далі від мікрофона, щоб власний мотор було добре чути
-      sounds: mixer ? pair.map((c, i) => new EngineSound(mixer, c.engine, i ? 0.6 : -0.1, i ? 0.2 : 1, stages[i])) : [],
+      sounds: mixer ? pair.map((c, i) => new EngineSound(mixer, c.engine, i ? 0.6 : -0.1, i ? 0.2 : 1, loudness(looks[i], stages[i]))) : [],
       crowd: mixer && new CrowdSound(mixer),
       cheered: 0,
       lastGears: [0, 0],
@@ -583,7 +583,6 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
 
   // Старт на обертах рахується до старту, а не до передач
   const launched = useMemo(() => (finish ? simulate(pair[0], { launch: finish.runs[0].launch }).quarterMile : ideal), [finish, pair, ideal]);
-  const dare = (time: number) => `Побий мої ${time.toFixed(2)} с на ${title(a)} ${a.generation}${stages[0] ? ` Stage ${stages[0]}` : ""}:`;
   // Перевірка проганяє фізику, тож не на кожен кадр
   const code = useMemo(() => (challenge && best?.slug === a.slug ? challengeCode(best, best.result.quarterMile, a) : null), [challenge, best, a]);
   // Друг побачить твою машину такою, як у гаражі
@@ -594,7 +593,6 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         key={code}
         big
         path={`/race?d=${code}${withLook}`}
-        text={dare(best.total)}
         label={`Надіслати виклик: ${best.total.toFixed(2)} с`}
         copied="Скопійовано. Встав у чат другові"
         onShared={() => rememberSent(code)}
@@ -775,7 +773,6 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
                       <Share
                         key={totals[0]}
                         path={`/race?d=${runCode}${withLook}`}
-                        text={dare(totals[0])}
                         label={duel && !own ? "Відповісти на виклик" : "Кинути виклик"}
                         onShared={() => rememberSent(runCode)}
                       />

@@ -1,4 +1,7 @@
 import type { CatalogCar } from "@402/core";
 
 export const hp = (c: CatalogCar) => Math.round(c.engine.powerKw * 1.35962);
-export const title = (c: CatalogCar) => `${c.make} ${c.name}`;
+/** «M40i» чи «2.0 TFSI» без моделі нічого не кажуть, а «340i» і «RS6» кажуть. */
+export const title = (c: CatalogCar) => `${c.make} ${/^[AQX]\d$/.test(c.model) && !c.name.includes(c.model) && !/^R?S\d/.test(c.name) ? `${c.model} ` : ""}${c.name}`;
+/** BMW 3 Series це «3 серія» */
+export const modelName = (c: CatalogCar) => c.model.replace(/^(\d) Series$/, "$1 серія");

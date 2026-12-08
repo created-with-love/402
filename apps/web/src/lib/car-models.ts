@@ -1,12 +1,12 @@
 import type { CatalogCar, Stage } from "@402/core";
 import { carKey } from "./photos";
-import { type Look, PAINTS as CUSTOM, RIM_COLORS, RIMS, ROOFS, STRIPES, WINGS } from "./look";
+import { EXHAUSTS, FINISHES, KITS, type Look, PAINTS as CUSTOM, PARTS, RIM_COLORS, RIMS, ROOFS, SIZES, STRIPES, TINTS, VINYLS, WINGS } from "./look";
 import silhouettes from "./silhouettes.json";
 
 export type Shape = "sedan" | "coupe" | "fastback" | "wagon" | "hatch" | "suv";
 export type Lamp = "round" | "angel" | "hook" | "led" | "matrix" | "lines" | "twin" | "supra" | "triple" | "popup" | "wedge" | "plain" | "oval" | "hidden" | "eye";
 export type Tail = "block" | "l" | "bar" | "rounds" | "hook" | "drop";
-export type Rim = "mesh" | "star" | "double" | "blade" | "multi" | "y" | "aero";
+export type Rim = "mesh" | "star" | "double" | "blade" | "multi" | "y" | "aero" | "six" | "deep" | "snow" | "vortex" | "fan" | "steel";
 
 export interface CarModel {
   shape: Shape;
@@ -31,6 +31,17 @@ export interface CarModel {
   /** Своя машина: колір дисків і смуга вздовж боку */
   rimColor?: string;
   stripe?: string;
+  /** Частка диска в колесі, типово 0.8 */
+  rimSize?: number;
+  /** Без вихлопу */
+  electric?: boolean;
+  exhaust?: (typeof EXHAUSTS)[number][1];
+  tint?: string | null;
+  kit?: (typeof KITS)[number][1];
+  /** Кольорові риски пакета на крилі */
+  badge?: readonly string[];
+  finish?: (typeof FINISHES)[number][1];
+  vinyl?: (typeof VINYLS)[number][1];
   /** Компресор, що стирчить із капота */
   blower?: boolean;
   /** Верхній контур, знятий з бокового фото: 41 точка від заднього бампера, тисячні частки висоти */
@@ -268,24 +279,33 @@ const MODELS = new Map<string, CarModel>(
 const PLAIN: CarModel = { shape: "sedan", length: 4.7, height: 1.45, base: 2.8, nose: 0.88, lamp: "plain", tail: "block", rim: "star", boxy: 0.3, doors: 4, wing: false };
 
 /** Stage 2 стоїть на інших дисках. */
-const SPORT_RIM: Record<Rim, Rim> = { mesh: "star", star: "y", double: "mesh", blade: "mesh", multi: "y", y: "mesh", aero: "blade" };
+const SPORT_RIM: Record<Rim, Rim> = { mesh: "star", star: "y", double: "mesh", blade: "mesh", multi: "y", y: "mesh", aero: "blade", six: "six", deep: "deep", snow: "snow", vortex: "vortex", fan: "fan", steel: "steel" };
+
+const BADGES: Record<string, readonly string[]> = { BMW: ["#6cb4ee", "#1c3f94", "#e7222e"], Audi: ["#e7222e", "#d9dde4"], "Mercedes-Benz": ["#d9dde4", "#15171c", "#d9dde4"], Volkswagen: ["#2f8bff", "#d9dde4"] };
 const variants = new Map<string, CarModel>();
 const custom = new Map<string, CarModel>();
 
 export function modelOf(car: CatalogCar, stage: Stage = 0, look?: Look | null): CarModel {
   const base = factoryModel(car, stage);
   if (!look) return base;
-  const { rim, rimColor, stripe, roof, wing } = look;
-  const id = `${carKey(car)} ${/Avant/.test(car.name)} ${/^RS/i.test(car.name)} ${stage} ${[rim, rimColor, stripe, roof, wing]}`;
+  const id = `${carKey(car)} ${/Avant/.test(car.name)} ${/^RS/i.test(car.name)} ${car.engine.fuel === "electric"} ${stage} ${(Object.keys(PARTS) as (keyof typeof PARTS)[]).map((p) => look[p])}`;
   let model = custom.get(id);
   if (!model) {
     model = {
       ...base,
-      rim: RIMS[rim][1] ?? base.rim,
-      rimColor: RIM_COLORS[rimColor][1] ?? undefined,
-      stripe: STRIPES[stripe][1] ?? undefined,
-      roof: ROOFS[roof][1] ?? base.roof,
-      wing: wing ? WINGS[wing][1] === "on" : base.wing,
+      rim: RIMS[look.rim][1] ?? base.rim,
+      rimColor: RIM_COLORS[look.rimColor][1] ?? undefined,
+      stripe: STRIPES[look.stripe][1] ?? undefined,
+      roof: ROOFS[look.roof][1] ?? base.roof,
+      wing: look.wing ? WINGS[look.wing][1] === "on" : base.wing,
+      wide: base.wide || KITS[look.kit][1] === "wide",
+      kit: KITS[look.kit][1],
+      badge: look.kit ? BADGES[car.make] : undefined,
+      rimSize: Number(SIZES[look.size][1]) || undefined,
+      exhaust: EXHAUSTS[look.exhaust][1],
+      tint: TINTS[look.tint][1],
+      finish: FINISHES[look.finish][1],
+      vinyl: VINYLS[look.vinyl][1],
     };
     if (custom.size > 200) custom.clear();
     custom.set(id, model);
@@ -298,12 +318,13 @@ function factoryModel(car: CatalogCar, stage: Stage): CarModel {
   const base = MODELS.get(key) ?? PLAIN;
   const avant = /Avant/.test(car.name);
   const rs = /^RS/i.test(car.name);
-  const sport = stage === 2 && car.engine.fuel !== "electric";
-  if (!avant && !rs && !sport) return base;
-  const id = `${key} ${avant} ${rs} ${sport}`;
+  const electric = car.engine.fuel === "electric";
+  const sport = stage === 2 && !electric;
+  if (!avant && !rs && !sport && !electric) return base;
+  const id = `${key} ${avant} ${rs} ${sport} ${electric}`;
   let model = variants.get(id);
   if (!model) {
-    model = { ...base, wide: base.wide || rs, rim: sport ? SPORT_RIM[base.rim] : base.rim };
+    model = { ...base, electric, wide: base.wide || rs, rim: sport ? SPORT_RIM[base.rim] : base.rim };
     if (avant) model = { ...model, shape: "wagon", outline: silhouettes["audi-avant"], height: model.height + 0.02 };
     variants.set(id, model);
   }
