@@ -7,6 +7,7 @@ import { challengeCode, isMine, rememberSent } from "@/lib/challenge";
 import { type Drive, DRIVERS, planDrive, stepDriver } from "@/lib/rivals";
 import { loadBest, medalFor, saveBest } from "@/lib/best";
 import { title } from "@/lib/car";
+import { loadSide, saveSide } from "@/lib/choice";
 import { beep, CrowdSound, EngineSound, Mixer } from "@/lib/engine-sound";
 import { CarCard } from "./car-card";
 import { Garage } from "./garage";
@@ -36,6 +37,8 @@ const DOUBLE_TAP_MS = 400;
 /** Заїзд із підказками чекає на третьому жовтому, доки гравець не затисне газ, а тоді ще стільки до зеленого */
 const COACH_HOLD_MS = 1300;
 const COACH_JITTER_MS = 350;
+/** Моє авто й суперник, поки нічого не обрано */
+const DEFAULTS = ["bmw-3-series-f30-340i", "bmw-m3-e46-m3"] as const;
 /** Стрічка ламп уся червона від цієї частки обертів перемикання, як у ShiftLights */
 const ALL_RED = 0.97;
 /** Без газу після зеленого або далеко позаду суперника заїзд закінчується сам, с */
@@ -141,8 +144,8 @@ interface Props {
 
 export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, onResult, onGreen, bracket: startBracket = false, challenge = false, looks: given, extra }: Props) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
-  const [a, setA] = useState(() => pick(mine, "bmw-3-series-f30-340i"));
-  const [other, setB] = useState(() => pick(rival, "bmw-m3-e46-m3"));
+  const [a, setA] = useState(() => pick(mine, DEFAULTS[0]));
+  const [other, setB] = useState(() => pick(rival, DEFAULTS[1]));
   const b = challenge ? a : other;
   const [mode, setMode] = useState<Mode>("manual");
   const [sound, setSound] = useState(true);
@@ -284,6 +287,35 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
   }
 
   const fixedRide = locked || challenge;
+
+  // Чого немає в посиланні, беремо з минулого вибору. У виклику другу важливе лише своє авто
+  useEffect(() => {
+    if (locked) return;
+    const known = [mine, rival].map((slug) => cars.some((c) => c.slug === slug));
+    const [me, them] = [known[0] ? null : loadSide(0, cars), known[1] ? null : loadSide(1, cars)];
+    if (me) setA(pick(me.slug));
+    if (them) setB(pick(them.slug));
+    // Обрано M3, а типовий суперник теж M3: хай їде 340i
+    else if (!known[1] && me?.slug === DEFAULTS[1]) setB(pick(DEFAULTS[0]));
+    if (me || them) setStages(([x, y]) => [me?.stage ?? x, them?.stage ?? y]);
+    // Лише під час відкриття
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /** Вибір гравця: запам'ятати й прибрати з адреси старе авто, інакше воно повернеться після оновлення. */
+  function choose(i: 0 | 1, car: CatalogCar, stage: Stage) {
+    if (i) setB(car);
+    else setA(car);
+    setStages((old) => (i ? [old[0], stage] : [stage, old[1]]));
+    saveSide(i, { slug: car.slug, stage });
+    const url = new URL(location.href);
+    for (const key of i ? ["b", "vs"] : ["a", "my"]) url.searchParams.delete(key);
+    if (url.href !== location.href) window.history.replaceState(null, "", url);
+  }
+  function swap() {
+    choose(0, b, stages[1]);
+    choose(1, a, stages[0]);
+  }
 
   /** З гаража спершу питаємо, як їдемо; у виклику й дні режим один. */
   const launch = () => (fixedRide ? void start() : setAsk(true));
@@ -628,7 +660,7 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
         <>
           <div className={`relative grid gap-4 ${challenge ? "mx-auto max-w-xl" : "md:grid-cols-2 flat:grid-cols-2"}`}>
             {(challenge ? [a] : stock).map((car, i) => (
-              <CarCard key={i} locked={locked} car={car} stage={stages[i]} onStage={(s) => setStages(i ? [stages[0], s] : [s, stages[1]])} label={i ? (duel ? "Запис суперника" : "Суперник") : "Твоє авто"} color={COLORS[i]} onChange={() => setGarage(i as 0 | 1)} />
+              <CarCard key={i} locked={locked} car={car} stage={stages[i]} onStage={(s) => choose(i as 0 | 1, car, s)} onSwap={i && !locked ? swap : undefined} label={i ? (duel ? "Запис суперника" : "Суперник") : "Ти за кермом"} color={COLORS[i]} onChange={() => setGarage(i as 0 | 1)} />
             ))}
             {!challenge && <span aria-hidden className="display pointer-events-none absolute left-1/2 top-[38%] hidden -translate-x-1/2 text-6xl drop-shadow-[0_4px_16px_#000] md:block">VS</span>}
           </div>
@@ -827,6 +859,13 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           onStart={() => start()}
           onClose={() => setAsk(false)}
         >
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-panel px-4 py-3 phone:mb-3 phone:py-2">
+            <p className="min-w-0 leading-tight">
+              <span className="block text-lg font-bold">{manual ? "Ти за кермом" : "Твоє авто"}: {fullTitle(a)}</span>
+              <span className="block text-sm text-muted">Суперник: {fullTitle(b)}</span>
+            </p>
+            <button onClick={swap} className="chip shrink-0">Поміняти</button>
+          </div>
       {bracket && (
         <div className="space-y-2 rounded-2xl bg-panel p-4 text-center phone:p-3">
           <div className="flex items-center justify-center gap-4">
@@ -874,14 +913,15 @@ export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, o
           cars={cars}
           heading={garage ? "Обери суперника" : "Обери своє авто"}
           selected={pair[garage]}
-          onPick={garage ? setB : setA}
+          onPick={(car) => {
+            // Гравець забирає авто суперника: той пересідає на попереднє авто гравця
+            if (!garage && !challenge && car.slug === b.slug && car.slug !== a.slug) choose(1, a, stages[1]);
+            choose(garage, car, stages[garage]);
+          }}
           onMine={
             garage
               ? undefined
-              : (look) => {
-                  setA(pick(look.slug));
-                  setStages([look.stage, stages[1]]);
-                }
+              : (look) => choose(0, pick(look.slug), look.stage)
           }
           onClose={() => setGarage(null)}
         />

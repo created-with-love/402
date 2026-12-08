@@ -19,10 +19,12 @@ interface Props {
   /** Дуель і заїзд дня: авто й тюнінг задані */
   locked?: boolean;
   onChange: () => void;
+  /** Лише для суперника: помінятися авто */
+  onSwap?: () => void;
   onStage: (stage: Stage) => void;
 }
 
-export function CarCard({ car, stage, label, color, locked, onChange, onStage }: Props) {
+export function CarCard({ car, stage, label, color, locked, onChange, onSwap, onStage }: Props) {
   const { src, credit } = carPhoto(car);
   const canTune = tunable(car);
   const tuned = useMemo(() => tune(car, stage), [car, stage]);
@@ -44,7 +46,7 @@ export function CarCard({ car, stage, label, color, locked, onChange, onStage }:
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {src && <img src={src} alt={`${car.make} ${car.model} ${car.generation}`} className="size-full object-cover" />}
         <div className="absolute inset-0 bg-linear-to-t from-panel via-transparent to-black/50" />
-        <p className="absolute left-4 top-3 text-sm font-semibold">{label}</p>
+        <p className="absolute left-3 top-3 rounded-full px-3 py-1.5 text-sm font-bold text-black" style={{ background: color }}>{label}</p>
         {!locked && <button onClick={onChange} aria-label={`${label}: змінити авто`} className="absolute right-3 top-3 rounded-full bg-black/60 px-4 py-2 phone:py-3 text-sm font-semibold backdrop-blur hover:bg-accent hover:text-black">
           Змінити
         </button>}
@@ -55,7 +57,10 @@ export function CarCard({ car, stage, label, color, locked, onChange, onStage }:
         )}
       </div>
       <div className="px-4 pb-5 sm:px-5 phone:pb-4">
-        <h2 className="display text-3xl leading-tight sm:text-4xl">{title(car)}</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="display text-3xl leading-tight sm:text-4xl">{title(car)}</h2>
+          {onSwap && <button onClick={onSwap} className="chip shrink-0 border-accent text-ink">Сісти за кермо</button>}
+        </div>
         <p className="mt-1 text-sm text-muted">
           {car.generation} · {car.engine.name} · {car.massKg} кг · {DRIVE[car.drivetrain]} привід
         </p>

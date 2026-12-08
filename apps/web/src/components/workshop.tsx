@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { publishCar, removeCar } from "@/app/people/actions";
 import { title } from "@/lib/car";
+import { saveSide } from "@/lib/choice";
 import { cleanName, encodeLook, loadMine, type Look, lookParam, type Part, PARTS, plainLook, saveMine } from "@/lib/look";
 import { CarPreview } from "./car-preview";
 import { Garage } from "./garage";
@@ -37,6 +38,8 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
     const made = { ...look, ...next };
     setLook(made);
     saveMine(made);
+    // Кнопка «Заїзд» у меню теж має вести до цієї машини
+    saveSide(0, made);
   };
 
   async function publish() {

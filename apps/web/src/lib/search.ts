@@ -18,10 +18,13 @@ const NAMES: Record<string, string> = {
 const LOOKALIKE: Record<string, string> = { а: "a", в: "b", е: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", х: "x", і: "i" };
 const swap = (word: string, map: Record<string, string>) => [...word].map((c) => map[c] ?? c).join("");
 
+/** 0 не підходить, 1 частина слова, 2 ціле слово: «м3» це спершу M3, а вже потім M340i. */
 export function matcher(query: string) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean).map((w) => (/[а-яіїєґё]/.test(w) ? [...new Set([NAMES[w], ...Object.keys(NAMES).filter((n) => w.length > 2 && n.startsWith(w)).map((n) => NAMES[n]), swap(w, LETTERS), swap(w, LOOKALIKE)])].filter(Boolean) : [w]));
   return (c: CatalogCar) => {
     const text = `${c.make} ${c.model} ${c.generation} ${c.name} ${c.engine.name} ${c.engine.fuel}`.toLowerCase();
-    return words.every((options) => options.some((w) => text.includes(w)));
+    if (!words.every((options) => options.some((w) => text.includes(w)))) return 0;
+    const whole = text.split(/\s+/);
+    return words.every((options) => options.some((w) => whole.includes(w!))) ? 2 : 1;
   };
 }

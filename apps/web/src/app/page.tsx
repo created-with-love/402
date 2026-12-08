@@ -64,25 +64,26 @@ export default async function Home() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {battles.map(({ name, pair }) => (
             <li key={name}>
-              <Link href={`/race?a=${pair[0].slug}&b=${pair[1].slug}`} className="group block h-full overflow-hidden rounded-2xl bg-panel">
-                <div className="relative grid h-40 grid-cols-2 gap-1 sm:h-48">
+              {/* Кожна половина садить за кермо саме того авто, якого торкнулися */}
+              <div className="h-full overflow-hidden rounded-2xl bg-panel">
+                <div className="relative grid grid-cols-2 gap-1">
                   {pair.map((car, i) => {
                     const { src } = carPhoto(car);
                     return (
-                    <div key={car.slug} className="relative overflow-hidden bg-raised">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {src && <img src={src} alt="" className="size-full object-cover transition duration-300 group-hover:scale-105" />}
-                      <span className="absolute inset-x-0 bottom-0 h-1" style={{ background: i ? "var(--car-b)" : "var(--car-a)" }} />
-                    </div>
+                      <Link key={car.slug} href={`/race?a=${car.slug}&b=${pair[1 - i].slug}`} className="group flex flex-col bg-raised">
+                        <span className="relative block h-36 overflow-hidden sm:h-44">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          {src && <img src={src} alt="" className="size-full object-cover transition duration-300 group-hover:scale-105" />}
+                          <span className="absolute inset-x-0 bottom-0 h-1" style={{ background: i ? "var(--car-b)" : "var(--car-a)" }} />
+                        </span>
+                        <span className="flex-1 px-3 py-2.5 text-sm leading-tight group-hover:text-accent"><span className="block text-xs text-muted">Їхати на</span><b>{title(car)}</b>, {hp(car)}&nbsp;к.с.</span>
+                      </Link>
                     );
                   })}
-                  <span aria-hidden className="display absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl drop-shadow-[0_2px_10px_#000]">VS</span>
+                  <span aria-hidden className="display pointer-events-none absolute left-1/2 top-18 -translate-x-1/2 -translate-y-1/2 text-4xl drop-shadow-[0_2px_10px_#000] sm:top-22">VS</span>
                 </div>
-                <div className="p-4">
-                  <h3 className="display text-2xl group-hover:text-accent">{name}</h3>
-                  <p className="mt-1 text-sm text-muted">{pair.map((c) => `${title(c)}, ${hp(c)}\u00a0к.с.`).join(" / ")}</p>
-                </div>
-              </Link>
+                <h3 className="display p-4 text-2xl">{name}</h3>
+              </div>
             </li>
           ))}
         </ul>

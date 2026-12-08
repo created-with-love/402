@@ -40,12 +40,14 @@ export function Garage({ cars, heading, selected, onPick, onMine, onClose }: Pro
   const groups = useMemo(() => {
     const matches = matcher(query);
     const found = new Map<string, CatalogCar[]>();
+    const exact = new Set<string>();
     for (const c of cars) {
       if ((make && c.make !== make) || (fuel && c.engine.fuel !== fuel) || (awd && c.drivetrain !== "AWD") || !matches(c)) continue;
       const key = `${c.make} ${c.model} ${c.generation}`;
+      if (matches(c) === 2) exact.add(key);
       found.set(key, [...(found.get(key) ?? []), c]);
     }
-    return [...found];
+    return [...found].sort(([a], [b]) => Number(exact.has(b)) - Number(exact.has(a)));
   }, [cars, query, make, fuel, awd]);
 
   // Новий фільтр показуємо з початку, але не збиваємо прокрутку до вибраного авто при відкритті
