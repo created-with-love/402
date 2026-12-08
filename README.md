@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/created-with-love/402/actions/workflows/ci.yml/badge.svg)](https://github.com/created-with-love/402/actions/workflows/ci.yml)
 
-A browser drag-racing game: 321 real cars, one quarter mile (402 m), and a physics model checked against factory figures. In English and Ukrainian.
+A browser drag-racing game: 468 real cars, one quarter mile (402 m), and a physics model checked against factory figures. In English and Ukrainian.
 
 **Play:** https://drag-402.vercel.app (no sign-up)
 
@@ -67,7 +67,7 @@ Development reads the catalog through the API. **Production has no API or databa
 `Run` in `packages/core/src/physics.ts` integrates longitudinal motion in 1 ms steps: torque curve, gearing, clutch or converter, turbo lag, weight transfer, tyre grip, drag and rolling resistance.
 
 - **Constants are shared by all cars.** Tuning them per car would make the comparison with factory times meaningless. `packages/core/scripts/fit.ts` fits them on two thirds of the catalog and checks them on the rest.
-- **Accuracy is tested.** The 0-100 km/h error is 0.216 s RMS, and 274 of 321 cars are within 0.3 s. `pnpm test` fails above 0.22 s RMS, below 85% within 0.3 s, or if any car is off by more than 0.75 s.
+- **Accuracy is tested.** The 0-100 km/h error is 0.230 s RMS, and 390 of 468 cars are within 0.3 s. `pnpm test` fails above 0.235 s RMS, below 83% within 0.3 s, or if any car is off by more than 0.85 s.
 - **Runs are deterministic.** A step uses only basic arithmetic and comparisons, so the browser and the server get the same result.
 
 Some car parameters are estimates and are marked `estimated` in the data. Stage 1 and Stage 2 gains are approximate too.

@@ -9,9 +9,9 @@ interface Bank {
   marks: number[];
 }
 
-const BANKS: Record<number, BankName> = { 2: "r4", 3: "r4", 4: "r4", 5: "r5", 6: "r6", 8: "r4", 10: "r5" };
+const BANKS: Record<number, BankName> = { 2: "r4", 3: "r4", 4: "r4", 5: "r5", 6: "r6", 8: "r4", 10: "r5", 12: "r6" };
 /** Зсув другого ряду циліндрів у частках циклу. Нерівний крок дає V8 характерне булькання. */
-const ROW_OFFSET: Record<number, number> = { 8: 0.155, 10: 0.09 };
+const ROW_OFFSET: Record<number, number> = { 8: 0.155, 10: 0.09, 12: 0.075 };
 
 /** Вигуки натовпу: на старті, на вечірці й на фальстарті */
 const CHEERS = {
