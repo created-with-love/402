@@ -1,7 +1,7 @@
 {
   "name": "drag-402",
   "private": true,
-  "description": "402: drag racing with real cars and real physics. Next.js + NestJS + PostgreSQL",
+  "description": "Browser drag racing with 321 real cars and deterministic, tested physics. Next.js, NestJS, PostgreSQL",
   "license": "MIT",
   "scripts": {
     "postinstall": "pnpm --filter @402/core build",
