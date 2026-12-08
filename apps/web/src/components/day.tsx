@@ -2,7 +2,7 @@
 
 import type { CatalogCar, Weather } from "@402/core";
 import { useEffect, useState } from "react";
-import { DRIVE, hp, title } from "@/lib/car";
+import { chassis, DRIVE, hp, title } from "@/lib/car";
 import { carPhoto } from "@/lib/photos";
 import { currentStreak, days, finishDay } from "@/lib/streak";
 import { SKIES, skyLabel } from "@/lib/weather";
@@ -80,9 +80,9 @@ export function Day({ date, weather, pair, ideal }: { date: string; weather: Wea
                   {credit && <p className="absolute bottom-1 right-3 max-w-[70%] truncate rounded bg-black/55 px-1 text-[10px] text-white/85">{tr("Фото", "Photo")}: {credit.author || "Commons"}, {credit.license}</p>}
                 </div>
                 <div className="space-y-3 p-4">
-                  <h2 className="display text-2xl sm:text-3xl">{title(car)} {car.generation}</h2>
+                  <h2 className="display text-2xl sm:text-3xl">{title(car)} {chassis(car)}</h2>
                   <p className="text-sm text-muted">{hp(car)}&nbsp;{tr("к.с.", "hp")} · {car.engine.torqueNm}&nbsp;{tr("Нм", "Nm")} · {car.massKg}&nbsp;{tr("кг", "kg")} · {tr(...DRIVE[car.drivetrain])} {tr("привід", "drive")}</p>
-                  <button disabled={saved === undefined} onClick={() => save({ date, pick: car.slug, tries: [] })} aria-label={`${tr("Швидший", "Faster:")} ${title(car)} ${car.generation}`} className="cta w-full py-3 text-xl">
+                  <button disabled={saved === undefined} onClick={() => save({ date, pick: car.slug, tries: [] })} aria-label={`${tr("Швидший", "Faster:")} ${title(car)} ${chassis(car)}`} className="cta w-full py-3 text-xl">
                     {tr("Це швидший", "This one is faster")}
                   </button>
                 </div>

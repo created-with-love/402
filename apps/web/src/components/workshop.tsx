@@ -4,7 +4,7 @@ import { type CatalogCar, type Stage, tunable } from "@402/core";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { publishCar, removeCar } from "@/app/people/actions";
-import { title } from "@/lib/car";
+import { chassis, title } from "@/lib/car";
 import { saveSide } from "@/lib/choice";
 import type { Text } from "@/lib/i18n";
 import { cleanName, encodeLook, kitName, loadMine, type Look, lookParam, type Part, PARTS, plainLook, saveMine } from "@/lib/look";
@@ -75,7 +75,7 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
       <div className="mx-auto max-w-3xl space-y-5 text-center">
         <h1 className="display text-4xl sm:text-6xl">{look.name || tr("Машина друга", "A friend's car")}</h1>
         <CarPreview car={car} look={look} className="h-64 rounded-2xl sm:h-96" />
-        <p className="text-lg text-muted">{title(car)} {car.generation}{look.stage ? `, Stage ${look.stage}` : ""}</p>
+        <p className="text-lg text-muted">{title(car)} {chassis(car)}{look.stage ? `, Stage ${look.stage}` : ""}</p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link href={`/race?vs=${lookParam(look)}`} className="cta px-10 py-4 text-2xl">{tr("Викликати на 402 м", "Race it over 402 m")}</Link>
           <Link href="/garage" className="chip px-6 py-3 text-base text-ink">{tr("Зібрати свою", "Build your own")}</Link>
@@ -101,7 +101,7 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-panel p-4">
             <div>
               <p className="display text-2xl">{title(car)}</p>
-              <p className="text-sm text-muted">{car.generation} · {car.engine.name}</p>
+              <p className="text-sm text-muted">{chassis(car)} · {car.engine.name}</p>
             </div>
             <button onClick={() => setPicking(true)} className="chip border-accent px-5 py-2 text-ink">{tr("Змінити авто", "Change car")}</button>
           </div>

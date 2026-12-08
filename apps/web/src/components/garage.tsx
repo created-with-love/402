@@ -3,7 +3,7 @@
 import type { CatalogCar } from "@402/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { medals } from "@/lib/best";
-import { DRIVE, hp, isLong, modelName, title } from "@/lib/car";
+import { chassis, DRIVE, hp, isLong, modelName, title } from "@/lib/car";
 import { type Look, loadMine } from "@/lib/look";
 import { matcher } from "@/lib/search";
 import { carPhoto, carThumb } from "@/lib/photos";
@@ -120,7 +120,7 @@ export function Garage({ cars, heading, selected, onPick, onMine, onClose }: Pro
                     <Thumb car={c} className="h-full w-26 shrink-0" />
                     <span className="min-w-0 flex-1">
                       <b className="block truncate">{title(c)} {won.get(c.slug)}</b>
-                      <span className="block truncate text-sm text-muted">{c.generation} · {c.engine.name}</span>
+                      <span className="block truncate text-sm text-muted">{chassis(c)} · {c.engine.name}</span>
                     </span>
                     <span className="shrink-0 text-right text-sm tabular-nums"><span className="block">{hp(c)} {tr("к.с.", "hp")}</span><span className="block text-muted">{c.factory.zeroTo100.toFixed(1)} {tr("с", "s")}</span></span>
                   </button>
@@ -165,7 +165,7 @@ export function Garage({ cars, heading, selected, onPick, onMine, onClose }: Pro
         </div>
         {draft && (
           <div className="flex items-center justify-between gap-4 border-t border-line bg-panel p-4 phone:py-3">
-            <p className="min-w-0 leading-tight"><b className="block truncate text-lg">{title(draft)}</b><span className="text-sm tabular-nums text-muted">{draft.generation} · {hp(draft)} {tr("к.с.", "hp")} · {draft.factory.zeroTo100.toFixed(1)} {tr("с до 100", "s to 100")}</span></p>
+            <p className="min-w-0 leading-tight"><b className="block truncate text-lg">{title(draft)}</b><span className="text-sm tabular-nums text-muted">{chassis(draft)} · {hp(draft)} {tr("к.с.", "hp")} · {draft.factory.zeroTo100.toFixed(1)} {tr("с до 100", "s to 100")}</span></p>
             <button onClick={() => pick(draft)} className="cta shrink-0 px-8 py-3 text-xl">{tr("Обрати", "Select")}</button>
           </div>
         )}
@@ -211,7 +211,7 @@ function Build({ versions, car, won, onChange }: { versions: CatalogCar[]; car: 
               const inside = versions.filter((c) => c.generation === g);
               return (
                 <button key={g} aria-pressed={g === car.generation} onClick={() => g !== car.generation && onChange(basic(inside.filter((c) => c.engine.code === inside[inside.length - 1].engine.code)))} className="chip px-4 py-2 text-base font-semibold">
-                  {g} <span className="text-xs font-normal opacity-70">{tr("з", "from")} {Math.min(...inside.map((c) => c.year))}</span>
+                  {unique(inside.map(chassis)).sort().join(" / ")} <span className="text-xs font-normal opacity-70">{tr("з", "from")} {Math.min(...inside.map((c) => c.year))}</span>
                 </button>
               );
             })}
@@ -235,7 +235,7 @@ function Build({ versions, car, won, onChange }: { versions: CatalogCar[]; car: 
                     <div role="group" aria-label={tr("Версія", "Version")} className="flex flex-wrap gap-2 py-2">
                       {motor.map((v) => (
                         <button key={v.slug} aria-pressed={v.slug === car.slug} onClick={() => onChange(v)} className="chip px-4 py-2">
-                          {v.name} <span className="text-xs opacity-70">{tr(...DRIVE[v.drivetrain])}{isLong(v) ? tr(", довга база", ", long wheelbase") : ""}</span>
+                          {v.name} <span className="text-xs opacity-70">{tr(...DRIVE[v.drivetrain])}{isLong(v) ? tr(", довга база ", ", long wheelbase ") + chassis(v) : ""}</span>
                         </button>
                       ))}
                     </div>

@@ -1,6 +1,6 @@
 import { type CatalogCar, simulate, type Stage, tunable, tune } from "@402/core";
 import { useMemo } from "react";
-import { DRIVE, hp, title } from "@/lib/car";
+import { chassis, DRIVE, hp, title } from "@/lib/car";
 import type { Text } from "@/lib/i18n";
 import { carPhoto } from "@/lib/photos";
 import { useTr } from "./i18n";
@@ -46,7 +46,7 @@ export function CarCard({ car, stage, label, color, locked, onChange, onSwap, on
     <section className="min-w-0 overflow-hidden rounded-2xl bg-panel" style={{ borderTop: `3px solid ${color}` }}>
       <div className="relative aspect-[16/10] bg-raised phone:aspect-[2/1]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {src && <img src={src} alt={`${car.make} ${car.model} ${car.generation}`} className="size-full object-cover" />}
+        {src && <img src={src} alt={`${car.make} ${car.model} ${chassis(car)}`} className="size-full object-cover" />}
         <div className="absolute inset-0 bg-linear-to-t from-panel via-transparent to-black/50" />
         <p className="absolute left-3 top-3 rounded-full px-3 py-1.5 text-sm font-bold text-black" style={{ background: color }}>{label}</p>
         {!locked && <button onClick={onChange} aria-label={`${label}: ${tr("змінити авто", "change car")}`} className="absolute right-3 top-3 rounded-full bg-black/60 px-4 py-2 phone:py-3 text-sm font-semibold backdrop-blur hover:bg-accent hover:text-black">
@@ -64,7 +64,7 @@ export function CarCard({ car, stage, label, color, locked, onChange, onSwap, on
           {onSwap && <button onClick={onSwap} className="chip shrink-0 border-accent text-ink">{tr("Сісти за кермо", "Drive this one")}</button>}
         </div>
         <p className="mt-1 text-sm text-muted">
-          {car.generation} · {car.engine.name} · {car.massKg} {tr("кг", "kg")} · {tr(...DRIVE[car.drivetrain])} {tr("привід", "drive")}
+          {chassis(car)} · {car.engine.name} · {car.massKg} {tr("кг", "kg")} · {tr(...DRIVE[car.drivetrain])} {tr("привід", "drive")}
         </p>
         {locked && <p className="mt-4 font-semibold">{tr(...STAGES[canTune ? stage : 0][0])}</p>}
         {!locked && <div role="group" aria-label={`${label}: ${tr("тюнінг", "tuning")}`} className="mt-4 phone:mt-3 grid grid-cols-3 gap-1 rounded-xl bg-bg p-1">

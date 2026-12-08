@@ -9,4 +9,7 @@ export const modelName = (c: CatalogCar, tr: Tr) => tr(c.model.replace(/^(\d) Se
 export const DRIVE: Record<CatalogCar["drivetrain"], Text> = { RWD: ["задній", "rear-wheel"], FWD: ["передній", "front-wheel"], AWD: ["повний", "all-wheel"] };
 /** Довга база 7 серії: 750iL, 740Li, 730Ld, ActiveHybrid 7L */
 export const isLong = (c: CatalogCar) => c.model === "7 Series" && /\di?L/.test(c.name);
-export const fullTitle = (c: CatalogCar) => `${title(c)} (${c.generation})`;
+const LONG_CODE: Record<string, string> = { E65: "E66", F01: "F02", G11: "G12" };
+/** Заводський код кузова: довга G11 це G12. У даних і посиланнях покоління лишається одне. */
+export const chassis = (c: CatalogCar) => (isLong(c) && LONG_CODE[c.generation]) || c.generation;
+export const fullTitle = (c: CatalogCar) => `${title(c)} (${chassis(c)})`;

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Hero } from "@/components/hero";
 import { NoCatalog } from "@/components/no-catalog";
 import { getCars } from "@/lib/api";
-import { hp, title } from "@/lib/car";
+import { chassis, hp, title } from "@/lib/car";
 import { dayPair, kyivDate } from "@/lib/day";
 import type { Text } from "@/lib/i18n";
 import { getTr } from "@/lib/i18n-server";
@@ -39,7 +39,7 @@ export default async function Home() {
       <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-accent/60 bg-panel p-5 sm:p-7">
         <div>
           <h2 className="display text-3xl sm:text-4xl">{tr("Заїзд дня", "Race of the day")}</h2>
-          <p className="mt-2 text-lg">{today.map((c) => `${title(c)} ${c.generation}`).join(tr(" проти ", " vs "))}</p>
+          <p className="mt-2 text-lg">{today.map((c) => `${title(c)} ${chassis(c)}`).join(tr(" проти ", " vs "))}</p>
           <p className="text-muted">{tr("Вгадай швидшого й доведи за три спроби.", "Guess the faster car and prove it in three attempts.")}</p>
         </div>
         <Link href="/day" className="cta px-10 py-3 text-xl">{tr("Спробувати", "Try it")}</Link>

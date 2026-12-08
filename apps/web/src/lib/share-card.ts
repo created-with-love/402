@@ -1,6 +1,6 @@
 import type { CatalogCar, Weather } from "@402/core";
 import type { Metadata } from "next";
-import { hp, title } from "./car";
+import { chassis, hp, title } from "./car";
 import { type Lang, translator } from "./i18n";
 import { encodeLook, kitName, type Look } from "./look";
 import { skyLabel } from "./weather";
@@ -29,7 +29,7 @@ export function carCard(look: Look, car: CatalogCar, lang: Lang): Metadata {
 export function duelCard(code: string, total: number, weather: Weather, car: CatalogCar, look: Look | null, lang: Lang): Metadata {
   const tr = translator(lang);
   const time = total.toFixed(2);
-  const ride = `${title(car)} ${car.generation}`;
+  const ride = `${title(car)} ${chassis(car)}`;
   const name = tr(
     `${look?.name ? `${look.name} кидає виклик: побий` : "Побий"} ${time} с на ${ride}`,
     `${look?.name ? `${look.name} challenges you: beat` : "Beat"} ${time} s in a ${ride}`,
