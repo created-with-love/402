@@ -1,9 +1,11 @@
 import { decodeDuel } from "@402/core";
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { NoCatalog } from "@/components/no-catalog";
 import { Race } from "@/components/race/race";
 import { getCars } from "@/lib/api";
+import { parseSide, type Side, SIDE_KEYS } from "@/lib/choice";
 import { translator } from "@/lib/i18n";
 import { cardLang, getTr } from "@/lib/i18n-server";
 import { decodeLook } from "@/lib/look";
@@ -39,5 +41,8 @@ export default async function RacePage({ searchParams }: { searchParams: Search 
     );
   }
   const looks = [decodeLook(my, cars), decodeLook(vs, cars)] as const;
-  return <Race key={`${a}-${b}-${t}-${c}-${my}-${vs}`} cars={cars} looks={looks} mine={looks[0]?.slug ?? String(a)} rival={looks[1]?.slug ?? String(b)} bracket={t !== undefined} challenge={c !== undefined} />;
+  // Сторону без авто в посиланні сервер малює з минулого вибору, тож фото не підміняються після завантаження
+  const jar = await cookies();
+  const saved = ([0, 1] as const).map((i) => ([a, b][i] === undefined && !looks[i] ? parseSide(jar.get(SIDE_KEYS[i])?.value, cars) : null)) as [Side | null, Side | null];
+  return <Race key={`${a}-${b}-${t}-${c}-${my}-${vs}`} cars={cars} looks={looks} saved={saved} mine={looks[0]?.slug ?? String(a)} rival={looks[1]?.slug ?? String(b)} bracket={t !== undefined} challenge={c !== undefined} />;
 }

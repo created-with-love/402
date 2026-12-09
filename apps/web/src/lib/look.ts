@@ -100,7 +100,9 @@ export function decodeLook(code: unknown, cars?: CatalogCar[]): Look | null {
   return look;
 }
 
-const KEY = "my-car";
+/** Ключ у localStorage і назва cookie: з cookie сервер одразу малює гараж із моєю машиною */
+export const MINE_KEY = "my-car";
+const KEY = MINE_KEY;
 export function loadMine(cars: CatalogCar[]): Look | null {
   try {
     return decodeLook(localStorage.getItem(KEY), cars);
@@ -109,6 +111,7 @@ export function loadMine(cars: CatalogCar[]): Look | null {
   }
 }
 export function saveMine(look: Look) {
+  document.cookie = `${KEY}=${encodeLook(look)}; path=/; max-age=31536000; samesite=lax`;
   try {
     localStorage.setItem(KEY, encodeLook(look));
     return true;

@@ -9,8 +9,10 @@ import { peopleOpen } from "@/lib/people";
 import { site } from "@/lib/share-card";
 import "./globals.css";
 
-const manrope = Manrope({ subsets: ["latin", "cyrillic"], variable: "--font-manrope" });
-const exo = Exo_2({ subsets: ["latin", "cyrillic"], weight: "800", style: "italic", variable: "--font-exo" });
+// optional: текст не перебудовується, коли шрифт приходить пізно (рядок із мотором переносився й штовхав картку).
+// Шрифти передзавантажені, тож зазвичай встигають; якщо ні, цей перегляд лишається на запасному, наступний уже з кешу
+const manrope = Manrope({ subsets: ["latin", "cyrillic"], display: "optional", variable: "--font-manrope" });
+const exo = Exo_2({ subsets: ["latin", "cyrillic"], weight: "800", style: "italic", display: "optional", variable: "--font-exo" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await getLang();

@@ -21,9 +21,10 @@ const TABS: readonly (readonly [Text, readonly (readonly [Part, Text])[]])[] = [
 const TOKEN = "my-car-token";
 
 /** Майстерня: авто з каталогу, власний вигляд та ім'я. Чужа машина з посилання спершу лише показується. */
-export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; shared: Look | null; canPublish: boolean }) {
+export function Workshop({ cars, shared, saved = null, canPublish }: { cars: CatalogCar[]; shared: Look | null; saved?: Look | null; canPublish: boolean }) {
   const tr = useTr();
-  const [look, setLook] = useState<Look>(() => shared ?? plainLook(cars.find((c) => c.slug === "bmw-3-series-e46-330i")?.slug ?? cars[0].slug));
+  // saved: моя машина з cookie, тож сервер малює її одразу, а не типову з підміною після завантаження
+  const [look, setLook] = useState<Look>(() => shared ?? saved ?? plainLook(cars.find((c) => c.slug === "bmw-3-series-e46-330i")?.slug ?? cars[0].slug));
   const [visiting, setVisiting] = useState(Boolean(shared));
   const [tab, setTab] = useState(0);
   const [picking, setPicking] = useState(false);
@@ -37,6 +38,8 @@ export function Workshop({ cars, shared, canPublish }: { cars: CatalogCar[]; sha
     const mine = loadMine(cars);
     if (mine && shared && encodeLook(mine) === encodeLook(shared)) setVisiting(false);
     else if (mine && !shared) setLook(mine);
+    // Машина, збережена до появи cookie, переноситься в неї
+    if (mine) saveMine(mine);
     setToken(localStorage.getItem(TOKEN));
   }, [cars, shared]);
 

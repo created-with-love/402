@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { loadBest, medalFor } from "@/lib/best";
 import { challengeCode, isMine, rememberSent } from "@/lib/challenge";
+import type { Side } from "@/lib/choice";
 import { type Look, lookParam } from "@/lib/look";
 import { carThumb } from "@/lib/photos";
 import { PHOTO_FINISH, scoreOf, snapshot } from "@/lib/race-session";
@@ -53,14 +54,16 @@ interface Props {
   challenge?: boolean;
   /** Власний вигляд мого авто й авто суперника, з посилання */
   looks?: readonly [Look | null, Look | null];
+  /** Минулий вибір із cookie: сервер одразу малює ті самі авто, що й клієнт */
+  saved?: readonly [Side | null, Side | null];
   /** Ще одна дія поруч із результатом */
   extra?: ReactNode;
 }
 
 /** Сторінка заїзду: вибір до старту, сам заїзд і підсумок. Рушій лежить у use-race. */
-export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, weather: fixedSky = duel?.weather, onResult, onGreen, bracket: startBracket = false, challenge = false, looks: given, extra }: Props) {
+export function Race({ cars, mine, rival, locked = false, duel, rivalReaction, weather: fixedSky = duel?.weather, onResult, onGreen, bracket: startBracket = false, challenge = false, looks: given, saved, extra }: Props) {
   const tr = useTr();
-  const grid = useGrid({ cars, mine, rival, locked, challenge, duel, looks: given });
+  const grid = useGrid({ cars, mine, rival, locked, challenge, duel, looks: given, saved });
   const { a, b, pair, stages, looks } = grid;
   const sky = useSky(fixedSky, locked);
   const { weather } = sky;
