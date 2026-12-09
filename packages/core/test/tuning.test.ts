@@ -28,6 +28,14 @@ describe('тюнінг', () => {
     expect(gain('bmw-3-series-f30-340i', 2)).toBeLessThan(0.4);
     expect(gain('bmw-m3-e46-m3', 2)).toBeLessThan(0.1);
   });
+  it('B58A тримає заміряні тюнерами цифри (98 RON)', () => {
+    const ps = (kw: number) => Math.round(kw * 1.35962);
+    for (const slug of ['bmw-7-series-g11-740i', 'bmw-7-series-g11-740li-xdrive', 'bmw-3-series-f30-340i']) {
+      const [one, two] = ([1, 2] as const).map((s) => tune(bySlug(slug), s).engine);
+      expect([ps(one.powerKw), one.torqueNm], slug).toEqual([425, 600]);
+      expect([ps(two.powerKw), two.torqueNm], slug).toEqual([445, 620]);
+    }
+  });
   it('заїзд на тюнінгу відтворюється за списком перемикань', () => {
     for (const car of catalog.filter(tunable)) {
       const tuned = tune(car, 2);

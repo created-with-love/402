@@ -23,11 +23,24 @@ const GEARBOX_NM: Record<string, number> = {
 const GEARBOX_MARGIN = [1, 1.1, 1.25] as const;
 const GRIPPIER: Record<Tyre, Tyre> = { touring: 'sport', sport: 'performance', performance: 'performance' };
 
+/**
+ * Заміряні цілі тюнерів для конкретних моторів: [к.с., Нм] на Stage 1 і Stage 2, бензин 98.
+ * Вони точніші за загальну формулу, тому мають перевагу над нею.
+ */
+const MEASURED: Record<string, Record<1 | 2, [ps: number, nm: number]>> = {
+  // B58A (B58B30M0): 340i, 440i, 740i до рестайлінгу. Stage 2 без посиленого ПНТВ
+  'b58-326': { 1: [425, 600], 2: [445, 620] },
+};
+const PS_TO_KW = 0.73549875;
+const KW_TO_NM = 9549.3;
+
 const clamp = (n: number, min: number, max: number) => (n < min ? min : n > max ? max : n);
 
 /** Прирости потужності й моменту в частках. Що більше завод уже вичавив з літра, то менший запас. */
-function gains({ fuel, turbo, name, powerKw }: EngineSpec, stage: 1 | 2): [power: number, torque: number] {
+function gains({ code, fuel, turbo, name, powerKw, torqueNm }: EngineSpec, stage: 1 | 2): [power: number, torque: number] {
   if (fuel === 'electric') return [0, 0];
+  const measured = MEASURED[code]?.[stage];
+  if (measured) return [(measured[0] * PS_TO_KW) / powerKw - 1, measured[1] / torqueNm - 1];
   const second = stage === 2;
   if (/Kompressor/.test(name)) return second ? [0.26, 0.2] : [0.15, 0.12];
   if (!turbo) return second ? [0.07, 0.06] : [0.03, 0.04];
@@ -52,13 +65,17 @@ export function tune<T extends CarSpec>(car: T, stage: Stage): T {
   const { engine } = car;
   const [power, torque] = gains(engine, stage);
   const limit = Math.max(engine.torqueNm, (GEARBOX_NM[car.gearbox.code] ?? 0) * GEARBOX_MARGIN[stage]);
+  // Перехід моменту в потужність дає невеликий горб, тож заміряний пік тримаємо стелею
+  const measured = MEASURED[engine.code]?.[stage];
+  const kwCap = measured ? measured[0] * PS_TO_KW : Infinity;
 
   // На полиці моменту діє приріст моменту, до піка потужності він плавно переходить у приріст потужності
   const shelfEnd = engine.curve.reduce((end, [rpm, nm]) => (nm === engine.torqueNm ? rpm : end), 0);
   const top = engine.curve.reduce((best, p) => (p[0] * p[1] > best[0] * best[1] ? p : best))[0];
   const curve = engine.curve.map(([rpm, nm]): CurvePoint => {
     const share = top > shelfEnd ? clamp((rpm - shelfEnd) / (top - shelfEnd), 0, 1) : 1;
-    return [rpm, Math.round(Math.min(limit, nm * (1 + torque + (power - torque) * share)))];
+    const cap = Math.min(limit, (kwCap * KW_TO_NM) / rpm);
+    return [rpm, Math.round(Math.min(cap, nm * (1 + torque + (power - torque) * share)))];
   });
 
   return {
