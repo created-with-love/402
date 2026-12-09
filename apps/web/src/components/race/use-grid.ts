@@ -1,6 +1,6 @@
 import { type CatalogCar, type Duel, type Stage, tune } from "@402/core";
 import { useEffect, useMemo, useState } from "react";
-import { loadSide, saveSide } from "@/lib/choice";
+import { loadSide, type Side, saveSide } from "@/lib/choice";
 import { type Look, loadMine } from "@/lib/look";
 
 /** Моє авто й суперник, поки нічого не обрано */
@@ -14,16 +14,19 @@ interface Options {
   challenge: boolean;
   duel?: Duel;
   looks?: readonly [Look | null, Look | null];
+  /** Минулий вибір із cookie для сторін, яких немає в посиланні */
+  saved?: readonly [Side | null, Side | null];
 }
 
 /** Хто на чому їде: авто, тюнінг і власний вигляд обох. */
-export function useGrid({ cars, mine, rival, locked, challenge, duel, looks: given }: Options) {
+export function useGrid({ cars, mine, rival, locked, challenge, duel, looks: given, saved: remembered }: Options) {
   const pick = (...slugs: string[]) => slugs.map((s) => cars.find((c) => c.slug === s)).find(Boolean) ?? cars[0];
-  const [a, setA] = useState(() => pick(mine, DEFAULTS[0]));
-  const [other, setB] = useState(() => pick(rival, DEFAULTS[1]));
+  const [a, setA] = useState(() => pick(mine, remembered?.[0]?.slug ?? "", DEFAULTS[0]));
+  // Обрано M3, а типовий суперник теж M3: хай їде 340i
+  const [other, setB] = useState(() => pick(rival, remembered?.[1]?.slug ?? "", remembered?.[0]?.slug === DEFAULTS[1] ? DEFAULTS[0] : DEFAULTS[1]));
   const b = challenge ? a : other;
 
-  const [tuning, setStages] = useState<readonly [Stage, Stage]>(duel ? [duel.stage, duel.stage] : [given?.[0]?.stage ?? 0, given?.[1]?.stage ?? 0]);
+  const [tuning, setStages] = useState<readonly [Stage, Stage]>(duel ? [duel.stage, duel.stage] : [given?.[0]?.stage ?? remembered?.[0]?.stage ?? 0, given?.[1]?.stage ?? remembered?.[1]?.stage ?? 0]);
   // Збережена машина впізнається за авто, навіть якщо обрана зі звичайного списку
   const [saved, setSaved] = useState<Look | null>(null);
   useEffect(() => setSaved(loadMine(cars)), [cars]);
@@ -44,6 +47,9 @@ export function useGrid({ cars, mine, rival, locked, challenge, duel, looks: giv
     // Обрано M3, а типовий суперник теж M3: хай їде 340i
     else if (!known[1] && me?.slug === DEFAULTS[1]) setB(pick(DEFAULTS[0]));
     if (me || them) setStages(([x, y]) => [me?.stage ?? x, them?.stage ?? y]);
+    // Вибір, збережений до появи cookie, переноситься в неї: наступного разу сервер намалює його одразу
+    if (me) saveSide(0, me);
+    if (them) saveSide(1, them);
     // Лише під час відкриття
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

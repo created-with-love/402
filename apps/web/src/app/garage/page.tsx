@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { NoCatalog } from "@/components/no-catalog";
 import { Workshop } from "@/components/workshop";
 import { getCars } from "@/lib/api";
 import { translator } from "@/lib/i18n";
 import { cardLang } from "@/lib/i18n-server";
-import { decodeLook } from "@/lib/look";
+import { decodeLook, MINE_KEY } from "@/lib/look";
 import { peopleOpen } from "@/lib/people";
 import { carCard } from "@/lib/share-card";
 
@@ -23,5 +24,7 @@ export default async function GaragePage({ searchParams }: { searchParams: Searc
   const { car } = await searchParams;
   const cars = await getCars();
   if (!cars?.length) return <NoCatalog />;
-  return <Workshop key={String(car)} cars={cars} shared={decodeLook(car, cars)} canPublish={peopleOpen} />;
+  const shared = decodeLook(car, cars);
+  const saved = shared ? null : decodeLook((await cookies()).get(MINE_KEY)?.value, cars);
+  return <Workshop key={String(car)} cars={cars} shared={shared} saved={saved} canPublish={peopleOpen} />;
 }

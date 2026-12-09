@@ -11,14 +11,15 @@ export default async function Privacy() {
 function Ukrainian() {
   return (
     <Legal title="Приватність">
-      <p>Коротко: у грі немає акаунтів, реклами й аналітики. Єдиний файл cookie пам&apos;ятає мову, якщо її перемкнути.</p>
+      <p>Коротко: у грі немає акаунтів, реклами й аналітики. Файли cookie пам&apos;ятають мову, твою машину й останні обрані авто.</p>
 
       <h2>Що лишається у твоєму браузері</h2>
       <ul>
         <li>Вибір коробки: механіка чи автомат, і чи пройдено заїзд із підказками.</li>
-        <li>Твоя машина з «Мого гаража», останнє обране авто й суперник.</li>
+        <li>Твоя машина з «Мого гаража». Вона лежить і в cookie: сервер читає його, щоб одразу показати її в гаражі.</li>
+        <li>Останнє обране авто й суперник. Вони лежать і в cookie: сервер читає його, щоб одразу показати ці авто на сторінці заїзду.</li>
         <li>Чи ввімкнене радіо.</li>
-        <li>Обрана мова. Це єдиний cookie: сервер читає його, щоб віддати сторінку потрібною мовою.</li>
+        <li>Обрана мова. Вона теж у cookie: сервер читає його, щоб віддати сторінку потрібною мовою.</li>
         <li>Вибір і три спроби в заїзді дня.</li>
         <li>Особисті рекорди на кожному авто й серія днів у «Заїзді дня».</li>
         <li>Останні надіслані виклики, щоб упізнати власне посилання.</li>
@@ -49,14 +50,15 @@ function Ukrainian() {
 function English() {
   return (
     <Legal title="Privacy">
-      <p>In short: the game has no accounts, ads or analytics. Its only cookie remembers the language if you switch it.</p>
+      <p>In short: the game has no accounts, ads or analytics. Cookies remember the language, your car and the last cars you picked.</p>
 
       <h2>What stays in your browser</h2>
       <ul>
         <li>Your gearbox choice, manual or automatic, and whether you have done the guided race.</li>
-        <li>Your car from My garage, and the last car and rival you picked.</li>
+        <li>Your car from My garage. It is also kept in a cookie: the server reads it to show it in the garage straight away.</li>
+        <li>The last car and rival you picked. They are also kept in a cookie: the server reads it to show these cars on the race page straight away.</li>
         <li>Whether the radio is on.</li>
-        <li>The chosen language. This is the only cookie: the server reads it to send the page in the right language.</li>
+        <li>The chosen language. It is also a cookie: the server reads it to send the page in the right language.</li>
         <li>Your pick and three attempts in the race of the day.</li>
         <li>Personal bests for each car and your daily streak.</li>
         <li>The last challenges you sent, to recognise your own link.</li>
